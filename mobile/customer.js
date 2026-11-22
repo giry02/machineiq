@@ -641,21 +641,50 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     if(pending)$('[data-review-request="'+pending.id+'"][data-review-action="'+pending.action+'"]')?.focus();
   }
   function account() {const profile=window.CustomerOnboarding?.current();return `<section class="detail-card" data-screen-id="LQ-ACC-001"><h2>내 정보</h2>${definition([['이름',profile?.name||(state.role==='customer_owner'?'윤태호':'정보 미제공')],['구분',M.ROLE_LABELS[state.role]],['소속 업체',profile?.company||'(주)세종물류중부지점'],['조회 범위',profile?'승인된 조회 차량 없음':state.role==='customer_owner'?'소속 업체 전체 차량':M.assignedGroup(state.role)+' 배정 차량'],['이메일',profile?.email||M.web.principals[state.role]]])}</section>`;}
+  function withdrawalPreview() {
+    const label=state.role==='customer_owner'?'고객사 전체 탈퇴':'직원 탈퇴';
+    const scope=state.role==='customer_owner'?'고객사 전체 탈퇴는 대표·회사 소속 계정의 개인정보 정리와 차량 조회 관계 중지를 대상으로 하며, 다른 대표가 있으면 진행할 수 없습니다. 차량 이력은 보존됩니다.':'직원 탈퇴의 대상은 본인 직원 계정이며 고객사 전체 탈퇴와 구분됩니다. 이 시연에서는 업체·차량·다른 계정을 변경하지 않습니다.';
+    return `<section class="settings-group withdrawal-preview"><h2>계정 관리</h2><button type="button" class="settings-link-row registration-entry-button" data-withdrawal-preview-open aria-expanded="false" aria-controls="withdrawal-preview-form"><span><strong>${label}</strong><small>탈퇴 절차 화면 확인용</small></span>${icon('chevron-right')}</button><form id="withdrawal-preview-form" class="withdrawal-preview-form" data-withdrawal-role="${state.role}" autocomplete="off" novalidate hidden><h3>${label}</h3><p class="source-note">${scope}</p><p class="source-note" id="withdrawal-preview-help">탈퇴 절차를 확인하는 시연 양식입니다. 실제 비밀번호를 입력하지 마세요. 본인 확인·탈퇴 가능 조건 확인·계정 탈퇴·데이터 삭제는 실행되지 않습니다.</p><label class="registration-field" for="withdrawal-preview-password"><strong>현재 비밀번호 <span>(시연 입력)</span></strong><span class="registration-input-row"><input id="withdrawal-preview-password" type="password" autocomplete="off" placeholder="임의의 테스트 문자열만 입력" aria-describedby="withdrawal-preview-help" maxlength="64"></span></label><label class="withdrawal-preview-agreement"><input id="withdrawal-preview-agree" type="checkbox"><span>${label} 안내를 확인하였으며 시연 진행에 동의합니다.</span></label><div class="withdrawal-preview-actions"><button type="button" class="detail-secondary-button" data-withdrawal-preview-cancel>취소</button><button type="submit" class="report-primary-action" data-withdrawal-preview-submit disabled>탈퇴 시연 확인</button></div></form><p id="withdrawal-preview-message" class="source-note withdrawal-preview-message" role="status" aria-live="polite" tabindex="-1" hidden></p></section>`;
+  }
+  function syncWithdrawalPreview() {
+    const form=$('#withdrawal-preview-form'),submit=$('[data-withdrawal-preview-submit]');
+    if(!form||!submit)return;
+    submit.disabled=form.hidden||!$('#withdrawal-preview-password')?.value.trim()||!$('#withdrawal-preview-agree')?.checked;
+  }
+  function clearWithdrawalPreview(message='',open=false) {
+    const form=$('#withdrawal-preview-form');if(!form)return;
+    const password=$('#withdrawal-preview-password'),agreement=$('#withdrawal-preview-agree'),status=$('#withdrawal-preview-message');
+    if(password)password.value='';if(agreement)agreement.checked=false;
+    form.hidden=!open;$('[data-withdrawal-preview-open]')?.setAttribute('aria-expanded',String(open));
+    if(status){status.textContent=message;status.hidden=!message;}
+    syncWithdrawalPreview();
+  }
+  function confirmWithdrawalPreview(form) {
+    if(!['settings','account'].includes(state.view)||form!==$('#withdrawal-preview-form')||form.hidden||form.dataset.withdrawalRole!==state.role){clearWithdrawalPreview();return;}
+    const password=$('#withdrawal-preview-password'),agreement=$('#withdrawal-preview-agree'),status=$('#withdrawal-preview-message');
+    if(!password?.value.trim()||!agreement?.checked){
+      status.textContent=!password?.value.trim()?'실제 비밀번호 대신 임의의 테스트 문자열을 입력해 주세요.':'탈퇴 안내 확인과 시연 진행 동의에 체크해 주세요.';status.hidden=false;
+      (!password?.value.trim()?password:agreement)?.focus();return;
+    }
+    clearWithdrawalPreview('탈퇴 시연 확인이 완료되었습니다. 실제 계정은 탈퇴되지 않았으며 데이터도 삭제되지 않았습니다.');
+    $('#withdrawal-preview-message')?.focus();
+  }
   function vehicleRequired(){const owner=state.role==='customer_owner';return `<div class="vehicle-registration" data-screen-id="LQ-AUTH-006"><div class="snapshot"><h1>차량 등록 안내</h1></div><section class="detail-card"><h2>서비스를 이용하려면 차량 등록이 필요합니다.</h2><p class="source-note">${owner?'차량을 등록하고 담당 딜러의 승인을 받으면 서비스를 이용할 수 있습니다.':'소속 업체 대표가 차량을 등록하고 조회 그룹에 배정하면 서비스를 이용할 수 있습니다.'}</p>${owner?'<button type="button" class="report-primary-action" data-route="vehicleRegistration">차량 등록</button>':''}</section></div>`;}
   function settings() {
     const nativeTools=window.CustomerNativeTools?.settingsSection?.()||'';
-    if(window.CustomerOnboarding?.current())return `<h1>설정</h1>${account()}${state.role==='customer_owner'?`<section class="settings-group customer-registration-entry"><button type="button" class="settings-link-row registration-entry-button" data-route="vehicleRegistration"><span><strong>차량 등록</strong><small>차량 시리얼번호로 조회·신청</small></span>${icon('chevron-right')}</button></section>`:''}<section class="settings-group"><button type="button" class="settings-link-row settings-logout" data-logout><span><strong>로그아웃</strong></span>${icon('log-out')}</button></section>`+nativeTools;
+    if(window.CustomerOnboarding?.current())return `<h1>설정</h1>${account()}${state.role==='customer_owner'?`<section class="settings-group customer-registration-entry"><button type="button" class="settings-link-row registration-entry-button" data-route="vehicleRegistration"><span><strong>차량 등록</strong><small>차량 시리얼번호로 조회·신청</small></span>${icon('chevron-right')}</button></section>`:''}${withdrawalPreview()}<section class="settings-group"><button type="button" class="settings-link-row settings-logout" data-logout><span><strong>로그아웃</strong></span>${icon('log-out')}</button></section>`+nativeTools;
     const preferences=pushPreferences[state.role];
     const toggle=(key,label,disabled=false)=>`<label class="setting-row"><span><strong>${label}</strong></span><input type="checkbox" data-push-setting="${key}" ${preferences[key]?'checked':''} ${disabled?'disabled':''}><i aria-hidden="true"></i></label>`;
     return `<h1>설정</h1>${account()}${state.role==='customer_owner'?`<section class="settings-group customer-registration-entry"><button type="button" class="settings-link-row registration-entry-button" data-route="vehicleRegistration"><span><strong>차량 등록</strong><small>차량 시리얼번호로 조회·신청</small></span>${icon('chevron-right')}</button></section>`:''}<section class="settings-group"><h2>권한 화면 확인</h2><label class="select-row"><span><strong>조회 역할</strong><small>화면 확인용</small></span><select data-control="role" aria-label="조회 역할">${Object.entries(M.ROLE_LABELS).map(([key,label])=>`<option value="${key}" ${state.role===key?'selected':''}>${label}</option>`).join('')}</select></label></section>
       <section class="settings-group"><div class="dashboard-panel__head settings-panel-head">${criteriaHeading('PUSH 알림','push-settings-help')}</div>${criteriaPanel('push-settings-help','<p class="source-note">PUSH 전체를 끄면 하위 항목도 모두 꺼집니다. 다시 켠 뒤 받을 항목을 선택해 주세요. 공지사항/마케팅 알림은 별도 선택 항목입니다. 알림 내역은 발생 이력이며 PUSH 수신 설정과 구분됩니다.</p>')}${toggle('pushAlarmYn','PUSH 알림 받기')}${pushFields.map(([key,label])=>toggle(key,label,!preferences.pushAlarmYn)).join('')}</section>
-      <section class="settings-group"><h2>계정 메뉴</h2>${state.role==='customer_owner'?`<button type="button" class="settings-link-row customer-approval-entry" data-route="approvals"><span><strong>사용자 승인</strong><small>소속 업체 직원 가입 신청</small></span><b>${approvalStore.list(state.role).filter(r=>r.status==='pending').length}건 대기</b>${icon('chevron-right')}</button>`:''}<button type="button" class="settings-link-row settings-logout" data-logout><span><strong>로그아웃</strong></span>${icon('log-out')}</button></section>`+nativeTools;
+      ${withdrawalPreview()}<section class="settings-group"><h2>계정 메뉴</h2>${state.role==='customer_owner'?`<button type="button" class="settings-link-row customer-approval-entry" data-route="approvals"><span><strong>사용자 승인</strong><small>소속 업체 직원 가입 신청</small></span><b>${approvalStore.list(state.role).filter(r=>r.status==='pending').length}건 대기</b>${icon('chevron-right')}</button>`:''}<button type="button" class="settings-link-row settings-logout" data-logout><span><strong>로그아웃</strong></span>${icon('log-out')}</button></section>`+nativeTools;
   }
   function syncSupplyContext() {
     const nextSupplyContext=JSON.stringify([state.view,state.service,state.role,state.group,state.serviceEquipmentId,state.equipmentId,state.serviceEntry,state.serviceFocus,state.serviceSearch]);
     if(supplyContext!==nextSupplyContext){supplySelection.clear();supplyPending=[];supplyUndo=[];supplyMessage='';supplyContext=nextSupplyContext;if($('#supply-reset-dialog')?.open)$('#supply-reset-dialog').close();}
   }
   function render() {
+    clearWithdrawalPreview();
     if($('#service-center-dialog')?.open)$('#service-center-dialog').close();
     window.CustomerVehicleRegistration?.leave();
     state=readState();
@@ -787,6 +816,8 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     if(e.target===$('#supply-reset-dialog')){$('#supply-reset-dialog').close();return;}
     if(e.target===$('#location-dialog')){ $('#location-dialog').close();return; }
     const b=e.target.closest('button'); if(!b)return;
+    if(b.hasAttribute('data-withdrawal-preview-open')){if(!['settings','account'].includes(state.view))return;clearWithdrawalPreview('',true);$('#withdrawal-preview-password')?.focus();$('#withdrawal-preview-password')?.scrollIntoView?.({block:'center'});return;}
+    if(b.hasAttribute('data-withdrawal-preview-cancel')){clearWithdrawalPreview('탈퇴 시연을 취소했습니다. 실제 계정과 데이터는 변경되지 않았습니다.');$('[data-withdrawal-preview-open]')?.focus();return;}
     if(b.hasAttribute('data-service-center')){openServiceCenter(b.dataset.serviceCenter,b);return;}
     if(b.hasAttribute('data-close-service-center')){$('#service-center-dialog').close();return;}
     if(b.hasAttribute('data-toggle-vehicle-lookup')){if(vehicleLookupOpen){closeVehicleLookup();$('#vehicle-lookup-input').focus();}else openVehicleLookup();return;}
@@ -898,6 +929,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     if(b.hasAttribute('data-expand-map')) return setLocationMapExpanded(!$('#location-dialog').classList.contains('is-map-expanded'));
   });
   document.addEventListener('change',e=>{
+    if(e.target.id==='withdrawal-preview-agree'){syncWithdrawalPreview();return;}
     if(e.target.id==='customer-approval-group'){$('#customer-approval-error').hidden=true;return;}
     if(e.target.id==='customer-approval-reason-type'){$('#customer-approval-error').hidden=true;$('#customer-approval-reason').hidden=e.target.value!=='custom';if(e.target.value==='custom')$('#customer-approval-reason').focus();return;}
     if(e.target.hasAttribute?.('data-charge-enabled')||e.target.dataset.chargeHour){
@@ -921,7 +953,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
       render();$('[data-push-setting="'+key+'"]').focus();return;
     }
     if(e.target.dataset.control)go(state.view,{[e.target.dataset.control]:e.target.value,status:'all',live:'',equipmentId:'',...(e.target.dataset.control==='role'?{serviceFocus:''}:{})},true);});
-  document.addEventListener('input',e=>{if(e.target.id==='vehicle-lookup-input'){if(!e.isComposing)applyVehicleSearch(e.target);return;}if(e.target.id==='customer-approval-reason'){$('#customer-approval-error').hidden=true;return;}if(e.target.hasAttribute('data-approval-search')){approvalQuery=e.target.value;if(state.view==='approvals'&&state.role==='customer_owner'){$('#customer-approval-list').innerHTML=approvalCards();window.lucide?.createIcons({attrs:{'stroke-width':2}});}return;}if(e.target.closest('#range-form'))e.target.form.querySelectorAll('input').forEach(input=>input.setCustomValidity(''));});
+  document.addEventListener('input',e=>{if(e.target.id==='withdrawal-preview-password'){syncWithdrawalPreview();return;}if(e.target.id==='vehicle-lookup-input'){if(!e.isComposing)applyVehicleSearch(e.target);return;}if(e.target.id==='customer-approval-reason'){$('#customer-approval-error').hidden=true;return;}if(e.target.hasAttribute('data-approval-search')){approvalQuery=e.target.value;if(state.view==='approvals'&&state.role==='customer_owner'){$('#customer-approval-list').innerHTML=approvalCards();window.lucide?.createIcons({attrs:{'stroke-width':2}});}return;}if(e.target.closest('#range-form'))e.target.form.querySelectorAll('input').forEach(input=>input.setCustomValidity(''));});
   document.addEventListener('compositionend',e=>{if(e.target.id==='vehicle-lookup-input'){applyVehicleSearch(e.target);return;}});
   document.addEventListener('keydown',e=>{
     if(e.target.id!=='vehicle-lookup-input'||e.isComposing||e.keyCode===229)return;
@@ -937,7 +969,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
       if(vehicleLookupIndex>=0)chooseLookupVehicle(choices[vehicleLookupIndex].equipmentId);
     }
   });
-  document.addEventListener('submit',e=>{if(e.target.id==='range-form'){
+  document.addEventListener('submit',e=>{if(e.target.id==='withdrawal-preview-form'){e.preventDefault();confirmWithdrawalPreview(e.target);return;}if(e.target.id==='range-form'){
     e.preventDefault();const fd=new FormData(e.target),from=fd.get('from'),to=fd.get('to');
     if(!M.calendarDate(from)||!M.calendarDate(to)){e.target.querySelector('input').setCustomValidity('올바른 조회 날짜를 입력해 주세요.');e.target.reportValidity();return;}
     if(from>to){e.target.querySelector('input').setCustomValidity('시작일은 종료일보다 늦을 수 없습니다.');e.target.reportValidity();return;}
@@ -957,6 +989,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     if(event.target===$('#location-dialog')){window.CustomerLocationMap.close();setLocationMapExpanded(false);locationFleetVehicles=[];if(locationMapTrigger?.isConnected)locationMapTrigger.focus({preventScroll:true});locationMapTrigger=null;}
   },true);
   window.addEventListener('popstate',()=>{rangeOpen=false;render();});
+  window.addEventListener('pagehide',()=>clearWithdrawalPreview());
   window.addEventListener('resize',alignNavigationIcons);
   document.fonts?.ready.then(alignNavigationIcons);
   render();

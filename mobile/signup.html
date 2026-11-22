@@ -63,6 +63,7 @@
       <section class="signup-stage" id="signup-details" aria-labelledby="signup-details-title" hidden>
         <header class="signup-stage__heading"><small>STEP 2</small><h1 id="signup-details-title">정보 입력</h1><p>회원가입에 필요한 정보를 입력해 주세요.</p></header>
         <form id="signup-form" novalidate>
+          <input id="signup-country" name="country" type="hidden" value="KR">
           <section class="signup-card" aria-labelledby="account-section-title">
             <h2 id="account-section-title">계정 정보</h2>
             <div class="signup-fields">
@@ -72,14 +73,13 @@
               <div class="signup-field"><label for="signup-email-code">인증 코드 <em>*</em></label><div class="signup-control-row signup-control-row--code"><input id="signup-email-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6자리" disabled><button type="button" id="signup-verify-email" disabled>확인</button><button type="button" id="signup-resend-email" disabled>재발송</button></div><div class="verification-meta"><span id="signup-email-status" role="status"></span><b id="signup-email-timer">03:00</b></div><small data-error-for="signup-email-code"></small></div>
               <div class="signup-field"><label for="signup-password">비밀번호 <em>*</em></label><div class="password-control"><input id="signup-password" name="password" type="password" autocomplete="new-password" data-required><button type="button" data-password-toggle="signup-password" aria-label="비밀번호 표시"><i data-lucide="eye"></i></button></div><p class="field-help">영문·숫자·특수문자를 포함해 12자 이상</p><small data-error-for="signup-password"></small></div>
               <div class="signup-field"><label for="signup-password-confirm">비밀번호 확인 <em>*</em></label><div class="password-control"><input id="signup-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" data-required><button type="button" data-password-toggle="signup-password-confirm" aria-label="비밀번호 표시"><i data-lucide="eye"></i></button></div><small data-error-for="signup-password-confirm"></small></div>
+              <div class="signup-field"><label for="signup-phone">전화번호 <em>*</em></label><div class="phone-control"><span id="signup-phone-prefix">+82</span><input id="signup-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="국가번호 제외 숫자" data-required></div><small data-error-for="signup-phone"></small></div>
             </div>
           </section>
 
           <section class="signup-card" aria-labelledby="contact-section-title">
-            <h2 id="contact-section-title">국가 · 연락처 · 주소</h2>
+            <h2 id="contact-section-title">주소</h2>
             <div class="signup-fields">
-              <label class="signup-field"><span>국가 <em>*</em></span><select id="signup-country" name="country" data-required><option value="">국가를 선택하세요</option><option value="KR" selected>대한민국 (Korea)</option><option value="US">미국 (United States)</option><option value="CN">중국 (China)</option><option value="JP">일본 (Japan)</option><option value="DE">독일 (Germany)</option><option value="AU">호주 (Australia)</option><option value="GB">영국 (United Kingdom)</option><option value="FR">프랑스 (France)</option></select><small data-error-for="signup-country"></small></label>
-              <div class="signup-field"><label for="signup-phone">전화번호 <em>*</em></label><div class="phone-control"><span id="signup-phone-prefix">+82</span><input id="signup-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="국가번호 제외 숫자" data-required></div><small data-error-for="signup-phone"></small></div>
               <section class="signup-field" data-mobile-pass-preview data-state="before" data-verified="false" hidden aria-label="KR 휴대폰 본인확인 검토 시안">
                 <strong>KR 휴대폰 본인확인 · 검토 시안</strong>
                 <p class="field-help">선택 국가가 KR인 경우의 PASS 실패·취소·만료 표시입니다. 실제 인증창·문자 발송·성공 인증은 연결하지 않습니다. 검토 모드에서는 가입 신청을 제출하지 않습니다.</p>
@@ -123,6 +123,6 @@
   <script src="./onboarding.js?v=20261019-r142"></script>
   <script src="./auth-common.js?v=20261014-r141"></script>
   <script src="./security-preview.js?v=20261110-security-display"></script>
-  <script src="./signup.js?v=20260924-r111"></script>
+  <script src="./signup.js?v=20261123-phone-layout"></script>
 </body>
 </html>

@@ -617,3 +617,14 @@ body.customer-prototype:has(.location-dialog[open]) { overflow:hidden; }
   .customer-prototype .efficiency-vehicle > summary > strong,
   .customer-prototype .efficiency-vehicle .efficiency-day-uncollected > strong { grid-row:2; }
 }
+
+/* Inline withdrawal preview reuses settings rows, registration fields and existing actions. */
+.customer-prototype .withdrawal-preview-form { padding:0 15px 15px; }
+.customer-prototype .withdrawal-preview-form[hidden],
+.customer-prototype .withdrawal-preview-message[hidden] { display:none; }
+.customer-prototype .withdrawal-preview-form h3 { margin:0; font-size:14px; line-height:20px; }
+.customer-prototype .withdrawal-preview-agreement { display:flex; align-items:flex-start; gap:8px; margin-top:16px; font-size:14px; line-height:20px; }
+.customer-prototype .withdrawal-preview-agreement input { flex:none; width:18px; height:18px; margin:1px 0; accent-color:var(--linq-color-brand); }
+.customer-prototype .withdrawal-preview-actions { display:flex; gap:8px; margin-top:16px; }
+.customer-prototype .withdrawal-preview-actions > button { box-sizing:border-box; flex:1 1 50%; min-width:0; margin:0; }
+.customer-prototype .withdrawal-preview-message { padding:0 15px 15px; overflow-wrap:anywhere; }

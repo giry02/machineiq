@@ -3,11 +3,6 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const auth=window.CustomerAuthCommon;
   const EMAIL_RULE=auth.email, PASSWORD_RULE=auth.password;
-  const countryData = {
-    KR:{prefix:'+82'}, US:{prefix:'+1'}, CN:{prefix:'+86'},
-    JP:{prefix:'+81'}, AU:{prefix:'+61'},
-    DE:{prefix:'+49'}, GB:{prefix:'+44'}, FR:{prefix:'+33'}
-  };
   const companyData = [
     '(주)세종물류중부지점','두산지게차 경남중부판매 주식회사','온양지게차(호성건설중기)','중원건기','태형금속공업(주)',
     '대한물류 주식회사','한국지게차렌탈','서울종합물류','부산항만물류','인천국제물류센터','한진물류','Doosan Logistics'
@@ -24,7 +19,6 @@
   const agreeAll = $('#signup-agree-all');
   const continueButton = $('#signup-continue');
   const form = $('#signup-form');
-  const country = $('#signup-country');
   const company = $('#signup-company');
   const companyList = $('#signup-company-list');
   const email = $('#signup-email');
@@ -90,11 +84,6 @@
     continueButton.disabled = !requiredAccepted;
     stepButtons.find(button => button.dataset.signupStep === 'details').disabled = !requiredAccepted;
     setStatus($('#signup-agreement-status'), requiredAccepted ? '필수 약관에 모두 동의했습니다.' : '', requiredAccepted ? 'success' : '');
-  }
-
-  function applyCountry() {
-    const mapped = countryData[country.value];
-    $('#signup-phone-prefix').textContent = mapped?.prefix || '-';
   }
 
   function closeCompanyList() {
@@ -239,7 +228,6 @@
     clearErrors();
     applyRole();
   }));
-  country.addEventListener('change', applyCountry);
   company.addEventListener('input', renderCompanies);
   document.addEventListener('click', event => { if (!event.target.closest('.company-autocomplete')) closeCompanyList(); });
 
@@ -345,7 +333,6 @@
 
   const initialRole = auth.role(window.location.search) === 'customer_staff' ? 'customer-employee' : 'customer-owner';
   $$('input[name="signupRole"]').forEach(input => { input.checked = input.value === initialRole; });
-  applyCountry();
   applyRole();
   updateAgreementState();
   showStep('agreement');

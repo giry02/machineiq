@@ -1,5 +1,5 @@
 {
-  "revision": "2026-11-18-r148-report-roster",
+  "revision": "2026-11-23-r149-mobile-settings",
   "entry": "login.html",
   "includeArchives": false,
   "mapMode": "embedded-google",
@@ -7,15 +7,15 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "817fc825a381bd6b13bb3e30165b815beabc840515945590d616db40d8a16e96"
+      "sha256": "bea49eff089aff181786405c208a0246d0bbed5319a2d89e740ca186609c6e01"
     },
     {
       "path": "customer.js",
-      "sha256": "6b5a20929eeff7ba36541c38375b320924d84d03161a654b3f582db3a841fa6f"
+      "sha256": "5ba30df8011130fcbc4d54de4d68c0c1cd82b0b13239ce2be40a947bc52f8c94"
     },
     {
       "path": "customer.css",
-      "sha256": "a9308fcd82c985ef10dcfdcbd28a50c758d8044278069ecd23301d48dfb36a39"
+      "sha256": "94ba3cadc5a0b08916b4178fdba71a5acfbabbbafdebf6054051fc2c008af14a"
     },
     {
       "path": "auth-common.js",
@@ -31,7 +31,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "26a2d0b87873d97d2ae822db5f3916a172260938f832c6ddfb1392e289bc8653"
+      "sha256": "a5fa7abec4533703ffdb2d664fe0a8964f4de9d197d2ec9ebde5e7521a38c82e"
     },
     {
       "path": "error-documents.js",
@@ -51,11 +51,11 @@
     },
     {
       "path": "signup.html",
-      "sha256": "fc60b8c2eeba0c55a9ea49f1437d302731ed962ccdef3a5880df97a697062c61"
+      "sha256": "cc02d8cbb21e7f2f338003003e737af81d8b24c7bad9f94823197c2d0d48c68b"
     },
     {
       "path": "signup.js",
-      "sha256": "a404a6824ee56206118413fc5f5609765b3558e79977aa1817c94493fae5bd53"
+      "sha256": "5908b03000c29eb13f7453af16b6a36ca0df6787ce20f43c330e94cd46e91a74"
     },
     {
       "path": "signup-header.js",
@@ -83,7 +83,7 @@
     },
     {
       "path": "owner-dashboard-preview.css",
-      "sha256": "07dbd747aba5043cf28082601506eadc1f4e49c8225e212b5de5863b92bbc27a"
+      "sha256": "1d2bfe16b38cc49495e0c70347b5002e378d53eb14a617ddc12b52a8ae69378c"
     },
     {
       "path": "vehicle-registration.js",
@@ -932,6 +932,14 @@
     {
       "path": "tests/security-display-browser.cjs",
       "sha256": "5f316e1b0993e8beb75145f4ceb8dee0d49d6b62c5497a4c017d77cdb98c6e1a"
+    },
+    {
+      "path": "tests/settings-preview.cjs",
+      "sha256": "83bf0624d9fc66d187ad03376fe8c506c3373b98da7f2552afff7a9b1f47a95b"
+    },
+    {
+      "path": "tests/signup-phone-layout.cjs",
+      "sha256": "6fbdd6083628a3fd2f9711aebda08d7f0d093eeae4380f9dbaabf318a7dc188b"
     }
   ]
 }
