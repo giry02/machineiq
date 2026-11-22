@@ -246,6 +246,11 @@ body[data-account-page] *,
 
 .aae-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .aae-actions--stack { flex-direction: column; align-items: stretch; }
+[data-account-withdrawal-preview] .aae-actions { flex-wrap: wrap; }
+[data-account-withdrawal-preview] .aae-button {
+  max-width: 100%; min-height: 40px; height: auto; padding-block: 9px;
+  white-space: normal; line-height: 1.4;
+}
 .aae-link-row {
   display: flex;
   align-items: center;

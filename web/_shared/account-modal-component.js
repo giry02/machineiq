@@ -7,12 +7,13 @@
   var loader = document.currentScript;
   var base = loader && loader.dataset.base ? loader.dataset.base : '../';
   var triggerNode = null;
+  var withdrawalLoading = null;
 
   function ensureStyles() {
     if (document.querySelector('link[data-miq-account-styles]')) return;
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = base + '_shared/auth-account-enhancements.css?v=20260911-account-overlay&rev=font-black-20261012';
+    link.href = base + '_shared/auth-account-enhancements.css?v=8c3a4bba0ae5';
     link.dataset.miqAccountStyles = '';
     document.head.appendChild(link);
   }
@@ -114,7 +115,29 @@
     var enhancements = window.MIQ_ACCOUNT_ENHANCEMENTS;
     if (!enhancements || typeof enhancements.initAccount !== 'function') return;
     var controller = enhancements.initAccount();
-    if (controller && typeof controller.open === 'function') controller.open(triggerNode);
+    if (!controller || typeof controller.open !== 'function') return;
+    ensureWithdrawalPreview().then(function () {
+      var preview = window.MIQ_ACCOUNT_WITHDRAWAL_PREVIEW.mount(document.getElementById('myAccountModal'));
+      if (preview) preview.reset();
+      controller.open(triggerNode);
+    }, function () { controller.open(triggerNode); });
+  }
+
+  function ensureWithdrawalPreview() {
+    if (window.MIQ_ACCOUNT_WITHDRAWAL_PREVIEW) return Promise.resolve();
+    if (withdrawalLoading) return withdrawalLoading;
+    withdrawalLoading = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = base + '_shared/account-withdrawal-preview.js?v=b40e5ee46583';
+      script.dataset.miqAccountWithdrawalPreview = '';
+      script.onload = function () {
+        if (window.MIQ_ACCOUNT_WITHDRAWAL_PREVIEW) resolve();
+        else { script.remove(); withdrawalLoading = null; reject(new Error('Missing account withdrawal preview')); }
+      };
+      script.onerror = function () { script.remove(); withdrawalLoading = null; reject(new Error('Account withdrawal preview load failed')); };
+      document.body.appendChild(script);
+    });
+    return withdrawalLoading;
   }
 
   function ensureEnhancements() {
@@ -128,7 +151,7 @@
       return;
     }
     var script = document.createElement('script');
-    script.src = base + '_shared/auth-account-enhancements.js?rev=0a8cada7e4a3';
+    script.src = base + '_shared/auth-account-enhancements.js?v=880faa21f705';
     script.dataset.miqAccountEnhancements = '';
     script.addEventListener('load', initialiseAndOpen, { once: true });
     document.body.appendChild(script);

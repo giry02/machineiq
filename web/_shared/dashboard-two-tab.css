@@ -38,5 +38,10 @@
  .dr-grouped-preview .dc-period-six{gap:0}
  .dr-grouped-preview .dc-metric-number,.dr-grouped-preview .dc-metric-number strong{line-height:36px}
 }
+/* Keep each operating-state legend label and value on one line in narrow cards. */
+@container dashboard-content (max-width:1400px){
+ .dr-preview #dcFleet .dc-ratio.is-operation .dc-ratio-legend>span{grid-template-columns:5px max-content max-content}
+ .dr-preview #dcFleet .dc-ratio.is-operation .dc-ratio-legend b{grid-column:auto}
+}
 @media(hover:hover){.dr-grouped-preview .dc-card:hover{border-color:#d5dee3;box-shadow:0 9px 24px #27343f0d}}
 @media(prefers-reduced-motion:reduce){.dr-grouped-preview .dc-card{transition:none}}

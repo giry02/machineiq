@@ -737,7 +737,7 @@
 
     function serialise() {
       return all('input, select', form).filter(function (control) {
-        return control.type !== 'password';
+        return control.type !== 'password' && !control.closest('[data-account-withdrawal-preview]');
       }).map(function (control) {
         return control.name + ':' + (control.type === 'checkbox' ? control.checked : control.value);
       }).join('|');
