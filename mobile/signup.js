@@ -19,6 +19,13 @@
   const agreeAll = $('#signup-agree-all');
   const continueButton = $('#signup-continue');
   const form = $('#signup-form');
+  const signupCountry = 'KR';
+  // Customer mobile is Korea-only; never derive the mock submission from mutable form values.
+  function normalizeSignupCountry() {
+    $('#signup-country').value = signupCountry;
+    $('#signup-phone-prefix').textContent = '+82';
+    return signupCountry;
+  }
   const company = $('#signup-company');
   const companyList = $('#signup-company-list');
   const email = $('#signup-email');
@@ -188,7 +195,7 @@
 
   function renderCompletion() {
     const owner=roleValue()==='customer-owner';
-    const stored=window.CustomerOnboarding?.register({userId:$('#signup-user-id').value.trim(),email:email.value.trim(),name:$('#signup-name').value.trim(),company:company.value.trim(),role:owner?'customer_owner':'customer_staff'});
+    const stored=window.CustomerOnboarding?.register({userId:$('#signup-user-id').value.trim(),email:email.value.trim(),name:$('#signup-name').value.trim(),company:company.value.trim(),role:owner?'customer_owner':'customer_staff',countryCode:normalizeSignupCountry()});
     if(!stored){$('#signup-submit').disabled=false;setStatus($('#signup-form-status'),'가입 정보를 저장하지 못했습니다. 브라우저 저장소 설정을 확인하고 다시 시도해 주세요.','danger');return;}
     stopTimer();
     $('#signup-password').value = '';
@@ -289,6 +296,7 @@
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+    normalizeSignupCountry();
     clearErrors();
     let valid = true;
     if(!requiredTerms.every(term=>term.checked)){showStep('agreement');setStatus($('#signup-agreement-status'),'필수 약관에 동의해 주세요.','danger');return;}
@@ -332,6 +340,7 @@
   window.addEventListener('beforeunload', stopTimer);
 
   const initialRole = auth.role(window.location.search) === 'customer_staff' ? 'customer-employee' : 'customer-owner';
+  normalizeSignupCountry();
   $$('input[name="signupRole"]').forEach(input => { input.checked = input.value === initialRole; });
   applyRole();
   updateAgreementState();

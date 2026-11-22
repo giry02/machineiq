@@ -7,7 +7,7 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "bea49eff089aff181786405c208a0246d0bbed5319a2d89e740ca186609c6e01"
+      "sha256": "6a1766001f2362a7c3289d54d7f8e13558ff1f52efa3d0428c6791973b48dfee"
     },
     {
       "path": "customer.js",
@@ -43,7 +43,7 @@
     },
     {
       "path": "login.html",
-      "sha256": "3f0501e5ca5a08781ca90fce17604d4c53967416003a37d02fc66973d64c0522"
+      "sha256": "7ebf07302360b2bfbcbdb4f9ac1544e100c369f6265ff34cd7e558c23e6886db"
     },
     {
       "path": "login.js",
@@ -51,11 +51,11 @@
     },
     {
       "path": "signup.html",
-      "sha256": "cc02d8cbb21e7f2f338003003e737af81d8b24c7bad9f94823197c2d0d48c68b"
+      "sha256": "e42cab9f2cf605923fb8865a991ad83bebeab2cd3f7d886ce8376c5e245fa576"
     },
     {
       "path": "signup.js",
-      "sha256": "5908b03000c29eb13f7453af16b6a36ca0df6787ce20f43c330e94cd46e91a74"
+      "sha256": "45c581ad7cb53914cef4336eafc57a48338fd1a19b5ff18c1b3e0a79b5f67853"
     },
     {
       "path": "signup-header.js",
@@ -91,7 +91,7 @@
     },
     {
       "path": "onboarding.js",
-      "sha256": "015b069dc9e1c8298263d411d1034d33d14245ec52411b483233199a2c133aa5"
+      "sha256": "e10f9c2ac436d8122209f2095754b7faa3a73d97b127938204db076f2f8f67f4"
     },
     {
       "path": "location-map.js",
@@ -939,7 +939,7 @@
     },
     {
       "path": "tests/signup-phone-layout.cjs",
-      "sha256": "6fbdd6083628a3fd2f9711aebda08d7f0d093eeae4380f9dbaabf318a7dc188b"
+      "sha256": "756aaa6dd4b79d863510ed39e97ab8c94e4662a5af5557ae261e7e8211abb743"
     }
   ]
 }

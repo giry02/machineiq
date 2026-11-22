@@ -13,6 +13,8 @@
       register(values){
         const profile={};for(const field of ['userId','email','name','company'])profile[field]=String(values[field]||'').trim();
         profile.role=values.role;profile.approvedVehicleCount=0;
+        // This mock store belongs only to customer mobile, not WEB registration.
+        profile.countryCode='KR';
         if(!['customer_owner','customer_staff'].includes(profile.role)||!profile.userId||!profile.company)return false;
         return write({profile,active:true,requests:[]});
       },
