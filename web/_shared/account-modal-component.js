@@ -151,7 +151,7 @@
       return;
     }
     var script = document.createElement('script');
-    script.src = base + '_shared/auth-account-enhancements.js?v=880faa21f705';
+    script.src = base + '_shared/auth-account-enhancements.js?v=13e8f9996522';
     script.dataset.miqAccountEnhancements = '';
     script.addEventListener('load', initialiseAndOpen, { once: true });
     document.body.appendChild(script);

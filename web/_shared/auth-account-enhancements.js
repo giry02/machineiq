@@ -420,7 +420,24 @@
       MIQCommon.view.set(one('#registrationDealerHelp'),"textContent",regionValue ? (isApp ? regionValue : MIQCommon.view.get(country.options[country.selectedIndex],"textContent") + ' · ' + regionValue) + ' 딜러 ' + names.length + '개' : '국가를 먼저 선택해 주세요.');
       if (!isApp) dealer.disabled = roleValue() !== 'dealer-employee' || !names.length;
     }
+    function koreanCountryLocked() {
+      return !isApp && (doc.documentElement.lang || 'ko').toLowerCase().split('-')[0] === 'ko';
+    }
+    function syncCountryPolicy() {
+      if (isApp) return;
+      var locked = koreanCountryLocked();
+      var changed = locked && country.value !== 'KR';
+      if (locked) {
+        country.value = 'KR';
+        if (country.getAttribute('aria-invalid') === 'true') errorFor(country, '');
+      }
+      country.disabled = locked;
+      if (locked) country.setAttribute('aria-disabled', 'true');
+      else country.removeAttribute('aria-disabled');
+      if (changed) applyCountry();
+    }
     function applyCountry() {
+      if (koreanCountryLocked()) country.value = 'KR';
       var value = countryData[country.value];
       MIQCommon.view.set(prefix,"textContent",value ? value.code : '+');
       region.value = value ? value.region : '';
@@ -626,6 +643,7 @@
     var form = one('#registrationForm');
     form.addEventListener('submit', function (event) {
       event.preventDefault();
+      syncCountryPolicy();
       clearErrors(form);
       var valid = true;
       all('[data-required="true"]', form).forEach(function (control) {
@@ -687,6 +705,7 @@
       else location.href = '../Login/login-tobe.html';
     });
     window.addEventListener('beforeunload', stopEmailTimer);
+    syncCountryPolicy();
     applyCountry();
     setRole(roleValue(), true);
     updateAgreementState();
