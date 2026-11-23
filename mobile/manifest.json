@@ -7,11 +7,11 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "6a1766001f2362a7c3289d54d7f8e13558ff1f52efa3d0428c6791973b48dfee"
+      "sha256": "5bcce01ef46c78279f10e0a90d5516efadb114f22634be7b7cdebd5cad74af84"
     },
     {
       "path": "customer.js",
-      "sha256": "5ba30df8011130fcbc4d54de4d68c0c1cd82b0b13239ce2be40a947bc52f8c94"
+      "sha256": "adee366f0ccad5d5777dada9c0de181eb452b5f8bcbd74482e86ffad3ac84b7d"
     },
     {
       "path": "customer.css",
@@ -815,7 +815,7 @@
     },
     {
       "path": "tests/next-week-demo.cjs",
-      "sha256": "327162298dc1fe5c0c7b2808d3b6fb9c1013fb4d65be1630f9cdb0559158293a"
+      "sha256": "03b9e23a9aaeb5781229ba38db932ecbdcc69153591c0464ce8a633dd72339db"
     },
     {
       "path": "tests/summary-map.cjs",

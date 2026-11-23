@@ -61,7 +61,7 @@ for(let day=2;day<=11;day++)for(const hour of [0,1,7,8,14,23]){
     if(hour>=8){assert.equal(performance.waiting.length,role==='customer_owner'?2:1,'Long waiting examples remain available today, tomorrow and through Oct 11');}
     if(hour===0)assert.equal(performance.waiting.length,0,'No future long-waiting results at midnight');
     const report=harness('#reports?role='+role+'&period=d&from='+date+'&to='+date+'&reportFocus=waiting');
-    assert.equal(Number(report.html().match(/data-report-focus="waiting"[^>]*><span>긴 대기<\/span><strong>(\d+)<\/strong>/)?.[1]),performance.waiting.length,'Long-waiting tab count matches the actual query');
+    assert.equal(Number(report.html().match(/data-report-focus="waiting"[^>]*><span>미가동<\/span><strong>(\d+)<\/strong>/)?.[1]),performance.waiting.length,'Renamed tab count matches the unchanged query');
     assert.equal(c.runTotal,c.metricKnown?c.work+c.idle:null);
     assert.equal(c.runPer,c.metricKnown?c.runTotal/c.metricKnown:null);
     assert.equal(c.work,total.workMinutes);assert.equal(c.idle,total.idleMinutes);
