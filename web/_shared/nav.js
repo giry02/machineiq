@@ -316,7 +316,7 @@
     if (!document.querySelector('link[data-current-shell]')) {
       var shellCss = document.createElement('link');
       shellCss.rel = 'stylesheet';
-      shellCss.href = BASE + '_shared/current-shell.css?rev=0e55e64ed211';
+      shellCss.href = BASE + '_shared/current-shell.css?rev=96643d921a7d';
       MIQCommon.view.call(shellCss,"setAttribute",['data-current-shell','']);
       document.head.appendChild(shellCss);
     }
@@ -479,7 +479,7 @@
         if (accountModalLoading) return;
         accountModalLoading = true;
         var component = document.createElement('script');
-        component.src = BASE + '_shared/account-modal-component.js?v=3f9bf176c181';
+        component.src = BASE + '_shared/account-modal-component.js?v=e492f75f11d9';
         component.dataset.base = BASE;
         component.addEventListener('load', function () {
           accountModalLoading = false;
@@ -2141,7 +2141,7 @@
         if (window.MIQFooterLegal) { window.MIQFooterLegal.open(button.dataset.miqLegal, button); return; }
         if (!legalLoading) legalLoading = new Promise(function (resolve, reject) {
           var script = document.createElement('script');
-          script.src = BASE + '_shared/footer-legal.js?v=footer-legal-20260928';
+          script.src = BASE + '_shared/footer-legal.js?v=a575536607f0';
           script.onload = function () {
             if (window.MIQFooterLegal) resolve();
             else { script.remove(); legalLoading = null; reject(new Error('Missing legal dialog')); }

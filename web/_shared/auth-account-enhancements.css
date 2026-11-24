@@ -568,3 +568,12 @@ body.aae-account-open { overflow: hidden; }
   body[data-auth-page] *,
   body[data-account-page] * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+.aae-login-disclosure { margin-top: 18px; color: var(--aae-muted); font-size: 13px; line-height: 20px; }
+.aae-login-disclosure > p { margin: 0 0 10px; }
+.aae-login-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.aae-login-legal > button { appearance: none; padding: 0; border: 0; background: none; color: var(--aae-ink); font: inherit; text-align: start; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.aae-login-legal > button[hidden] { display: none; }
+.aae-login-legal > button:hover { color: var(--aae-brand-dark); }
+.aae-login-legal > button:focus-visible { outline: 2px solid var(--aae-brand); outline-offset: 3px; }
+[data-registration-terms-language-note][hidden] { display: none; }

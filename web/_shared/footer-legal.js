@@ -10,7 +10,7 @@
     if (loading) return loading;
     loading = new Promise(function (resolve, reject) {
       var script = doc.createElement('script');
-      script.src = new URL('footer-legal-documents-data.js?v=footer-legal-20260928', scriptUrl).href;
+      script.src = new URL('footer-legal-documents-data.js?v=footer-legal-20261124', scriptUrl).href;
       script.onload = function () {
         if (root.MIQFooterLegalDocuments) resolve(root.MIQFooterLegalDocuments);
         else { script.remove(); loading = null; reject(new Error('Missing document data')); }

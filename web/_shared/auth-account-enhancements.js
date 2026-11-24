@@ -61,9 +61,27 @@
     });
   }
 
+  function initLoginDisclosure() {
+    var disclosure = one('#loginDisclosure');
+    if (!disclosure) return;
+    var legalStatus = one('#loginLegalStatus', disclosure);
+    disclosure.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-login-legal]');
+      if (!button || !disclosure.contains(button)) return;
+      if (window.MIQFooterLegal) {
+        legalStatus.hidden = true;
+        window.MIQFooterLegal.open(button.dataset.loginLegal, button);
+      } else {
+        MIQCommon.view.set(legalStatus, 'textContent', '내용을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        legalStatus.hidden = false;
+      }
+    });
+  }
+
   function initLogin() {
     var form = one('#loginForm');
     if (!form) return;
+    initLoginDisclosure();
     var identifier = one('#loginIdentifier');
     var password = one('#loginPassword');
     var remember = one('#rememberIdentifier');
@@ -344,7 +362,7 @@
     var allTerms = all('[data-term]');
     var continueButton = one('#registrationContinue');
     // A missing legal-copy bundle must not make an empty required list pass.
-    if (!isApp && (requiredTerms.length !== 4 || allTerms.length !== 6)) {
+    if (!isApp && (requiredTerms.length !== 5 || allTerms.length !== 6)) {
       continueButton.disabled = true;
       setAlert(one('#agreementStatus'), '일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.', 'danger');
       return;
@@ -365,7 +383,7 @@
     }
     function showRegistrationStep(step) {
       if (step === 'details' && !requiredTermsAccepted()) {
-        setAlert(one('#agreementStatus'), '필수 약관 4개에 동의해야 정보 입력으로 이동할 수 있습니다.', 'danger');
+        setAlert(one('#agreementStatus'), '필수 약관에 모두 동의해야 정보 입력으로 이동할 수 있습니다.', 'danger');
         one('[data-term-required="true"]:not(:checked)').focus();
         return;
       }
