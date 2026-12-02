@@ -570,12 +570,30 @@ body.aae-account-open { overflow: hidden; }
   body[data-account-page] * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
 
-.aae-login-disclosure { margin-top: 18px; color: var(--aae-muted); font-size: 13px; line-height: 20px; }
-.aae-login-disclosure > p { margin: 0 0 10px; }
-.aae-login-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.aae-main--login-notice .aae-login-legal { column-gap: 5px; }
-.aae-login-legal > button { appearance: none; padding: 0; border: 0; background: none; color: var(--aae-ink); font: inherit; text-align: start; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.aae-login-legal > button[hidden] { display: none; }
-.aae-login-legal > button:hover { color: var(--aae-brand-dark); }
-.aae-login-legal > button:focus-visible { outline: 2px solid var(--aae-brand); outline-offset: 3px; }
+.aae-login-disclosure {
+  --aae-login-legal-gap: 5px;
+  margin-block-start: 16px;
+  overflow-wrap: anywhere;
+  color: var(--aae-ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+#loginAccessNotice { margin: 0 0 6px; }
+#loginLegalStatus[hidden] { display: none; }
+.aae-login-legal { display: flex; flex-wrap: wrap; gap: 2px var(--aae-login-legal-gap); margin: 0; padding: 0; list-style: none; }
+.aae-login-legal li { display: flex; align-items: baseline; gap: var(--aae-login-legal-gap); min-inline-size: 0; max-inline-size: 100%; }
+.aae-login-legal button {
+  appearance: none;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--aae-brand-dark);
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+.aae-login-legal button[hidden] { display: none; }
+.aae-login-legal button:hover { text-decoration: underline; }
+.aae-login-legal button:focus-visible { outline: 2px solid var(--aae-brand-dark); outline-offset: 2px; }
 [data-registration-terms-language-note][hidden] { display: none; }
