@@ -64,6 +64,7 @@ body[data-account-page] *,
 }
 
 .aae-main--compact { max-width: 520px; }
+.aae-main--login-notice { max-width: 648px; }
 .aae-main--recovery { max-width: 720px; }
 
 .aae-page-heading { margin: 0 0 18px; }
@@ -572,6 +573,7 @@ body.aae-account-open { overflow: hidden; }
 .aae-login-disclosure { margin-top: 18px; color: var(--aae-muted); font-size: 13px; line-height: 20px; }
 .aae-login-disclosure > p { margin: 0 0 10px; }
 .aae-login-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.aae-main--login-notice .aae-login-legal { column-gap: 5px; }
 .aae-login-legal > button { appearance: none; padding: 0; border: 0; background: none; color: var(--aae-ink); font: inherit; text-align: start; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .aae-login-legal > button[hidden] { display: none; }
 .aae-login-legal > button:hover { color: var(--aae-brand-dark); }
