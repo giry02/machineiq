@@ -1,5 +1,5 @@
 {
-  "revision": "2026-11-23-r149-mobile-settings",
+  "revision": "2026-12-09-mobile-push-settings",
   "entry": "login.html",
   "includeArchives": false,
   "mapMode": "embedded-google",
@@ -7,11 +7,11 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "5bcce01ef46c78279f10e0a90d5516efadb114f22634be7b7cdebd5cad74af84"
+      "sha256": "a7da5845641de82a209621d115e2c7ab5ea135a395552118ef01d3252feca99a"
     },
     {
       "path": "customer.js",
-      "sha256": "adee366f0ccad5d5777dada9c0de181eb452b5f8bcbd74482e86ffad3ac84b7d"
+      "sha256": "ff426f8497df1c2d32533f7fc2f362e8e221d586c8c5982da64ad5b0abe8f8e5"
     },
     {
       "path": "customer.css",
@@ -795,7 +795,7 @@
     },
     {
       "path": "docs/screen-registry.json",
-      "sha256": "fe68921d5f5f2384691ffece1427d508f09c4bbe5670d61a0534281381f2568e"
+      "sha256": "02ef7d691a0d617546ce7bc283e392ee027641d21888472cfd5ca2396791f94d"
     },
     {
       "path": "docs/menu-page-registry.json",
@@ -947,7 +947,7 @@
     },
     {
       "path": "tests/settings-preview.cjs",
-      "sha256": "83bf0624d9fc66d187ad03376fe8c506c3373b98da7f2552afff7a9b1f47a95b"
+      "sha256": "fa1084bd0a495d1ef724c0ebdd02b315a1cfed154511643d1ed730e83052c07d"
     },
     {
       "path": "tests/signup-phone-layout.cjs",

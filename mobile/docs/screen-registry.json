@@ -972,7 +972,7 @@
       "menuId": "myacct/account",
       "in": [
         "role",
-        "pushAlarmYn/shockWarningYn/vehicleWarningYn/batteryWarningYn/suppliesWarningYn/marketingYn (in-memory boolean only; suppliesWarningYn server mapping unconfirmed)"
+        "pushAlarmYn/shockWarningYn/vehicleWarningYn/batteryWarningYn/suppliesWarningYn (in-memory boolean only; suppliesWarningYn server mapping unconfirmed)"
       ],
       "out": [
         "예시 계정 정보",
@@ -982,7 +982,7 @@
         "logout clears local authenticated-role and returns to customer login",
         "customer_owner only: 사용자 승인 with pending count"
       ],
-      "note": "동일 계정 조회 목적/ID 유지. 내 정보를 설정에 포함하고 하단 네 번째 메뉴는 리포트로 교체. r16: 설정에 내 정보만 노출. 검수 역할 선택·가입·제작 설명은 review.html 분리. 실제 프로필 저장 기능 추가하지 않음. r22: 권한 화면 확인 및 원본 PUSH 전체/4항목 복원, 로그인/회원가입 링크. 로컬 메모리만 변경. SMS 원본 분석 별도 보고서. r25: 계정 메뉴의 로그인/회원가입을 로그아웃으로 교체. 현재 탭의 고객 로그인 표시만 제거하며 ID 저장/가입대기/다른 앱 데이터는 보존. 실제 서버 세션 미연결, 직접 URL 검수 접근 유지.",
+      "note": "동일 계정 조회 목적/ID 유지. 내 정보를 설정에 포함하고 하단 네 번째 메뉴는 리포트로 교체. r16: 설정에 내 정보만 노출. 검수 역할 선택·가입·제작 설명은 review.html 분리. 실제 프로필 저장 기능 추가하지 않음. r22: 권한 화면 확인 및 원본 PUSH 전체/4항목 복원, 로그인/회원가입 링크. 로컬 메모리만 변경. SMS 원본 분석 별도 보고서. r25: 계정 메뉴의 로그인/회원가입을 로그아웃으로 교체. 현재 탭의 고객 로그인 표시만 제거하며 ID 저장/가입대기/다른 앱 데이터는 보존. 실제 서버 세션 미연결, 직접 URL 검수 접근 유지. 2026-12-09: 설정 PUSH 수신에서 공지사항/마케팅 한 행과 해당 도움말 문장만 제거. 나머지 다섯 행, 알림 내역과 마케팅 가입 동의는 유지.",
       "next": [
         "LQ-AUTH-003",
         "LQ-MGT-001-T01"
