@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="./web-guide-colors.css?v=20261012-r139">
   <link rel="stylesheet" href="./login-dormant.css?v=20261014-r141">
   <link rel="stylesheet" href="./auth-layout.css?v=20261030-r145">
+  <link rel="stylesheet" href="./mobile-legal.css?v=20261208-login">
 </head>
 <body data-screen-id="LQ-AUTH-003" class="mobile-type-compact mobile-tone-c" data-mobile-home="./index.html" data-mobile-login="./login.html">
   <main class="login-page">
@@ -36,6 +37,16 @@
         </div>
         <nav class="account-links" aria-label="계정 메뉴"><a href="./find-password.html">비밀번호 찾기</a><i></i><a href="./signup.html">회원가입</a></nav>
       </form>
+
+      <nav class="login-legal" aria-label="약관 및 정책">
+        <div class="login-legal__links">
+          <button type="button" data-mobile-legal="terms" aria-haspopup="dialog">이용약관</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" data-mobile-legal="location" aria-haspopup="dialog">위치정보 및 위치기반서비스이용약관</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" data-mobile-legal="privacy" aria-haspopup="dialog">개인(위치)정보처리방침</button>
+        </div>
+      </nav>
 
       <section id="forced-password-panel" hidden data-screen-id="LQ-AUTH-003-T01" aria-labelledby="forced-password-title">
         <div class="login-card__head"><h2 id="forced-password-title">새 비밀번호 설정</h2><p>임시 비밀번호를 새 비밀번호로 변경해 주세요.</p></div>
@@ -71,6 +82,8 @@
   <script src="./auth-common.js?v=20261014-r141"></script>
   <script src="./dormant-login.js?v=20261014-r141"></script>
   <script src="./security-preview.js?v=20261110-security-display"></script>
+  <script src="./mobile-legal-data.generated.js?v=20261124"></script>
+  <script src="./mobile-legal.js?v=20261124"></script>
   <script src="./login.js?v=20261014-r141"></script>
 </body>
 </html>

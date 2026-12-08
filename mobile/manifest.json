@@ -43,7 +43,19 @@
     },
     {
       "path": "login.html",
-      "sha256": "7ebf07302360b2bfbcbdb4f9ac1544e100c369f6265ff34cd7e558c23e6886db"
+      "sha256": "76b18b6cda17791e850cb405cba52aeafaae17f3d6e028820e8e2fed77c8f4f2"
+    },
+    {
+      "path": "mobile-legal.css",
+      "sha256": "59c5c4c987c3764e4e587994ec0d933ce03f4e2d0ab75cae78c8caf14cde8006"
+    },
+    {
+      "path": "mobile-legal.js",
+      "sha256": "2cfbdc07fe29bf4eef83f63b2ea00e890da4b58c7d39918c4b3cca2e73054034"
+    },
+    {
+      "path": "mobile-legal-data.generated.js",
+      "sha256": "7011b88bf0b5d0562ec24b256409a4a9d168387d538766702091bb8ff4a464d0"
     },
     {
       "path": "login.js",

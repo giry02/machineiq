@@ -1,0 +1,35 @@
+/* Legal-only extension of the current mobile typography, controls and dialog. */
+.signup-agreement-copy { margin:0 0 14px; color:var(--linq-color-text-muted); font-size:var(--linq-font-control); line-height:var(--linq-line-body); overflow-wrap:anywhere; }
+#signup-consent-confirmation { margin-top:14px; }
+.agreement-item > .signup-term-body { display:block; min-height:0; margin:0 10px 10px; padding:12px; color:var(--linq-color-text-muted); border-radius:var(--linq-radius-control); background:var(--linq-color-surface-muted); font-size:var(--linq-font-caption); line-height:var(--linq-line-meta); overflow-wrap:anywhere; }
+.signup-term-body p { margin:0 0 10px; }
+.signup-term-body p:last-child { margin-bottom:0; }
+.signup-term-body[hidden], .mobile-legal-notice[hidden] { display:none !important; }
+.mobile-legal-links { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 12px; margin:0 0 12px; }
+.mobile-legal-links button { min-height:44px; padding:4px 0; border:0; color:var(--linq-color-text-muted); background:transparent; font:inherit; font-size:var(--linq-font-caption); cursor:pointer; }
+.login-legal { container-type:inline-size; margin-block-start:16px; }
+#mobile-login-form[hidden] + .login-legal { display:none; }
+.login-legal__links { display:flex; align-items:baseline; gap:.25em; white-space:nowrap; font-size:min(13px,3.25cqi); line-height:1.5; }
+.login-legal__links > * { flex:none; }
+.login-legal__links button { padding:2px 0; border:0; background:transparent; color:var(--linq-color-brand); font:inherit; font-weight:700; }
+.login-legal__links button:hover { text-decoration:underline; }
+.login-legal__links button:focus-visible { outline:2px solid var(--linq-color-brand); outline-offset:2px; }
+.customer-prototype .mobile-legal-settings-row { width:100%; border:0; border-top:1px solid var(--linq-color-border-subtle); background:transparent; text-align:left; cursor:pointer; }
+.customer-prototype .mobile-legal-settings-row:focus-visible { outline:2px solid var(--linq-color-brand); outline-offset:-2px; }
+.mobile-legal-dialog { width:calc(100% - 32px); max-width:448px; max-height:calc(100dvh - 48px); margin:auto; padding:0; overflow:hidden; border:1px solid var(--linq-color-border); border-radius:16px; color:var(--linq-color-text); background:var(--linq-color-surface); font-family:inherit; }
+.mobile-legal-dialog[open] { display:flex; flex-direction:column; }
+.mobile-legal-dialog::backdrop { background:rgba(0,0,0,.45); }
+.mobile-legal-dialog__header { display:flex; flex:0 0 auto; align-items:center; gap:8px; padding:12px 12px 12px 16px; border-bottom:1px solid var(--linq-color-border-subtle); }
+.mobile-legal-dialog__header h2 { flex:1; min-width:0; margin:0; font-size:var(--linq-font-section); line-height:24px; overflow-wrap:anywhere; }
+.mobile-legal-dialog__close { flex:0 0 auto; width:44px; height:44px; padding:0; border:0; border-radius:var(--linq-radius-control); color:var(--linq-color-text-muted); background:transparent; font:inherit; font-size:24px; cursor:pointer; }
+.mobile-legal-dialog button:focus-visible { outline:2px solid var(--linq-color-brand); outline-offset:-2px; }
+.mobile-legal-notice { flex:0 0 auto; margin:0; padding:12px 16px 0; color:var(--linq-color-text-muted); font-size:var(--linq-font-caption); line-height:var(--linq-line-meta); overflow-wrap:anywhere; }
+.mobile-legal-document { min-height:0; min-width:0; padding:16px; overflow:auto; overscroll-behavior:contain; color:var(--linq-color-text); font-size:var(--linq-font-control); line-height:var(--linq-line-body); text-align:left; overflow-wrap:anywhere; }
+.mobile-legal-document h1 { margin:0 0 16px; font-size:var(--linq-font-section); line-height:24px; }
+.mobile-legal-document h2 { margin:20px 0 10px; font-size:var(--linq-font-body); line-height:var(--linq-line-body); }
+.mobile-legal-document p { margin:0 0 10px; }
+.mobile-legal-document > :last-child { margin-bottom:0; }
+.mobile-legal-document table { display:block; width:100%; max-width:100%; margin:12px 0; overflow-x:auto; border-collapse:collapse; font-size:var(--linq-font-caption); line-height:var(--linq-line-meta); }
+.mobile-legal-document th, .mobile-legal-document td { min-width:120px; padding:8px; border:1px solid var(--linq-color-border); vertical-align:top; text-align:left; overflow-wrap:break-word; }
+.mobile-legal-document th { background:var(--linq-color-surface-muted); font-weight:700; }
+.mobile-legal-document th > :last-child, .mobile-legal-document td > :last-child { margin-bottom:0; }
