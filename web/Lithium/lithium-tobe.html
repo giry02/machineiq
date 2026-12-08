@@ -407,10 +407,10 @@
     setStat('stChg', has('충전') ? ['이상', 'bad'] : ['정상', '']);
     setStat('stBatt', has('전압') ? ['주의', 'warn'] : ['정상', '']);
 
-    var use = r2(3.4 + rnd() * 3.2, 3), chg = r2(12 + rnd() * 6, 3);
-    MIQCommon.view.set(document.getElementById('useKwh'),"textContent",use + 'kWh');
-    MIQCommon.view.set(document.getElementById('chgKwh'),"textContent",chg + 'kWh');
-    MIQCommon.view.set(document.getElementById('sinceKwh'),"textContent",r2(1.2 + rnd() * 2.4, 3) + 'kWh');
+    var use = 3.4 + rnd() * 3.2, chg = 12 + rnd() * 6, since = 1.2 + rnd() * 2.4;
+    MIQCommon.view.set(document.getElementById('useKwh'),"textContent",MIQCommon.numbers.integer(use, true) + 'kWh');
+    MIQCommon.view.set(document.getElementById('chgKwh'),"textContent",MIQCommon.numbers.integer(chg, true) + 'kWh');
+    MIQCommon.view.set(document.getElementById('sinceKwh'),"textContent",MIQCommon.numbers.integer(since, true) + 'kWh');
     var workM = Math.round(soc / 100 * (60 * 5.8));
     MIQCommon.view.set(document.getElementById('estWork'),"textContent",Math.floor(workM / 60) + '시간 ' + (workM % 60) + '분');
     var chgM = Math.round((100 - soc) / 100 * 120);
@@ -572,13 +572,13 @@
             <div class="est">
               <div class="est__t">작업 가능 예상 시간은 <b id="estWork">3시간 50분</b></div>
               <div class="est__kv">
-                <span>시간당 전력 사용량 <b id="useKwh">5.565kWh</b></span>
-                <span>마지막충전 이후 전력 사용량 <b id="sinceKwh">2.182kWh</b></span>
+                <span>시간당 전력 사용량 <b id="useKwh">6kWh</b></span>
+                <span>마지막충전 이후 전력 사용량 <b id="sinceKwh">2kWh</b></span>
               </div>
             </div>
             <div class="est">
               <div class="est__t">충전 완료 예상 시간은 <b id="estChg">0시간 40분</b></div>
-              <div class="est__kv"><span>시간당 전력 충전량 <b id="chgKwh">15.635kWh</b></span></div>
+              <div class="est__kv"><span>시간당 전력 충전량 <b id="chgKwh">16kWh</b></span></div>
             </div>
           </div>
 
