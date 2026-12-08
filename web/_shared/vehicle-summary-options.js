@@ -5,6 +5,7 @@
   var favoriteSummary=document.body.dataset.favoriteSummary==='true';
   var favoriteRole=document.body.dataset.managementRole;
   var favoriteReadError=false;
+  var summaryFavoriteIds=new Set();
   if(favoriteSummary&&!window.MIQCommon.roles.canUseFavorites(favoriteRole)){
     MIQCommon.view.set(document.querySelector('.summary-content'),"textContent",'이 메뉴를 사용할 권한이 없습니다.');
     return;
@@ -35,6 +36,12 @@
       var favoriteIds=window.MIQFavorites.read(favoriteRole,VEHICLES,new URLSearchParams(location.search).get('favoriteCategory'));
       VEHICLES=VEHICLES.filter(function(vehicle){return favoriteIds.indexOf(vehicle.vin)>-1});
     }catch(error){VEHICLES=[];favoriteReadError=true}
+  }else if(window.MIQFavorites&&window.MIQFavorites.canUse(favoriteRole)){
+    try{
+      summaryFavoriteIds=new Set(window.MIQFavorites.read(favoriteRole,VEHICLES));
+    }catch(error){
+      // An unreadable interest list must not block the summary.
+    }
   }
   var TYPES=MIQ.TYPES;
   var DETAIL='../Vehicle%20Detail/vehicle-detail-tobe.html';
@@ -352,8 +359,12 @@
       var detailId='vehicle-detail-'+safeId(vehicle.vin);
       var performance=performanceText(vehicle,value);
       var times=periodTimes(value);
+      var favoriteStar=summaryFavoriteIds.has(vehicle.vin)
+        ? '<svg class="vehicle-favorite-star" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="관심차량" focusable="false">'
+          + '<title>관심차량</title><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'
+        : '';
       return '<tr class="vehicle-row" data-vin="'+escapeAttr(vehicle.vin)+'" style="--row-delay:'+(index*16)+'ms">'
-        +'<td><div class="vehicle-identity"><button type="button" class="row-expand" data-expand-vin="'+escapeAttr(vehicle.vin)+'" aria-expanded="'+(expanded?'true':'false')+'" aria-controls="'+detailId+'" aria-label="'+escapeAttr(vehicle.vin)+' 상세 '+(expanded?'접기':'펼치기')+'">'+(expanded?'−':'+')+'</button><span class="vehicle-identity__text"><a href="'+detailHref(vehicle)+'">'+connectionDot(vehicle)+'<span class="vehicle-vin">'+vehicle.vin+'</span></a><span class="vehicle-model">'+vehicle.model+'</span></span></div></td>'
+        +'<td><div class="vehicle-identity"><button type="button" class="row-expand" data-expand-vin="'+escapeAttr(vehicle.vin)+'" aria-expanded="'+(expanded?'true':'false')+'" aria-controls="'+detailId+'" aria-label="'+escapeAttr(vehicle.vin)+' 상세 '+(expanded?'접기':'펼치기')+'">'+(expanded?'−':'+')+'</button><span class="vehicle-identity__text"><a href="'+detailHref(vehicle)+'">'+connectionDot(vehicle)+'<span class="vehicle-vin">'+vehicle.vin+'</span>'+favoriteStar+'</a><span class="vehicle-model">'+vehicle.model+'</span></span></div></td>'
         +'<td><span class="affiliation"><strong>'+vehicle.group+'</strong><span class="vehicle-type">'+vehicle.type+(vehicle.type==='리튬'?socHtml(vehicle):'')+'</span></span></td>'
         +'<td><span class="metric-pair"><span>거리 <strong>'+valueOrDash(vehicle.cumKm,' Km')+'</strong></span><span>시간 <strong>'+valueOrDash(vehicle.cumH,' H')+'</strong></span></span></td>'
         +'<td><span class="metric-pair"><span>거리 <strong>'+num(value.km,value.km<10?1:0)+' Km</strong></span><span>시간 <strong>'+hm(value.min)+'</strong></span></span></td>'

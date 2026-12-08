@@ -111,6 +111,13 @@ body.miq-summary-option[data-summary-option="expand"][data-sub="summary"] .optio
 .vehicle-identity__text a:hover{color:var(--bobcat-red-active);text-decoration:underline}
 .vehicle-identity__text a{display:flex;align-items:center;gap:6px}
 .vehicle-identity__text a .vehicle-vin{overflow:hidden;font:inherit;color:inherit;text-overflow:ellipsis}
+.vehicle-favorite-star{
+  display:block;
+  flex:0 0 14px;
+  width:14px;
+  height:14px;
+  color:var(--bobcat-red);
+}
 .vehicle-identity__text span{color:var(--bobcat-muted);font-size:12px;line-height:20px}
 .vehicle-identity__text .vehicle-model{margin-left:13px}
 .affiliation{display:flex;flex-direction:column;min-width:0}
