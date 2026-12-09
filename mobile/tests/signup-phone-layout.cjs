@@ -7,11 +7,17 @@ const root = path.resolve(process.argv[2] || (fs.existsSync(path.join(__dirname,
 const html = fs.readFileSync(path.join(root, 'signup.html'), 'utf8');
 const script = fs.readFileSync(path.join(root, 'signup.js'), 'utf8');
 const onboardingSource = fs.readFileSync(path.join(root, 'onboarding.js'), 'utf8');
-const account = html.match(/<section class="signup-card" aria-labelledby="account-section-title">([\s\S]*?)<\/section>/)?.[1];
+const account = html.match(/<section class="signup-card" aria-labelledby="account-section-title">([\s\S]*?)<section class="signup-card" aria-labelledby="contact-section-title">/)?.[1];
 const address = html.slice(html.indexOf('<section class="signup-card" aria-labelledby="contact-section-title">'), html.indexOf('<section class="signup-card" aria-labelledby="role-section-title">'));
 
 assert(account, 'The existing account card remains');
 assert(address, 'Existing address inputs remain separate');
+const identity = account.match(/<button\b[^>]*id="(signup-pass-start|signup-identity-verification)"[^>]*>\s*본인인증\s*<\/button>/);
+assert(identity && /\btype="button"/.test(identity[0]) && /\sdisabled(?:\s|>)/.test(identity[0]), 'One unconnected identity button belongs to Step 2 account information');
+assert.equal((html.match(/id="(?:signup-pass-start|signup-identity-verification)"/g) || []).length, 1);
+assert(account.indexOf('id="signup-phone"') < identity.index && identity.index < account.indexOf('id="signup-password"'), 'Phone, identity verification and password use Web order');
+assert.doesNotMatch(html.split('id="signup-details"')[0], /id="(?:signup-pass-start|signup-identity-verification)"/, 'Step 1 has no identity button');
+assert.match(html, /src="\.\/signup\.js\?v=20261210-mobile-pass-step2"/, 'Signup markup and script cache keys ship together');
 assert(account.includes('id="signup-phone"'), 'Phone belongs to account information');
 assert(!address.includes('id="signup-phone"'), 'No duplicate phone field in address card');
 assert.equal((html.match(/id="signup-phone"/g) || []).length, 1);
@@ -48,7 +54,7 @@ for (const role of ['customer_owner', 'customer_staff']) {
 }
 
 // Reuse the existing isolated signup VM fixture, without running its login/recovery tests.
-// A successful PASS is available only as an explicit test-only stub, never in production.
+// A fabricated review success must never be accepted as a provider proof.
 const authFixturePath = fs.existsSync(path.join(__dirname, 'auth.cjs')) ? path.join(__dirname, 'auth.cjs') : path.join(__dirname, 'customer-mobile-auth.cjs');
 const authFixture = fs.readFileSync(authFixturePath, 'utf8');
 const fixtureStart = authFixture.indexOf('function page(');
@@ -59,7 +65,8 @@ const signupExecution = "  vm.runInContext(read(file==='signup.html'?'signup.js'
 assert(pageSource.includes(signupExecution) && pageSource.includes('setTimeout(fn){fn();}') && pageSource.includes('return {node:id=>'), 'Do not silently skip the actual signup script');
 pageSource = pageSource.replace('  const nodes=[]', '  const pendingSignup=[];\n  const nodes=[]')
   .replace('setTimeout(fn){fn();}', 'setTimeout(fn){pendingSignup.push(fn);}')
-  .replace(signupExecution, "  if(file==='signup.html'){window.MobileSecurityPreview={passState:country=>({verified:country==='KR'})};document.getElementById('signup-country').value='US';document.getElementById('signup-phone-prefix').textContent='+1';}\n" + signupExecution)
+  .replace("fire(event){if(event==='click'&&this.disabled)return;for(const fn of this.events[event]||[])fn({target:this,preventDefault(){}});}", "fire(event){if(event==='click'&&this.disabled)return;const emitted={target:this,defaultPrevented:false,preventDefault(){this.defaultPrevented=true;}};for(const fn of this.events[event]||[])fn(emitted);return emitted;}")
+  .replace(signupExecution, "  if(file==='signup.html'){window.MobileSecurityPreview={passState:()=>({verified:true})};document.getElementById('signup-country').value='US';document.getElementById('signup-phone-prefix').textContent='+1';}\n" + signupExecution)
   .replace('return {node:id=>', 'return {window,flushSignup(){for(const fn of pendingSignup.splice(0))fn();},node:id=>');
 const stores = () => Object.fromEntries(['localStorage', 'sessionStorage'].map(name => {
   const values = new Map();
@@ -79,25 +86,18 @@ for (const role of ['customer_owner', 'customer_staff']) {
   n('signup-phone').value = '01012345678'; n('signup-password').value = 'NeverPersist123!'; n('signup-password-confirm').value = 'NeverPersist123!';
   n('signup-company').value = role === 'customer_owner' ? '국내 시험 업체' : '세종'; n('signup-company').fire('input');
   if (role === 'customer_staff') n('signup-company-list').children.find(el => el.tagName === 'BUTTON').fire('click');
-  let registerRequest;
-  const register = p.window.CustomerOnboarding.register;
-  p.window.CustomerOnboarding.register = request => {registerRequest = {...request}; return register.call(p.window.CustomerOnboarding, request);};
+  let registrationCalls = 0;
+  p.window.CustomerOnboarding.register = () => {registrationCalls += 1; return true;};
   n('signup-country').value = 'US'; n('signup-phone-prefix').textContent = '+1';
-  n('signup-form').fire('submit');
+  assert(n('signup-form').fire('submit').defaultPrevented);
   assert.equal(n('signup-country').value, 'KR', 'Submit immediately discards foreign hidden input');
   assert.equal(n('signup-phone-prefix').textContent, '+82');
-  assert.equal(registerRequest, undefined, 'Completion remains the existing delayed step');
-  n('signup-country').value = 'JP'; n('signup-phone-prefix').textContent = '+81';
+  assert(!n('signup-details').hidden, 'Failure leaves the user on the Step 2 identity control');
+  assert.equal(n('signup-form-status').textContent, '본인인증을 완료해야 회원가입할 수 있습니다. (NICE 연동 준비 중)');
   p.flushSignup();
-  assert(!n('signup-complete').hidden, 'The existing mock signup reaches completion');
-  assert.equal(n('signup-country').value, 'KR', 'Completion rechecks the fixed country after callback-time tampering');
-  assert.equal(n('signup-phone-prefix').textContent, '+82');
-  assert.equal(registerRequest.countryCode, 'KR', 'The constructed registration request explicitly carries KR');
-  assert.equal(registerRequest.role, role);
-  assert.equal(registerRequest.password, undefined);
-  const saved = JSON.parse(p.storage.sessionStorage.getItem(key));
-  assert.equal(saved.profile.countryCode, 'KR'); assert.equal(saved.profile.role, role);
-  assert.equal(n('signup-password').value, ''); assert.equal(n('signup-password-confirm').value, '');
+  assert(n('signup-complete').hidden, 'No completion is rendered after attempted submit without real PASS');
+  assert.equal(registrationCalls, 0, 'Registration storage is never called without provider proof');
+  assert.equal(p.storage.sessionStorage.getItem(key), null);
   for (const store of Object.values(p.storage)) for (const value of store.values.values()) assert(!value.includes('NeverPersist123!'));
 }
-console.log('PASS signup layout and country: one account-section +82 phone, mandatory hidden KR, no selector/change handler, fixed initial/submit/completion context and explicit KR request, direct onboarding normalization, preserved roles and no password persistence; VM-only signup.');
+console.log('PASS signup layout and country: one Step 2 +82 phone/PASS/password sequence; mandatory hidden KR, no selector, role preservation and hard submit block without provider proof; direct onboarding normalization and no password persistence. VM only.');

@@ -32,8 +32,9 @@ const layouts={},baselineFile=path.join(output,'baseline-layout.json');
         const key=name+'-'+width;
         layouts[key]=await page.evaluate(()=>({width:document.documentElement.scrollWidth,boxes:[...document.querySelectorAll('main,nav,.mobile-header,.login-card,.signup-card,.dashboard-panel,.detail-card')].filter(node=>node.getClientRects().length).map(node=>{const box=node.getBoundingClientRect();return [node.tagName,node.className,...['x','y','width','height'].map(key=>Math.round(box[key]*100)/100)];})}));
         if(!baseline){
-          assert.deepEqual(layouts[key],JSON.parse(fs.readFileSync(baselineFile,'utf8'))[key],name+' layout unchanged at '+width);
-          if(name==='login'||name==='signup')assert(fs.readFileSync(path.join(output,'before',name+'-'+width+'.png')).equals(fs.readFileSync(path.join(output,'after',name+'-'+width+'.png'))),'Default '+name+' pixels unchanged at '+width);
+          if(name==='signup')assert(layouts[key].width<=JSON.parse(fs.readFileSync(baselineFile,'utf8'))[key].width,'Moving PASS does not regress Step 2 horizontal overflow');
+          else assert.deepEqual(layouts[key],JSON.parse(fs.readFileSync(baselineFile,'utf8'))[key],name+' layout unchanged at '+width);
+          if(name==='login')assert(fs.readFileSync(path.join(output,'before',name+'-'+width+'.png')).equals(fs.readFileSync(path.join(output,'after',name+'-'+width+'.png'))),'Default login pixels unchanged at '+width);
         }
       }
       if(!baseline){
@@ -58,12 +59,20 @@ const layouts={},baselineFile=path.join(output,'baseline-layout.json');
         await page.screenshot({path:path.join(output,phase,'password-reminder-'+width+'.png'),fullPage:true});
         await page.goto(origin+'/signup.html?role=customer_staff');
         assert(await page.locator('[data-mobile-pass-preview]').isHidden());
-        const identity=page.getByRole('button',{name:'본인인증',exact:true});
-        assert(await identity.isVisible());
-        assert(await identity.isDisabled(),'NICE is not connected yet');
+        const identity=page.locator('#signup-details [aria-labelledby="account-section-title"] #signup-identity-verification');
+        assert.equal(await page.locator('#signup-agreement #signup-identity-verification').count(),0);
+        assert.equal(await identity.count(),1);
+        assert(await identity.isHidden(),'PASS is not in Step 1');
         assert.equal(await page.getByRole('link',{name:'본인인증 시안 보기'}).count(),0);
         await page.locator('#signup-agree-all').check();
+        await page.locator('#signup-continue').click();
+        assert(await identity.isVisible());
         assert(await identity.isDisabled(),'Agreement does not activate the unconnected NICE button');
+        assert(await identity.evaluate(button=>{const box=button.getBoundingClientRect();return box.left>=0&&box.right<=innerWidth&&box.top>=document.getElementById('signup-phone').getBoundingClientRect().bottom;}),'PASS is below the phone and fits the viewport');
+        await page.locator('#signup-submit').click();
+        assert.match(await page.locator('#signup-form-status').innerText(),/본인인증을 완료해야 회원가입할 수 있습니다/);
+        assert(await page.locator('#signup-complete').isHidden());
+        assert.equal(await page.evaluate(()=>sessionStorage.getItem('linq-customer-onboarding-v1')),null);
         await page.goto(origin+'/signup.html?securityPreview=1&role=customer_staff');
         await page.locator('#signup-agree-all').check();await page.locator('#signup-continue').click();
         assert(await page.locator('input[name="signupRole"][value="customer-employee"]').isChecked());
@@ -73,8 +82,8 @@ const layouts={},baselineFile=path.join(output,'baseline-layout.json');
           assert.equal(await page.locator('[data-mobile-pass-preview]').getAttribute('data-state'),state);
           assert.equal(await page.locator('[data-mobile-pass-preview]').getAttribute('data-verified'),'false');
         }
-        await page.locator('#signup-country').selectOption('US');assert(await page.locator('[data-mobile-pass-preview]').isHidden());
-        await page.locator('#signup-country').selectOption('KR');assert.equal(await page.locator('[data-mobile-pass-preview]').getAttribute('data-state'),'before');
+        assert.equal(await page.locator('input[type="hidden"]#signup-country').inputValue(),'KR');
+        assert.equal(await page.locator('select#signup-country').count(),0,'The mobile review remains Korea-only');
         await page.locator('[data-mobile-pass-result="failed"]').click();
         await page.locator('#signup-phone').fill('01012345678');assert.equal(await page.locator('[data-mobile-pass-preview]').getAttribute('data-state'),'before');
         assert.equal(await page.locator('[data-mobile-pass-preview]').getAttribute('data-verified'),'false');

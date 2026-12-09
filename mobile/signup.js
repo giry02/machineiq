@@ -68,6 +68,8 @@
   }
 
   function showStep(step) {
+    if (step !== 'agreement' && !requireAgreement()) return;
+    if (step === 'complete' && !requireIdentity()) return;
     currentStep = step;
     if (step === 'details') $('#signup-submit').disabled = false;
     Object.entries(stages).forEach(([name, section]) => { section.hidden = name !== step; });
@@ -81,6 +83,20 @@
       else button.removeAttribute('aria-current');
     });
     window.scrollTo({top:0,behavior:'instant'});
+  }
+
+  function requireAgreement() {
+    if (requiredTerms.every(term => term.checked)) return true;
+    showStep('agreement');
+    updateAgreementState();
+    setStatus($('#signup-agreement-status'), '필수 약관에 동의해 주세요.', 'danger');
+    return false;
+  }
+
+  function requireIdentity() {
+    // This static review never receives a server-verified NICE result.
+    setStatus($('#signup-form-status'), '본인인증을 완료해야 회원가입할 수 있습니다. (NICE 연동 준비 중)', 'danger');
+    return false;
   }
 
   function updateAgreementState() {
@@ -194,6 +210,7 @@
   }
 
   function renderCompletion() {
+    if (currentStep !== 'details' || !requireAgreement() || !requireIdentity()) return;
     const owner=roleValue()==='customer-owner';
     const stored=window.CustomerOnboarding?.register({userId:$('#signup-user-id').value.trim(),email:email.value.trim(),name:$('#signup-name').value.trim(),company:company.value.trim(),role:owner?'customer_owner':'customer_staff',countryCode:normalizeSignupCountry()});
     if(!stored){$('#signup-submit').disabled=false;setStatus($('#signup-form-status'),'가입 정보를 저장하지 못했습니다. 브라우저 저장소 설정을 확인하고 다시 시도해 주세요.','danger');return;}
@@ -297,9 +314,10 @@
   form.addEventListener('submit', event => {
     event.preventDefault();
     normalizeSignupCountry();
+    if (!requireAgreement() || currentStep !== 'details') return;
     clearErrors();
+    if (!requireIdentity()) return;
     let valid = true;
-    if(!requiredTerms.every(term=>term.checked)){showStep('agreement');setStatus($('#signup-agreement-status'),'필수 약관에 동의해 주세요.','danger');return;}
     $$('[data-required]', form).forEach(control => {
       if (visible(control) && !String(control.value || '').trim()) {
         errorFor(control, '필수 입력 항목입니다.');
@@ -336,7 +354,7 @@
     else window.location.href = document.body.dataset.mobileLogin || './login.html';
   });
   $('#signup-cancel').addEventListener('click', () => { window.location.href = document.body.dataset.mobileLogin || './login.html'; });
-  $('#signup-next').addEventListener('click', () => { const role=roleValue()==='customer-owner'?'customer_owner':'customer_staff';window.location.href='./index.html#'+(role==='customer_owner'?'vehicleRegistration':'vehicleRequired')+'?role='+role; });
+  $('#signup-next').addEventListener('click', () => { if(currentStep!=='complete')return;const role=roleValue()==='customer-owner'?'customer_owner':'customer_staff';window.location.href='./index.html#'+(role==='customer_owner'?'vehicleRegistration':'vehicleRequired')+'?role='+role; });
   window.addEventListener('beforeunload', stopTimer);
 
   const initialRole = auth.role(window.location.search) === 'customer_staff' ? 'customer-employee' : 'customer-owner';

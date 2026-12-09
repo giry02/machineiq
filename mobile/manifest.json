@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-09-mobile-registration-push",
+  "revision": "2026-12-10-mobile-pass-step2",
   "entry": "login.html",
   "includeArchives": false,
   "mapMode": "embedded-google",
@@ -63,11 +63,11 @@
     },
     {
       "path": "signup.html",
-      "sha256": "1bd9f96308cdf1b5ab3a213e8ca3033c066361ef196feeacad6746e1317bf825"
+      "sha256": "4f8f5536b5210a0eb45b10a66dde6154c3b05908642e1c7a9042288288744c0e"
     },
     {
       "path": "signup.js",
-      "sha256": "45c581ad7cb53914cef4336eafc57a48338fd1a19b5ff18c1b3e0a79b5f67853"
+      "sha256": "2c34e53e101f2a34e4a5df82280ed2f7e152638fc7b3d76e17aef456f9be95c9"
     },
     {
       "path": "signup-header.js",
@@ -943,7 +943,7 @@
     },
     {
       "path": "tests/security-display-browser.cjs",
-      "sha256": "5f316e1b0993e8beb75145f4ceb8dee0d49d6b62c5497a4c017d77cdb98c6e1a"
+      "sha256": "1a5f86275d02f1ad80bd884e0196020b21a57a6314c3e0bb149c9f65616ff17c"
     },
     {
       "path": "tests/settings-preview.cjs",
@@ -951,7 +951,7 @@
     },
     {
       "path": "tests/signup-phone-layout.cjs",
-      "sha256": "756aaa6dd4b79d863510ed39e97ab8c94e4662a5af5557ae261e7e8211abb743"
+      "sha256": "d72ed08f1a2ec1903156e5d1a410565aa2f6fbf000024345ec62e3b6b7c2007c"
     }
   ]
 }
