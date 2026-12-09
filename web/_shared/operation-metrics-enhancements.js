@@ -507,7 +507,7 @@
         : state.period === 'c' ? '설정 기간은 ' + (dayCount(parseDate(PERIOD[state.period].from), parseDate(PERIOD[state.period].to)) > 31 ? '주' : '일') + ' 단위로 표시합니다.'
           : '일자별 대당 평균입니다.';
       MIQCommon.view.set(document.getElementById('chartHint'),"textContent",vehicleRowsView
-        ? '선택 기간의 차량별 누적 시간입니다. 행을 누르면 상세 항목을 확인할 수 있습니다.'
+        ? '선택 기간의 차량별 누적 시간입니다.'
         : hint + ' 막대에 마우스를 올리거나 키보드로 초점을 이동하면 수치를 확인할 수 있습니다.');
       var hasUncollected = state.period === 'm' && data.filled < data.labels.length;
       if (chartUncollected) {

@@ -1,4 +1,4 @@
-/* Existing operating-efficiency components; only the vehicle column and details differ. */
+/* Vehicle row dimensions on the shared operating-efficiency chart. */
 body[data-efficiency-view="vehicle-rows"] .efficiency-daily-axis,
 body[data-efficiency-view="vehicle-rows"] .efficiency-daily-row {
   grid-template-columns: minmax(160px, 190px) minmax(180px, 1fr) minmax(450px, 540px);
@@ -7,24 +7,11 @@ body[data-efficiency-view="vehicle-rows"] .efficiency-daily-row {
 }
 body[data-efficiency-view="vehicle-rows"] .efficiency-daily-row {
   min-height: 62px;
-  cursor: pointer;
-  list-style: none;
-  position: relative;
 }
-body[data-efficiency-view="vehicle-rows"] summary::-webkit-details-marker { display: none; }
+body[data-efficiency-view="vehicle-rows"] .metrics-table-fallback summary::-webkit-details-marker { display: none; }
 .efficiency-vehicle-label { min-width: 0; color: #000000; }
 .efficiency-vehicle-label strong { display: block; overflow-wrap: anywhere; font-size: 13px; line-height: 20px; }
 .efficiency-vehicle-label small { display: block; font-size: 11px; color: var(--metrics-muted); line-height: 18px; }
-.efficiency-vehicle { border-bottom: 1px solid #e7eaed; }
-.efficiency-vehicle:last-child { border-bottom: 0; }
-.efficiency-vehicle-chevron { position: absolute; inset-inline-end: 6px; top: 22px; color: var(--metrics-muted); }
-.efficiency-vehicle[open] .efficiency-vehicle-chevron { transform: rotate(180deg); }
-.efficiency-vehicle-detail {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px; margin: 0; padding: 16px; background: #f7f8f9;
-}
-.efficiency-vehicle-detail dt { color: var(--metrics-muted); font-size: 11px; margin-bottom: 6px; }
-.efficiency-vehicle-detail dd { color: #000000; font-size: 13px; font-weight: 600; margin: 0; }
 .efficiency-vehicle-empty { padding: 28px 16px; color: var(--metrics-muted); text-align: center; }
 @media (max-width: 1450px) {
   body[data-efficiency-view="vehicle-rows"] .efficiency-daily-axis,
@@ -38,5 +25,4 @@ body[data-efficiency-view="vehicle-rows"] summary::-webkit-details-marker { disp
   body[data-efficiency-view="vehicle-rows"] .efficiency-daily-row {
     grid-template-columns: 155px minmax(0, 1fr);
   }
-  .efficiency-vehicle-detail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
