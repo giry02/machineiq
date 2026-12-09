@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-09-mobile-shock-paused",
+  "revision": "2026-12-09-mobile-registration-push",
   "entry": "login.html",
   "includeArchives": false,
   "mapMode": "embedded-google",
@@ -7,11 +7,11 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "047deb5758246ce4f4983523b709e925199a2b47ddf0ef757528e5bc439c035c"
+      "sha256": "9f488939afc8a24d56eec413e50743cb4281733994c50ec8ef5255ef5f1aaf63"
     },
     {
       "path": "customer.js",
-      "sha256": "e26c32c71abb610e65db17007465fb7284cf9d689710d16399e530774462c59c"
+      "sha256": "dfef818dd9af58b2c0e48f4fc93a6edfb9b9ff9c3f6158969756c70e3566a034"
     },
     {
       "path": "customer.css",
@@ -39,11 +39,11 @@
     },
     {
       "path": "model.js",
-      "sha256": "69f5a755f6702264bf357daa58db8573b1b2028476ba7d12cc5692dbd09f1bcd"
+      "sha256": "a7ee5192ddb55ad26f694e3bf616e6b898a84ac24a6f083ecefcd2f9e067ed3c"
     },
     {
       "path": "login.html",
-      "sha256": "76b18b6cda17791e850cb405cba52aeafaae17f3d6e028820e8e2fed77c8f4f2"
+      "sha256": "24b8939952024b3bf46c8f9224b025372e66c97178c8ee96273c2de14d98a336"
     },
     {
       "path": "mobile-legal.css",
@@ -63,7 +63,7 @@
     },
     {
       "path": "signup.html",
-      "sha256": "e42cab9f2cf605923fb8865a991ad83bebeab2cd3f7d886ce8376c5e245fa576"
+      "sha256": "1bd9f96308cdf1b5ab3a213e8ca3033c066361ef196feeacad6746e1317bf825"
     },
     {
       "path": "signup.js",
@@ -103,7 +103,7 @@
     },
     {
       "path": "onboarding.js",
-      "sha256": "e10f9c2ac436d8122209f2095754b7faa3a73d97b127938204db076f2f8f67f4"
+      "sha256": "c66fbf8f39b7db959f49efa6c4b7f868362fdec9cf6d23ce3d62510e9871f8c8"
     },
     {
       "path": "location-map.js",
@@ -827,7 +827,7 @@
     },
     {
       "path": "tests/next-week-demo.cjs",
-      "sha256": "74188bc8a97865dd8588a812db4b10ee64fa1bb1c43300c89fc82363a44985f6"
+      "sha256": "7dbd5cccca519245f31d0f11da7d5f59b36b7609f488552bc1624b0a364b4b1c"
     },
     {
       "path": "tests/summary-map.cjs",
@@ -947,7 +947,7 @@
     },
     {
       "path": "tests/settings-preview.cjs",
-      "sha256": "e1d9fe0ce9dd0d5bb6a734ea458792150dea879902697d2c8f83efeb351cd485"
+      "sha256": "aa5c591000545a066a9440315cde85a55c624add6fc4d9df5d95d1cd04c5291e"
     },
     {
       "path": "tests/signup-phone-layout.cjs",

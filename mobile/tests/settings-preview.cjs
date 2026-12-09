@@ -15,6 +15,10 @@ assert.doesNotMatch(withdrawalSource,/fetch\s*\(|XMLHttpRequest|localStorage|ses
 assert.doesNotMatch(withdrawalSource,/<input[^>]*\bname=/,'No native form-encoded password field');
 assert.match(source,/window\.addEventListener\('pagehide',\(\)=>clearWithdrawalPreview\(\)\)/);
 const pushKeys=['pushAlarmYn',...(M.SHOW_SHOCK?['shockWarningYn']:[]),'vehicleWarningYn','batteryWarningYn','suppliesWarningYn'];
+const registrationPushKey='vehicleRegistrationResultYn',registrationPushLabel='차량등록 승인/반려';
+const pushKeysFor=role=>role==='customer_owner'?[...pushKeys,registrationPushKey]:pushKeys;
+const toggleMarkup=(html,key)=>html.match(new RegExp('<input[^>]*data-push-setting="'+key+'"[^>]*>'))?.[0];
+const changePush=(h,key,checked)=>h.listeners.change({target:{dataset:{pushSetting:key},checked}});
 const pushLabels=['PUSH 알림 받기',...(M.SHOW_SHOCK?['실시간 충격']:[]),'실시간 차량 에러','실시간 배터리 경고','소모품 교체 안내'];
 const dataBefore=JSON.stringify(fleet);
 function controls(h,role){
@@ -42,9 +46,11 @@ for(const role of ['customer_owner','customer_staff'])for(const route of ['setti
   assert(account&&account.includes('<h2>내 정보</h2>'));
   assert.doesNotMatch(account,/<button|내 정보 수정/,'Keep the existing definition-only account card');
   assert.doesNotMatch(html,/추가 알림 설정|추가알림설정/);
-  assert.deepEqual([...html.matchAll(/data-push-setting="([^"]+)"/g)].map(match=>match[1]),pushKeys,'Keep the master toggle and enabled PUSH options');
+  assert.deepEqual([...html.matchAll(/data-push-setting="([^"]+)"/g)].map(match=>match[1]),pushKeysFor(role),'Keep existing options and add registration results only for owner');
+  assert.equal(html.includes('<strong>'+registrationPushLabel+'</strong>'),role==='customer_owner');
+  if(role==='customer_owner')assert.match(toggleMarkup(html,registrationPushKey),/\bdisabled\b/,'Master off disables the registration setting');
   if(!M.SHOW_SHOCK)assert.doesNotMatch(html,/충격|shockWarningYn/,'No paused warning copy or control');
-  assert.deepEqual([...html.matchAll(/<strong>([^<]+)<\/strong><\/span><input type="checkbox" data-push-setting=/g)].map(match=>match[1]),pushLabels,'Keep PUSH labels and order');
+  assert.deepEqual([...html.matchAll(/<strong>([^<]+)<\/strong><\/span><input type="checkbox" data-push-setting=/g)].map(match=>match[1]),role==='customer_owner'?[...pushLabels,registrationPushLabel]:pushLabels,'Keep PUSH labels and order');
   assert.doesNotMatch(html,/공지사항\/마케팅 알림|data-push-setting="marketingYn"/);
   assert.match(html,/알림 내역은 발생 이력이며 PUSH 수신 설정과 구분됩니다/);
   h.listeners.change({target:{dataset:{pushSetting:'pushAlarmYn'},checked:true}});
@@ -56,7 +62,7 @@ for(const role of ['customer_owner','customer_staff'])for(const route of ['setti
   h.listeners.change({target:{dataset:{pushSetting:'vehicleWarningYn'},checked:true}});
   assert.match(h.html(),/data-push-setting="vehicleWarningYn" checked/);
   h.listeners.change({target:{dataset:{pushSetting:'pushAlarmYn'},checked:false}});
-  for(const key of pushKeys.slice(1))assert.match(h.html(),new RegExp('data-push-setting="'+key+'"\\s+disabled'));
+  for(const key of pushKeysFor(role).slice(1))assert.match(h.html(),new RegExp('data-push-setting="'+key+'"\\s+disabled'));
   assert.equal((html.match(/data-withdrawal-preview-open/g)||[]).length,1);
   assert.match(html,new RegExp('<strong>'+label+'<\\/strong>'));
   assert.match(html,/실제 비밀번호를 입력하지 마세요/);
@@ -103,13 +109,65 @@ for(const role of ['customer_owner','customer_staff'])for(const route of ['setti
   assert.equal(c.password.value,'');assert(c.form.hidden,'Stale role form cannot complete');
   cases++;
 }
+const publicFixtures=M.registrationPushExamples();
+const publicResults=M.recentNotifications(M.registrationPushHistory(publicFixtures,M.REGISTRATION_PREVIEW_APPLICANT));
+assert.equal(publicResults.length,2);
+assert.deepEqual(Array.from(publicResults,item=>M.pushPresentation(item).label).sort(),['차량등록 반려','차량등록 승인']);
+assert(publicResults.every(item=>!item.equipmentId),'Result history is independent of the approved vehicle roster');
+assert.equal(M.registrationPushHistory(publicFixtures,'new-owner').length,0,'Public examples do not belong to a signed-up owner');
+const [fixture]=publicFixtures;
+const ownId='qa-owner';
+const records=[
+  {id:'qa-approved',requestedById:ownId,status:'APRV',vehicle:'TEST_APPROVED',processedAt:fixture.processedAt},
+  {id:'qa-rejected',requestedById:ownId,status:'RJCT',vehicle:'TEST_REJECTED',processedAt:fixture.processedAt,reason:'<재신청 안내>'},
+  {id:'qa-pending',requestedById:ownId,status:'REQ',vehicle:'TEST_PENDING',processedAt:fixture.processedAt},
+  {id:'qa-foreign',requestedById:'different-owner',status:'APRV',vehicle:'TEST_FOREIGN',processedAt:fixture.processedAt},
+  {id:'qa-unstamped',requestedById:ownId,status:'APRV',vehicle:'TEST_UNSTAMPED',processedAt:''}
+];
+const ownAlerts=M.registrationPushHistory([...records,{...records[0]}],ownId);
+assert.deepEqual(Array.from(ownAlerts,item=>item.pushType).sort(),['vehicle-registration-approved','vehicle-registration-rejected'],'Deduplicate terminal results; ignore pending, other owner and unprocessed rows');
 for(const role of ['customer_owner','customer_staff']){
-  const h=harness('#settings?role='+role);
-  h.context.window.CustomerOnboarding={current:()=>({name:'가입 시연',company:'시연 업체',email:'fixture@example.invalid',role}),requiresVehicle:()=>true};
+  const h=harness('#settings?role='+role),owner=role==='customer_owner';
+  changePush(h,registrationPushKey,true);
+  if(owner)assert.doesNotMatch(toggleMarkup(h.html(),registrationPushKey),/\bchecked\b/,'Master off blocks individual preference changes');
+  changePush(h,'pushAlarmYn',true);
+  changePush(h,registrationPushKey,true);
+  if(owner)assert.match(toggleMarkup(h.html(),registrationPushKey),/\bchecked\b/);
+  else assert.equal(toggleMarkup(h.html(),registrationPushKey),undefined,'Staff cannot turn on an owner-only preference');
+  changePush(h,'pushAlarmYn',false);
+  if(owner){assert.match(toggleMarkup(h.html(),registrationPushKey),/\bdisabled\b/);assert.doesNotMatch(toggleMarkup(h.html(),registrationPushKey),/\bchecked\b/);}
+  h.open('notifications?notificationCategory=other&role='+role);
+  for(const word of ['차량등록 승인','차량등록 반려'])assert.equal(h.html().includes(word),owner,'Public result history is per demo role even with PUSH off');
+  if(owner)assert.match(h.html(),/기타 알림 2건/);
+  let applicantId=ownId;
+  h.context.window.CustomerOnboarding={current:()=>({userId:applicantId,name:'가입 시연',company:'시연 업체',email:'fixture@example.invalid',role}),requiresVehicle:()=>true,requests:()=>records};
   h.open('settings?role='+role);
   assert.match(h.html(),/시연 업체/);assert.match(h.html(),/data-withdrawal-preview-open/);
-  assert(h.html().includes(role==='customer_owner'?'고객사 전체 탈퇴':'직원 탈퇴'));
-  assert(!h.html().includes('data-push-setting='),'Keep the pre-vehicle onboarding branch unchanged apart from the explicit preview');
+  assert(h.html().includes(owner?'고객사 전체 탈퇴':'직원 탈퇴'));
+  assert.deepEqual([...h.html().matchAll(/data-push-setting="([^"]+)"/g)].map(match=>match[1]),owner?['pushAlarmYn',registrationPushKey]:[],'Vehicle-required onboarding exposes only the owner registration PUSH');
+  if(owner){
+    changePush(h,'pushAlarmYn',true);changePush(h,registrationPushKey,true);
+    assert.match(toggleMarkup(h.html(),registrationPushKey),/\bchecked\b/);
+  }
+  h.open('notifications?notificationCategory=other&role='+role);
+  if(owner){
+    assert.match(h.url(),/#notifications\?/,'Approval/rejection are readable before a vehicle is registered');
+    assert.equal(Number(h.node('#notification-count').textContent),2);
+    assert.match(h.html(),/차량등록 승인/);assert.match(h.html(),/차량등록 반려/);
+    assert.match(h.html(),/TEST_APPROVED/);assert.match(h.html(),/TEST_REJECTED/);
+    for(const hidden of ['TEST_PENDING','TEST_FOREIGN','TEST_UNSTAMPED'])assert(!h.html().includes(hidden));
+    for(const sample of publicFixtures)assert(!h.html().includes(sample.vehicle),'Signed-up owner must not see combined public fixtures');
+    applicantId='unrelated-owner';
+    h.open('settings?role='+role);
+    assert.doesNotMatch(toggleMarkup(h.html(),registrationPushKey),/\bchecked\b/,'Different owner identity must not inherit a prior preference');
+    h.open('notifications?notificationCategory=other&role='+role);
+    assert.equal(h.node('#notification-count').textContent,'');
+    assert.doesNotMatch(h.html(),/TEST_APPROVED|TEST_REJECTED/);
+  }else{
+    assert.match(h.url(),/#vehicleRequired\?/);
+    assert.equal(h.node('#notification-count').textContent,'');
+    assert.doesNotMatch(h.html(),/TEST_APPROVED|TEST_REJECTED/);
+  }
 }
 new vm.Script(source);
-console.log('PASS mobile settings: '+cases+' role/routes, definition-only profile, '+pushKeys.length+' PUSH rows and navigation, inline withdrawal input/consent/cancel/complete, secret clearing on render/role/leave/pagehide, no actual account or storage mutation.');
+console.log('PASS mobile settings: '+cases+' role/routes, definition-only profile, role-scoped registration PUSH setting and results, owner inbox before vehicle approval, inline withdrawal and secret clearing, no actual account or storage mutation.');

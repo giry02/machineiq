@@ -123,7 +123,10 @@ for(let day=2;day<=11;day++)for(const hour of [0,1,7,8,14,23]){
       assert(inbox.url().includes('from='+shockPush.pushDatetime.slice(0,10)));inbox.click({},'data-return');assert(inbox.url().includes('#notifications?'));
     }else{
       assert.doesNotMatch(inbox.html(),/충격|data-(?:push|notification)-category="shock"/);
-      assert.equal(Number(inbox.node('#notification-count').textContent||0),push.length);
+      const registration=role==='customer_owner'?M.registrationPushHistory(M.registrationPushExamples(),M.REGISTRATION_PREVIEW_APPLICANT):[];
+      assert.equal(Number(inbox.node('#notification-count').textContent||0),M.recentNotifications([...push,...registration]).length);
+      assert.equal(inbox.html().includes('차량등록 승인'),role==='customer_owner');
+      assert.equal(inbox.html().includes('차량등록 반려'),role==='customer_owner');
     }
     const errorPush=push.find(p=>p.pushType==='error');
     if(errorPush){inbox.click({notificationEntry:errorPush.id});assert(inbox.url().includes('#services?'));assert(inbox.html().includes('data-error-record="'+errorPush.errorRecordId+'"'),'Received error navigates to its real scoped occurrence');}

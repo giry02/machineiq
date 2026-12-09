@@ -31,7 +31,7 @@
         const request={
           id:String(record.id??''),vehicle,model:String(record.model??''),dealer:String(record.dealer??''),
           ...(record.dealerId===undefined?{}:{dealerId:String(record.dealerId??'')}),
-          role:data.profile.role,status:'REQ',requestedBy:data.profile.name,
+          role:data.profile.role,status:'REQ',requestedBy:data.profile.name,requestedById:data.profile.userId,
           registeredAt:String(record.registeredAt??''),processedAt:'',processedBy:'',
           company:data.profile.company,reasonType:'',reason:''
         };

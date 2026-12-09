@@ -69,7 +69,14 @@
   let chargeContext='',chargeDraft=null,chargeMessage='';
   // Per-role, in-memory UI preferences only. No OS permission, FCM or server write.
   const pushFields=[...(M.SHOW_SHOCK?[['shockWarningYn','실시간 충격']]:[]),['vehicleWarningYn','실시간 차량 에러'],['batteryWarningYn','실시간 배터리 경고'],['suppliesWarningYn','소모품 교체 안내']];
-  const pushPreferences=Object.fromEntries(Object.keys(M.ROLE_LABELS).map(role=>[role,{pushAlarmYn:false,...Object.fromEntries(pushFields.map(([key])=>[key,false]))}]));
+  const registrationPushField=['vehicleRegistrationResultYn','차량등록 승인/반려'];
+  const pushPreferences=new Map();
+  function pushSettingsContext(profile=window.CustomerOnboarding?.current()){
+    const fields=[...(profile?[]:pushFields),...(state.role==='customer_owner'?[registrationPushField]:[])];
+    const identity=profile?'account:'+profile.role+':'+profile.userId:'preview:'+state.role;
+    if(!pushPreferences.has(identity))pushPreferences.set(identity,{pushAlarmYn:false,...Object.fromEntries(fields.map(([key])=>[key,false]))});
+    return {fields,preferences:pushPreferences.get(identity)};
+  }
   const notificationCategories=[['all','전체'],...(M.SHOW_SHOCK?[['shock','충격']]:[]),['error','차량 에러'],['battery','배터리'],['supplies','소모품'],['other','기타']];
   function notificationCategory(item) { const view=M.pushPresentation(item).view;return (M.SHOW_SHOCK&&view==='shock'||['error','battery','supplies'].includes(view))?view:'other'; }
   const {scopeControls,periodState,periodPatch,periodControls,vehicleQueryControl,filterVehicleQuery,vehicleControl,vehicleSearchStatus}=window.CustomerQueryControls.create({model:M,rows,getState:()=>state,getRangeOpen:()=>rangeOpen,esc,fieldText,icon,summaryVehicles});
@@ -495,14 +502,24 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     return `<div data-screen-id="LQ-SVC-001"><div class="snapshot">${criteriaHeading('서비스','service-help','h1')}${periodCutoff()}</div>${criteriaPanel('service-help','<p class="source-note">'+help+'</p>')}${serviceScopeControls()}<div id="vehicle-service-tabs" class="mobile-status-tabs service-category-tabs" role="group" aria-label="서비스 종류">${serviceTabs(data)}</div>
       ${current||activeErrors?'':periodControls()}<div id="vehicle-query-results">${serviceResults(data)}</div></div>`;
   }
-  function notificationItems() { return M.recentNotifications(M.pushHistory(M.scope(rows,{...state,group:''}))); }
+  // Registration outcomes belong to the applicant, even when the vehicle never entered the fleet.
+  const notificationAsOf=profile=>profile?new Date(Date.now()+9*60*60*1000).toISOString().slice(0,16).replace('T',' '):M.SNAPSHOT;
+  function notificationItems(profile=window.CustomerOnboarding?.current()) {
+    if(profile){
+      const now=notificationAsOf(profile);
+      return M.recentNotifications(profile.role==='customer_owner'?M.registrationPushHistory(window.CustomerOnboarding.requests?.(),profile.userId,now):[],now);
+    }
+    const fleetItems=M.pushHistory(M.scope(rows,{...state,group:''}));
+    const registrationItems=state.role==='customer_owner'?M.registrationPushHistory(M.registrationPushExamples(),M.REGISTRATION_PREVIEW_APPLICANT):[];
+    return M.recentNotifications([...fleetItems,...registrationItems]);
+  }
   function notifications() {
-    const items=notificationItems(),window=M.notificationWindow();
+    const profile=window.CustomerOnboarding?.current(),items=notificationItems(profile),range=M.notificationWindow(notificationAsOf(profile));
     const counts=Object.fromEntries(notificationCategories.map(([key])=>[key,key==='all'?items.length:items.filter(item=>notificationCategory(item)===key).length]));
     const categories=notificationCategories.filter(([key])=>key!=='other'||counts.other||state.notificationCategory==='other');
     const selected=state.notificationCategory,filtered=selected==='all'?items:items.filter(item=>notificationCategory(item)===selected);
     const tabs=`<div class="mobile-status-tabs push-category-tabs" role="group" aria-label="알림 유형">${categories.map(([key,label])=>`<button type="button" data-notification-category="${key}" class="${selected===key?'is-active':''}" aria-pressed="${selected===key}" aria-controls="push-history-list" aria-label="${label} 알림 ${counts[key]}건"><span>${label}</span><strong>${counts[key]}</strong></button>`).join('')}</div>`;
-    return `<div data-screen-id="LQ-COM-004"><div class="snapshot">${criteriaHeading('알림 내역','notification-period-help','h1')}<span>최근 30일</span></div>${criteriaPanel('notification-period-help','<p class="source-note">발생일시 기준 최근 30일의 알림을 최신순으로 표시합니다. 30일이 지난 알림은 목록과 건수에서 제외합니다. 시간은 한국시간 기준입니다.</p><p class="source-note">알림은 발생 당시의 기록으로, 목록에 남아 있다고 현재도 경고가 지속되는 것은 아닙니다. 현재 상태는 차량 상세에서 확인해 주세요.</p>')}<p class="source-note">조회 ${esc(window.from)} ~ ${esc(window.to)}</p>${tabs}<div id="push-history-list" class="notification-history-list push-history" aria-live="polite">${filtered.map(item=>{
+    return `<div data-screen-id="LQ-COM-004"><div class="snapshot">${criteriaHeading('알림 내역','notification-period-help','h1')}<span>최근 30일</span></div>${criteriaPanel('notification-period-help','<p class="source-note">발생일시 기준 최근 30일의 알림을 최신순으로 표시합니다. 30일이 지난 알림은 목록과 건수에서 제외합니다. 시간은 한국시간 기준입니다.</p><p class="source-note">알림은 발생 당시의 기록으로, 목록에 남아 있다고 현재도 경고가 지속되는 것은 아닙니다. 현재 상태는 차량 상세에서 확인해 주세요.</p>')}<p class="source-note">조회 ${esc(range.from)} ~ ${esc(range.to)}</p>${tabs}<div id="push-history-list" class="notification-history-list push-history" aria-live="polite">${filtered.map(item=>{
       const type=M.pushPresentation(item),tag=type.view?'button':'article';
       return `<${tag} ${type.view?`type="button" data-notification-entry="${esc(item.id)}"`:''} class="notification-history-item push-history-item" data-push-category="${notificationCategory(item)}">${icon(type.icon)}<span class="notification-history-copy"><span class="push-history-heading"><strong>${esc(type.label)}</strong>${type.view?icon('chevron-right'):''}</span><span class="push-history-message">${esc(item.message)}</span><time class="push-history-date" datetime="${esc(String(item.pushDatetime).replace(' ','T'))}">${esc(item.pushDatetime)}</time></span></${tag}>`;
     }).join('')||(items.length?'<p class="empty-state">해당 유형의 알림이 없습니다.</p>':'<div class="push-history-empty"><p class="empty-state">PUSH 내역이 없습니다.</p><button class="detail-secondary-button" type="button" data-route="settings">PUSH 서비스 설정</button></div>')}</div></div>`;
@@ -670,13 +687,18 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     $('#withdrawal-preview-message')?.focus();
   }
   function vehicleRequired(){const owner=state.role==='customer_owner';return `<div class="vehicle-registration" data-screen-id="LQ-AUTH-006"><div class="snapshot"><h1>차량 등록 안내</h1></div><section class="detail-card"><h2>서비스를 이용하려면 차량 등록이 필요합니다.</h2><p class="source-note">${owner?'차량을 등록하고 담당 딜러의 승인을 받으면 서비스를 이용할 수 있습니다.':'소속 업체 대표가 차량을 등록하고 조회 그룹에 배정하면 서비스를 이용할 수 있습니다.'}</p>${owner?'<button type="button" class="report-primary-action" data-route="vehicleRegistration">차량 등록</button>':''}</section></div>`;}
+  function pushSettings(profile){
+    const {fields,preferences}=pushSettingsContext(profile);
+    if(!fields.length)return '';
+    const toggle=(key,label,disabled=false)=>`<label class="setting-row"><span><strong>${label}</strong></span><input type="checkbox" data-push-setting="${key}" ${preferences[key]?'checked':''} ${disabled?'disabled':''}><i aria-hidden="true"></i></label>`;
+    return `<section class="settings-group"><div class="dashboard-panel__head settings-panel-head">${criteriaHeading('PUSH 알림','push-settings-help')}</div>${criteriaPanel('push-settings-help','<p class="source-note">PUSH 전체를 끄면 하위 항목도 모두 꺼집니다. 다시 켠 뒤 받을 항목을 선택해 주세요. 알림 내역은 발생 이력이며 PUSH 수신 설정과 구분됩니다.</p>')}${toggle('pushAlarmYn','PUSH 알림 받기')}${fields.map(([key,label])=>toggle(key,label,!preferences.pushAlarmYn)).join('')}</section>`;
+  }
   function settings() {
     const nativeTools=window.CustomerNativeTools?.settingsSection?.()||'';
-    if(window.CustomerOnboarding?.current())return `<h1>설정</h1>${account()}${state.role==='customer_owner'?`<section class="settings-group customer-registration-entry"><button type="button" class="settings-link-row registration-entry-button" data-route="vehicleRegistration"><span><strong>차량 등록</strong><small>차량 시리얼번호로 조회·신청</small></span>${icon('chevron-right')}</button></section>`:''}${withdrawalPreview()}<section class="settings-group"><button type="button" class="settings-link-row settings-logout" data-logout><span><strong>로그아웃</strong></span>${icon('log-out')}</button></section>`+nativeTools;
-    const preferences=pushPreferences[state.role];
-    const toggle=(key,label,disabled=false)=>`<label class="setting-row"><span><strong>${label}</strong></span><input type="checkbox" data-push-setting="${key}" ${preferences[key]?'checked':''} ${disabled?'disabled':''}><i aria-hidden="true"></i></label>`;
+    const profile=window.CustomerOnboarding?.current();
+    if(profile)return `<h1>설정</h1>${account()}${state.role==='customer_owner'?`<section class="settings-group customer-registration-entry"><button type="button" class="settings-link-row registration-entry-button" data-route="vehicleRegistration"><span><strong>차량 등록</strong><small>차량 시리얼번호로 조회·신청</small></span>${icon('chevron-right')}</button></section>`:''}${pushSettings(profile)}${withdrawalPreview()}<section class="settings-group"><button type="button" class="settings-link-row settings-logout" data-logout><span><strong>로그아웃</strong></span>${icon('log-out')}</button></section>`+nativeTools;
     return `<h1>설정</h1>${account()}${state.role==='customer_owner'?`<section class="settings-group customer-registration-entry"><button type="button" class="settings-link-row registration-entry-button" data-route="vehicleRegistration"><span><strong>차량 등록</strong><small>차량 시리얼번호로 조회·신청</small></span>${icon('chevron-right')}</button></section>`:''}<section class="settings-group"><h2>권한 화면 확인</h2><label class="select-row"><span><strong>조회 역할</strong><small>화면 확인용</small></span><select data-control="role" aria-label="조회 역할">${Object.entries(M.ROLE_LABELS).map(([key,label])=>`<option value="${key}" ${state.role===key?'selected':''}>${label}</option>`).join('')}</select></label></section>
-      <section class="settings-group"><div class="dashboard-panel__head settings-panel-head">${criteriaHeading('PUSH 알림','push-settings-help')}</div>${criteriaPanel('push-settings-help','<p class="source-note">PUSH 전체를 끄면 하위 항목도 모두 꺼집니다. 다시 켠 뒤 받을 항목을 선택해 주세요. 알림 내역은 발생 이력이며 PUSH 수신 설정과 구분됩니다.</p>')}${toggle('pushAlarmYn','PUSH 알림 받기')}${pushFields.map(([key,label])=>toggle(key,label,!preferences.pushAlarmYn)).join('')}</section>
+      ${pushSettings()}
       ${withdrawalPreview()}<section class="settings-group"><h2>계정 메뉴</h2>${state.role==='customer_owner'?`<button type="button" class="settings-link-row customer-approval-entry" data-route="approvals"><span><strong>사용자 승인</strong><small>소속 업체 직원 가입 신청</small></span><b>${approvalStore.list(state.role).filter(r=>r.status==='pending').length}건 대기</b>${icon('chevron-right')}</button>`:''}<button type="button" class="settings-link-row settings-logout" data-logout><span><strong>로그아웃</strong></span>${icon('log-out')}</button></section>`+nativeTools;
   }
   function syncSupplyContext() {
@@ -690,7 +712,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     state=readState();
     document.body?.classList.toggle('show-mobile-shock',M.SHOW_SHOCK);
     const onboarding=window.CustomerOnboarding,profile=onboarding?.current();
-    if(profile){state.role=profile.role;if(onboarding.requiresVehicle()&&(!['settings','account','vehicleRegistration','vehicleRequired'].includes(state.view)||state.view==='vehicleRegistration'&&profile.role==='customer_staff'))return go('vehicleRequired',{role:profile.role},true);}
+    if(profile){state.role=profile.role;if(onboarding.requiresVehicle()&&(!['settings','account','vehicleRegistration','vehicleRequired',...(profile.role==='customer_owner'?['notifications']:[])].includes(state.view)||state.view==='vehicleRegistration'&&profile.role==='customer_staff'))return go('vehicleRequired',{role:profile.role},true);}
     if(state.view==='vehicleRegistration'&&state.role!=='customer_owner')return go('vehicleRequired',{},true);
     // A paused shock bookmark never mounts the old screen or changes vehicle scope.
     if(!M.SHOW_SHOCK){
@@ -719,11 +741,12 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
       }
     }
     const fn={notFound:missingPage,home,summary,detail:details,services,notifications,reports,efficiency,vehicleRequired,account:settings,settings,approvals,vehicleRegistration:()=>window.CustomerVehicleRegistration?.render({role:state.role,navigate:go})||dataUnavailable()}[state.view]||child;
-    $('#main').innerHTML=loadState.available?fn():dataUnavailable();
+    const registrationInbox=state.view==='notifications'&&profile?.role==='customer_owner';
+    $('#main').innerHTML=loadState.available||registrationInbox?fn():dataUnavailable();
     if(loadState.available)syncSupplySelection();
     const homeView=state.view==='home'; $('#brand').hidden=!homeView; $('#header-title').hidden=homeView;
     $('#header-title').textContent=state.view==='efficiency'?efficiencyTitle():labels[state.view]; $('[data-back]').hidden=homeView;
-    const totalNotifications=loadState.available&&!profile?notificationItems().length:0,hasNotifications=totalNotifications>0;
+    const totalNotifications=loadState.available||profile?notificationItems(profile).length:0,hasNotifications=totalNotifications>0;
     $('#notification-count').textContent=hasNotifications?totalNotifications:'';
     $('.header-button').setAttribute('aria-label',hasNotifications?`전체 PUSH 알림 ${totalNotifications}건 열기`:'알림 내역 열기');
     $('#notification-count').hidden=!hasNotifications;
@@ -957,10 +980,10 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
       syncSupplySelection();return;
     }
     if(['settings','account'].includes(state.view)&&e.target.dataset.pushSetting){
-      const key=e.target.dataset.pushSetting,preferences=pushPreferences[state.role];
+      const key=e.target.dataset.pushSetting,{fields,preferences}=pushSettingsContext();
       if(!Object.hasOwn(preferences,key)||(key!=='pushAlarmYn'&&!preferences.pushAlarmYn))return;
       preferences[key]=Boolean(e.target.checked);
-      if(key==='pushAlarmYn'&&!preferences.pushAlarmYn)pushFields.forEach(([field])=>{preferences[field]=false;});
+      if(key==='pushAlarmYn'&&!preferences.pushAlarmYn)fields.forEach(([field])=>{preferences[field]=false;});
       render();$('[data-push-setting="'+key+'"]').focus();return;
     }
     if(e.target.dataset.control)go(state.view,{[e.target.dataset.control]:e.target.value,status:'all',live:'',equipmentId:'',...(e.target.dataset.control==='role'?{serviceFocus:''}:{})},true);});

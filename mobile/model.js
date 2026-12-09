@@ -272,6 +272,8 @@
     'battery-li':{label:'실시간 배터리 경고',icon:'battery',view:'battery'},
     'battery-la':{label:'실시간 배터리 경고',icon:'battery',view:'battery'},
     supplies:{label:'소모품 교체 안내',icon:'refresh-cw',view:'supplies'},
+    'vehicle-registration-approved':{label:'차량등록 승인',icon:'clipboard-check',view:''},
+    'vehicle-registration-rejected':{label:'차량등록 반려',icon:'clipboard-list',view:''},
     maintenance:{label:'정비',icon:'clipboard-list',view:'maintenance'},
     fuel:{label:'연료',icon:'fuel',view:'engine'},
     operation:{label:'운행정보',icon:'chart-no-axes-combined',view:'operation'}
@@ -280,6 +282,36 @@
     return visiblePush(item)&&Object.hasOwn(PUSH_TYPES,item.pushType)?PUSH_TYPES[item.pushType]:{label:'알림',icon:'bell',view:''};
   }
   function visiblePush(item) {return SHOW_SHOCK||String(item?.pushType??'').toLowerCase()!=='shock';}
+  const REGISTRATION_PREVIEW_APPLICANT='preview:customer_owner';
+  function registrationPushExamples() {
+    const previousDay=offset=>isoDay(shiftDay(calendarDate(TODAY),offset));
+    return [
+      {id:'vehicle-registration-demo-approved',requestedById:REGISTRATION_PREVIEW_APPLICANT,vehicle:'DEMO_REG_001',status:'APRV',processedAt:previousDay(-1)+' 10:10',demo:true},
+      {id:'vehicle-registration-demo-rejected',requestedById:REGISTRATION_PREVIEW_APPLICANT,vehicle:'DEMO_REG_002',status:'RJCT',processedAt:previousDay(-2)+' 14:30',reason:'차량 시리얼번호를 확인해 주세요.',demo:true}
+    ];
+  }
+  // Decision history belongs to the applicant, not to the current vehicle roster.
+  function registrationPushHistory(requests,applicantId,now=SNAPSHOT) {
+    if(!Array.isArray(requests)||typeof applicantId!=='string'||!applicantId.trim())return [];
+    const byRequest=new Map();
+    for(const request of requests){
+      if(request?.requestedById!==applicantId||!['APRV','RJCT'].includes(request.status))continue;
+      const {id,vehicle,processedAt}=request;
+      if(typeof id!=='string'||!id.trim()||typeof vehicle!=='string'||!vehicle.trim()||
+        typeof processedAt!=='string'||!/^\d{4}-\d{2}-\d{2} (?:[01]\d|2[0-3]):[0-5]\d$/.test(processedAt)||
+        !calendarDate(processedAt.slice(0,10))||processedAt>now)continue;
+      const requestId=id.trim();
+      if((byRequest.get(requestId)?.pushDatetime||'')>=processedAt)continue;
+      const approved=request.status==='APRV';
+      const reason=!approved&&typeof request.reason==='string'&&request.reason.trim();
+      byRequest.set(requestId,{
+        id:'push-registration-'+requestId,pushType:approved?'vehicle-registration-approved':'vehicle-registration-rejected',
+        message:vehicle.trim()+(request.demo?' (예시)':'')+'\n신청하신 차량등록이 '+(approved?'승인':'반려')+'되었습니다.'+(reason?'\n반려 사유: '+reason:''),
+        pushDatetime:processedAt
+      });
+    }
+    return [...byRequest.values()].sort((a,b)=>b.pushDatetime.localeCompare(a.pushDatetime));
+  }
   // A warning notification represents the first nonzero warning bucket per VIN/day.
   // Its count already exists in the web series; never add it to the totals again.
   function shockEvents(rows) {
@@ -439,5 +471,5 @@
   }
     const percent=(part,total)=>total ? Math.round(part/total*1000)/10 : null;
   function performance(rows,from,to,options={}) {return webPerformance(rows,from,to,options);}
-  return {SHOW_SHOCK,SNAPSHOT,TODAY,DATA_START,ENERGY_MONTH,STATUS,DISPLAY,SHOCK_LEVELS,shockLevel,chargeWindow,assignedGroup,reportValues,web:W,createApprovalStore,periodWindow,hourlyWindow,dashboardWindow,dashboardErrors,dashboardCurrentErrors,currentSupplies,supplySummary,fleetState,COMPANY,ROLE_LABELS,buildVehicles,currentVehicle,serviceCenter,scope,listed,attention,counts,dates,calendarDate,demoReferenceHours,efficiencyRange,efficiencyPerformance,efficiencyWindow,efficiencyCalendar,metrics,performance,serviceItems,supplyItems,resetSupplies,undoSupplyReset,serviceHistory,serviceRecords,pushHistory,pushPresentation,shockEvents,notificationWindow,recentNotifications,unreadPushCount};
+  return {SHOW_SHOCK,SNAPSHOT,TODAY,DATA_START,ENERGY_MONTH,STATUS,DISPLAY,SHOCK_LEVELS,shockLevel,chargeWindow,assignedGroup,reportValues,web:W,createApprovalStore,periodWindow,hourlyWindow,dashboardWindow,dashboardErrors,dashboardCurrentErrors,currentSupplies,supplySummary,fleetState,COMPANY,ROLE_LABELS,buildVehicles,currentVehicle,serviceCenter,scope,listed,attention,counts,dates,calendarDate,demoReferenceHours,efficiencyRange,efficiencyPerformance,efficiencyWindow,efficiencyCalendar,metrics,performance,serviceItems,supplyItems,resetSupplies,undoSupplyReset,serviceHistory,serviceRecords,pushHistory,pushPresentation,REGISTRATION_PREVIEW_APPLICANT,registrationPushExamples,registrationPushHistory,shockEvents,notificationWindow,recentNotifications,unreadPushCount};
 });
