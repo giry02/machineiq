@@ -86,11 +86,12 @@ body.miq-report-enhanced .miq-report-company-controls .co-hint {
   white-space: nowrap;
 }
 
-/* Six fields stay on one compact baseline at the supported desktop width. */
+/* Keep six desktop cards on one row and collapse unused columns. */
 body.miq-current-shell.miq-report-enhanced.miq-page-rptstatus .main .kpi-grid,
 body.miq-report-enhanced .kpi-grid {
-  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-  gap: 6px;
+  --report-kpi-gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(calc((100% - 5 * var(--report-kpi-gap)) / 6), 1fr)) !important;
+  gap: var(--report-kpi-gap);
   margin-bottom: 14px;
 }
 body.miq-report-enhanced .kpi {
