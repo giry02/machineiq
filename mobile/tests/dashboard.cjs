@@ -37,6 +37,11 @@ for(const role of ['customer_owner','customer_staff']){
   assert.equal(opened.length,data.all.error,'List has exactly the dashboard occurrences');
   assert(M.serviceRecords(scoped,{kind:'error',focus:'error',from:'2026-01-01',to:'2026-01-01'}).every(row=>!row.resolved),'Vehicle/service unresolved filter remains period-independent');
   const html=api.render(M,data,'work','main');
+  const {known,metricKnown,offline}=data.all;
+  const n=M.DISPLAY.number;
+  assert(html.includes(`<p class="od-footnote">집계 ${n(metricKnown)}대 · 미집계 ${n(known-metricKnown)}대 · 미연결 ${n(offline)}대</p>`));
+  const mixed={...data,all:{...data.all,known:357,metricKnown:327,offline:158}};
+  assert(api.render(M,mixed,'work','main').includes('<p class="od-footnote">집계 327대 · 미집계 30대 · 미연결 158대</p>'));
   assert(!html.includes('프로토타입 데이터'));
   assert.equal((html.match(/class="od-issue[ "']/g)||[]).length,3);
   const faults=[...html.matchAll(/<button[^>]+data-service-focus="error"[^>]*>([\s\S]*?)<\/button>/g)];

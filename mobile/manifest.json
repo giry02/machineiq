@@ -7,7 +7,7 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "c837b441d2dd4e614087b91afc834d32e9d23792a8f5c34f1035324feef5fe08"
+      "sha256": "fd5d1cfcc2048ad2d36a219b5c0568539db989dd6fea9711cac3cac248a41e7a"
     },
     {
       "path": "customer.js",
@@ -27,7 +27,7 @@
     },
     {
       "path": "home-view.js",
-      "sha256": "a4cb96b1383db8cfdcbe4488dd0964c8d8a6af7a5f398887d64ec8d7c5908fc5"
+      "sha256": "813415e44dbf89f3b8fa14105e3aa9b90773f0c3b73bfb1522b2088397c91fea"
     },
     {
       "path": "release.json",
@@ -715,7 +715,7 @@
     },
     {
       "path": "tests/dashboard.cjs",
-      "sha256": "c1542bd99b9698b2a76559e0817bb0599dc4caf92f38d23731097f1ecf8b98d1"
+      "sha256": "109a2a39ecb4a30939ba725a3af42b666990fe410da4d8bf0731cd6ff9df844d"
     },
     {
       "path": "tests/auth.cjs",
