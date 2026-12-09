@@ -35,7 +35,7 @@ body.customer-prototype {
 .customer-prototype .period-tabs button.is-active { background-color:#111111; }
 .customer-prototype .mobile-status-tabs { --tone-line:#d5dee3; --tone-charcoal:#000000; }
 .customer-prototype .push-history-item[data-push-category="other"] > svg { color:var(--linq-color-info); }
-.customer-prototype .push-history-item[data-push-category="shock"] > svg { color:var(--linq-color-warning); }
+.customer-prototype.show-mobile-shock .push-history-item[data-push-category="shock"] > svg { color:var(--linq-color-warning); }
 /* The web guide retains brand orange for authentication primary actions. */
 body:not(.customer-prototype) :is(.login-actions button,.signup-primary,.recovery-primary):not(:disabled) { background-color:var(--linq-color-brand); }
 body:not(.customer-prototype) :is(.login-actions button,.signup-primary,.recovery-primary):not(:disabled):active { background-color:var(--linq-color-primary-pressed); }

@@ -103,7 +103,7 @@ for(let day=2;day<=11;day++)for(const hour of [0,1,7,8,14,23]){
       assert.equal(repairs.length,demo.history.filter(r=>r.kind==='maintenance'&&r.vin===v.vin&&r.date===previous).length);
       assert.equal(errors.length,demo.history.filter(r=>r.kind==='error'&&r.vin===v.vin&&r.date===previous).length);
       const fixture=demo.days.find(r=>r.vin===v.vin&&r.date===previous);
-      assert.equal(push.some(p=>p.pushType==='shock'&&p.equipmentId===v.equipmentId&&p.pushDatetime.startsWith(previous)),fixture.shockCount>0,'Only selected warning scenarios produce a received shock notification');
+      assert.equal(push.some(p=>p.pushType==='shock'&&p.equipmentId===v.equipmentId&&p.pushDatetime.startsWith(previous)),M.SHOW_SHOCK&&fixture.shockCount>0,'The original warning fixture sends a notification only when shock is enabled');
     }
     for(const p of push.filter(p=>p.pushType==='shock')){
       const date=p.pushDatetime.slice(0,10),hour=Number(p.pushDatetime.slice(11,13)),v=scoped.find(v=>v.equipmentId===p.equipmentId);
@@ -117,9 +117,14 @@ for(let day=2;day<=11;day++)for(const hour of [0,1,7,8,14,23]){
       if(kind==='error')for(const error of records)assert(list.html().includes('data-error-record="'+error.id+'"'),'Every sparse error is visible; no hidden list truncation');
     }
     const inbox=harness('#notifications?role='+role+'&notificationCategory=shock');
-    const shockPush=push.find(p=>p.pushType==='shock');assert(inbox.html().includes('data-push-category="shock"'));
-    inbox.click({notificationEntry:shockPush.id});assert(inbox.url().includes('#shock?'));assert(inbox.url().includes('equipmentId='+shockPush.equipmentId));
-    assert(inbox.url().includes('from='+shockPush.pushDatetime.slice(0,10)));inbox.click({},'data-return');assert(inbox.url().includes('#notifications?'));
+    if(M.SHOW_SHOCK){
+      const shockPush=push.find(p=>p.pushType==='shock');assert(inbox.html().includes('data-push-category="shock"'));
+      inbox.click({notificationEntry:shockPush.id});assert(inbox.url().includes('#shock?'));assert(inbox.url().includes('equipmentId='+shockPush.equipmentId));
+      assert(inbox.url().includes('from='+shockPush.pushDatetime.slice(0,10)));inbox.click({},'data-return');assert(inbox.url().includes('#notifications?'));
+    }else{
+      assert.doesNotMatch(inbox.html(),/충격|data-(?:push|notification)-category="shock"/);
+      assert.equal(Number(inbox.node('#notification-count').textContent||0),push.length);
+    }
     const errorPush=push.find(p=>p.pushType==='error');
     if(errorPush){inbox.click({notificationEntry:errorPush.id});assert(inbox.url().includes('#services?'));assert(inbox.html().includes('data-error-record="'+errorPush.errorRecordId+'"'),'Received error navigates to its real scoped occurrence');}
     cases++;
@@ -203,4 +208,4 @@ for(const role of ['customer_owner','customer_staff']){
   const scoped=originalFallback.M.scope(originalFallback.rows,{role});
   assert.equal(originalFallback.M.serviceRecords(scoped,{kind:'maintenance',from:'2026-10-14',to:'2026-10-14'}).length,scoped.length,'Without explicit MOBILE demo, original shared fallback remains unchanged');
 }
-console.log('PASS prepared mobile demo: '+cases+' day/hour/role cases through Oct 11 + '+fallbackCases+' post-window recurrence cases; September 3 repairs + October 3, Oct 8 month count/list/detail 2, no repair fallback on Oct 12-15/22-23/month-end/November, 2 daily long-waiting cases, unchanged 11 sparse errors/4 warning-shock days, <=22 notifications, scope/time cutoff, map positions, work/idle totals, 3 KPIs, engine L/H and rejected customer example.');
+console.log('PASS prepared mobile demo: '+cases+' day/hour/role cases through Oct 11 + '+fallbackCases+' post-window recurrence cases; September 3 repairs + October 3, Oct 8 month count/list/detail 2, no repair fallback on Oct 12-15/22-23/month-end/November, 2 daily long-waiting cases, unchanged 11 sparse errors and 4 original shock fixture days, conditional shock delivery, <=22 notifications, scope/time cutoff, map positions, work/idle totals, 3 KPIs, engine L/H and rejected customer example.');

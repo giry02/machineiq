@@ -321,7 +321,8 @@ body.customer-prototype:has(.supply-reset-dialog[open]) { overflow:hidden; }
 .customer-prototype .detail-definition > div:last-child:nth-child(odd) { grid-column:1 / -1; }
 .customer-prototype .detail-definition.detail-period-primary { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .customer-prototype .detail-definition.detail-period-primary > div:last-child { grid-column:auto; }
-.customer-prototype .detail-shock-heading { margin-top:18px; }
+/* Shock styles are retained for the optional mobile shock view only. */
+.customer-prototype.show-mobile-shock .detail-shock-heading { margin-top:18px; }
 .customer-prototype .detail-hero p,.customer-prototype .detail-hero small { font-size:14px; }
 body.customer-prototype .detail-hero h1 { font-size:18px; }
 .customer-prototype .section-heading { margin:18px 0 10px; display:flex; align-items:center; justify-content:space-between; }
@@ -357,21 +358,21 @@ body.customer-prototype .detail-hero h1 { font-size:18px; }
 .customer-prototype .error-pdf-download { border-radius:4px; text-decoration:none; }
 .customer-prototype .error-pdf-download svg { width:20px; height:20px; color:var(--linq-color-primary-fill); }
 .customer-prototype .error-pdf-download:focus-visible { outline:2px solid var(--linq-color-primary-fill); outline-offset:2px; }
-.customer-prototype .shock-breakdown,
+.customer-prototype.show-mobile-shock .shock-breakdown,
 .customer-prototype .lithium-state-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:10px 0; }
-.customer-prototype .shock-band,
+.customer-prototype.show-mobile-shock .shock-band,
 .customer-prototype .lithium-state-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-width:0; padding:8px 3px; text-align:center; border-right:1px solid var(--linq-color-border-subtle); }
-.customer-prototype .shock-band:last-child,
+.customer-prototype.show-mobile-shock .shock-band:last-child,
 .customer-prototype .lithium-state-item:last-child { border-right:0; }
-.customer-prototype .shock-band > span,
+.customer-prototype.show-mobile-shock .shock-band > span,
 .customer-prototype .lithium-state-item > span { font-size:14px; }
-.customer-prototype .shock-band > strong { font-size:18px; line-height:1.3; }
-.customer-prototype .shock-band > small { font-size:14px; color:var(--linq-color-text-muted); white-space:normal; word-break:keep-all; overflow-wrap:normal; }
-.customer-prototype .shock-band.is-s3 > strong { color:#2b8a3e; }
-.customer-prototype .shock-band.is-s4 > strong { color:#f59f00; }
-.customer-prototype .shock-band.is-s5 > strong { color:var(--linq-color-danger); }
-.customer-prototype .shock-breakdown + .panel-heading-with-tip { justify-content:flex-end; margin:0 0 10px; }
-.customer-prototype .shock-breakdown + .panel-heading-with-tip h3 { font-size:14px; font-weight:400; color:var(--linq-color-text-muted); }
+.customer-prototype.show-mobile-shock .shock-band > strong { font-size:18px; line-height:1.3; }
+.customer-prototype.show-mobile-shock .shock-band > small { font-size:14px; color:var(--linq-color-text-muted); white-space:normal; word-break:keep-all; overflow-wrap:normal; }
+.customer-prototype.show-mobile-shock .shock-band.is-s3 > strong { color:#2b8a3e; }
+.customer-prototype.show-mobile-shock .shock-band.is-s4 > strong { color:#f59f00; }
+.customer-prototype.show-mobile-shock .shock-band.is-s5 > strong { color:var(--linq-color-danger); }
+.customer-prototype.show-mobile-shock .shock-breakdown + .panel-heading-with-tip { justify-content:flex-end; margin:0 0 10px; }
+.customer-prototype.show-mobile-shock .shock-breakdown + .panel-heading-with-tip h3 { font-size:14px; font-weight:400; color:var(--linq-color-text-muted); }
 .customer-prototype .lithium-state-item svg { width:18px; height:18px; color:var(--linq-color-text-muted); }
 .customer-prototype .lithium-state-item strong { font-size:14px; }
 .customer-prototype .lithium-state-item.is-normal strong { color:#2b8a3e; }
@@ -410,7 +411,7 @@ body.customer-prototype .detail-hero h1 { font-size:18px; }
 .customer-prototype .setting-row input:disabled + i { opacity:.5; }
 /* Source PUSH inbox fields in the existing mobile notification component. */
 .customer-prototype .push-history-item > svg { color:var(--linq-color-text-muted); background:var(--linq-color-surface-muted); }
-.customer-prototype .push-history-item[data-push-category="shock"] > svg { color:#f59f00; }
+.customer-prototype.show-mobile-shock .push-history-item[data-push-category="shock"] > svg { color:#f59f00; }
 .customer-prototype .push-history-item[data-push-category="error"] > svg { color:var(--linq-color-danger); }
 .customer-prototype .push-history-item[data-push-category="battery"] > svg { color:#2b8a3e; }
 .customer-prototype .push-history-item[data-push-category="supplies"] > svg { color:var(--linq-color-brand); }

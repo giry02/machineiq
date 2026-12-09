@@ -14,8 +14,8 @@ const source=read('customer.js'),withdrawalSource=source.slice(source.indexOf(' 
 assert.doesNotMatch(withdrawalSource,/fetch\s*\(|XMLHttpRequest|localStorage|sessionStorage|setItem|console\.|location|history|JSON\.stringify|CustomerOnboarding/,'Preview must not transmit, persist, navigate or change an account');
 assert.doesNotMatch(withdrawalSource,/<input[^>]*\bname=/,'No native form-encoded password field');
 assert.match(source,/window\.addEventListener\('pagehide',\(\)=>clearWithdrawalPreview\(\)\)/);
-const pushKeys=['pushAlarmYn','shockWarningYn','vehicleWarningYn','batteryWarningYn','suppliesWarningYn'];
-const pushLabels=['PUSH 알림 받기','실시간 충격','실시간 차량 에러','실시간 배터리 경고','소모품 교체 안내'];
+const pushKeys=['pushAlarmYn',...(M.SHOW_SHOCK?['shockWarningYn']:[]),'vehicleWarningYn','batteryWarningYn','suppliesWarningYn'];
+const pushLabels=['PUSH 알림 받기',...(M.SHOW_SHOCK?['실시간 충격']:[]),'실시간 차량 에러','실시간 배터리 경고','소모품 교체 안내'];
 const dataBefore=JSON.stringify(fleet);
 function controls(h,role){
   const form=h.node('#withdrawal-preview-form');
@@ -42,13 +42,19 @@ for(const role of ['customer_owner','customer_staff'])for(const route of ['setti
   assert(account&&account.includes('<h2>내 정보</h2>'));
   assert.doesNotMatch(account,/<button|내 정보 수정/,'Keep the existing definition-only account card');
   assert.doesNotMatch(html,/추가 알림 설정|추가알림설정/);
-  assert.deepEqual([...html.matchAll(/data-push-setting="([^"]+)"/g)].map(match=>match[1]),pushKeys,'Keep the master toggle and four remaining PUSH options');
+  assert.deepEqual([...html.matchAll(/data-push-setting="([^"]+)"/g)].map(match=>match[1]),pushKeys,'Keep the master toggle and enabled PUSH options');
+  if(!M.SHOW_SHOCK)assert.doesNotMatch(html,/충격|shockWarningYn/,'No paused warning copy or control');
   assert.deepEqual([...html.matchAll(/<strong>([^<]+)<\/strong><\/span><input type="checkbox" data-push-setting=/g)].map(match=>match[1]),pushLabels,'Keep PUSH labels and order');
   assert.doesNotMatch(html,/공지사항\/마케팅 알림|data-push-setting="marketingYn"/);
   assert.match(html,/알림 내역은 발생 이력이며 PUSH 수신 설정과 구분됩니다/);
   h.listeners.change({target:{dataset:{pushSetting:'pushAlarmYn'},checked:true}});
-  h.listeners.change({target:{dataset:{pushSetting:'shockWarningYn'},checked:true}});
-  assert.match(h.html(),/data-push-setting="shockWarningYn" checked/);
+  if(!M.SHOW_SHOCK){
+    const afterMaster=h.html();
+    h.listeners.change({target:{dataset:{pushSetting:'shockWarningYn'},checked:true}});
+    assert.equal(h.html(),afterMaster,'Paused PUSH preference cannot be changed');
+  }
+  h.listeners.change({target:{dataset:{pushSetting:'vehicleWarningYn'},checked:true}});
+  assert.match(h.html(),/data-push-setting="vehicleWarningYn" checked/);
   h.listeners.change({target:{dataset:{pushSetting:'pushAlarmYn'},checked:false}});
   for(const key of pushKeys.slice(1))assert.match(h.html(),new RegExp('data-push-setting="'+key+'"\\s+disabled'));
   assert.equal((html.match(/data-withdrawal-preview-open/g)||[]).length,1);
@@ -106,4 +112,4 @@ for(const role of ['customer_owner','customer_staff']){
   assert(!h.html().includes('data-push-setting='),'Keep the pre-vehicle onboarding branch unchanged apart from the explicit preview');
 }
 new vm.Script(source);
-console.log('PASS mobile settings: '+cases+' role/routes, definition-only profile, five PUSH rows and navigation, inline withdrawal input/consent/cancel/complete, secret clearing on render/role/leave/pagehide, no actual account or storage mutation.');
+console.log('PASS mobile settings: '+cases+' role/routes, definition-only profile, '+pushKeys.length+' PUSH rows and navigation, inline withdrawal input/consent/cancel/complete, secret clearing on render/role/leave/pagehide, no actual account or storage mutation.');

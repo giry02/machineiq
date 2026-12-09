@@ -10,5 +10,8 @@ assert(read('customer.css').includes('input::placeholder { color:var(--customer-
 assert(!/background:var\(--linq-color-text(?:-strong)?\)/.test(read('customer.css')),'Charcoal backgrounds are separate from black foreground tokens');
 assert(read('customer.css').includes('background:var(--customer-control-dark-fill); color:#fff;'));
 const entries=['index.html',...(fs.existsSync(path.join(app,'owner-dashboard-preview.html'))?['owner-dashboard-preview.html']:[]),'login.html','signup.html','find-password.html',...['400','401','403','500','503'].map(c=>'Common/'+c+'.html')];
-for(const f of entries)assert(read(f).includes('web-guide-colors.css?v=20261012-r139'),'New color cache '+f);
+for(const f of entries){
+  const revision=['index.html','owner-dashboard-preview.html'].includes(f)?'20261209-r149-shock-paused':'20261012-r139';
+  assert(read(f).includes('web-guide-colors.css?v='+revision),'New color cache '+f);
+}
 console.log('PASS mobile black text: single existing foreground tokens; '+entries.length+' entrypoints; actual input/select/textarea values including readonly; placeholder/muted/status/brand/white/dark-fill exceptions preserved.');

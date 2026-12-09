@@ -15,6 +15,9 @@
   const SNAPSHOT = koreaNow.slice(0,10)+' '+koreaNow.slice(11,13)+':00';
   const TODAY = SNAPSHOT.slice(0,10), DATA_START = '2026-07-01';
   const ENERGY_MONTH = Number(TODAY.slice(5,7))+'월';
+  // 모바일 검토본 충격 기능 일시 중지. 복원할 때 아래 한 줄의 주석을 해제한다.
+  let SHOW_SHOCK=false;
+  // SHOW_SHOCK=true;
   const STATUS = {
     due:{label:'교체 필요',icon:'refresh-cw',tone:'danger'},
     soon:{label:'교체 임박',icon:'clock-3',tone:'warning'},
@@ -274,8 +277,9 @@
     operation:{label:'운행정보',icon:'chart-no-axes-combined',view:'operation'}
   };
   function pushPresentation(item) {
-    return Object.hasOwn(PUSH_TYPES,item.pushType)?PUSH_TYPES[item.pushType]:{label:'알림',icon:'bell',view:''};
+    return visiblePush(item)&&Object.hasOwn(PUSH_TYPES,item.pushType)?PUSH_TYPES[item.pushType]:{label:'알림',icon:'bell',view:''};
   }
+  function visiblePush(item) {return SHOW_SHOCK||String(item?.pushType??'').toLowerCase()!=='shock';}
   // A warning notification represents the first nonzero warning bucket per VIN/day.
   // Its count already exists in the web series; never add it to the totals again.
   function shockEvents(rows) {
@@ -294,7 +298,7 @@
   }
   function recentNotifications(records,now=SNAPSHOT) {
     const range=notificationWindow(now);
-    return records.filter(item=>typeof item.pushDatetime==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(item.pushDatetime)&&item.pushDatetime>range.from&&item.pushDatetime<=range.to)
+    return records.filter(item=>visiblePush(item)&&typeof item.pushDatetime==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(item.pushDatetime)&&item.pushDatetime>range.from&&item.pushDatetime<=range.to)
       .slice().sort((a,b)=>b.pushDatetime.localeCompare(a.pushDatetime));
   }
   // Explicit local received-message examples, NOT inferred from live item counts.
@@ -319,7 +323,7 @@
   function pushHistory(rows,records) {
     if(!records){
       const errors=serviceHistory(rows).filter(r=>r.kind==='error').map(r=>({id:'push-'+r.id,equipmentId:r.equipmentId,pushType:'error',message:r.vin+ '\n'+r.code+' · '+r.description,pushDatetime:r.occurredAt,errorRecordId:r.id}));
-      const shocks=shockEvents(rows).map(e=>({id:'push-'+e.id,equipmentId:e.equipmentId,pushType:'shock',message:rows.find(v=>v.equipmentId===e.equipmentId).vin+'\n경고 충격 '+e.count+'건이 발생했습니다.',pushDatetime:e.occurredAt,shockEventId:e.id,shockG:e.g}));
+      const shocks=SHOW_SHOCK?shockEvents(rows).map(e=>({id:'push-'+e.id,equipmentId:e.equipmentId,pushType:'shock',message:rows.find(v=>v.equipmentId===e.equipmentId).vin+'\n경고 충격 '+e.count+'건이 발생했습니다.',pushDatetime:e.occurredAt,shockEventId:e.id,shockG:e.g})):[];
       const batteries=rows.flatMap(v=>{
         if(v.type!=='리튬'||!v.receivedAt||v.receivedAt>SNAPSHOT)return [];
         const info=W.lithium.snapshot(v);
@@ -333,7 +337,7 @@
     }
     
   // Preserve response order, as the source does; fixture order is newest first.
-    return records.filter(item=>rows.some(v=>v.equipmentId===item.equipmentId))
+    return records.filter(item=>visiblePush(item)&&rows.some(v=>v.equipmentId===item.equipmentId))
       .map((item,i)=>({...item,id:item.id||'push-row-'+i}));
   }
   // Legacy dashboard unread fixture, retained as an original-source reference only.
@@ -381,10 +385,10 @@
   // DEMO raw.batteryRate is kWh/h (consumption), NOT the server batteryRate (% charge).
   // Production report charge binds the existing server percentage without frontend aggregation.
   function observationMetrics(v,raw,from,to,period,hour) {
-    const shock=W.shocks([v],period,from,to);
-    const shockBands=Object.fromEntries(Object.entries(shock.series).map(([key,values])=>[key,raw.known?(hour==null?values.reduce((a,b)=>a+(b??0),0):(values[hour]??0)):null]));
+    const shock=SHOW_SHOCK?W.shocks([v],period,from,to):null;
+    const shockBands=shock?Object.fromEntries(Object.entries(shock.series).map(([key,values])=>[key,raw.known?(hour==null?values.reduce((a,b)=>a+(b??0),0):(values[hour]??0)):null])):null;
     return {min:raw.runningMinutes,work:raw.workMinutes,idle:raw.idleMinutes,km:raw.distanceKm,
-      shock:raw.shockCount,shockBands,efficiency:raw.efficiency,fc:raw.fuelRate,bc:raw.batteryRate};
+      shock:SHOW_SHOCK?raw.shockCount:null,shockBands,efficiency:raw.efficiency,fc:raw.fuelRate,bc:raw.batteryRate};
   }
   function metrics(v,from,to,period) {
     if(!calendarDate(from)||!calendarDate(to)||from>to)return null;
@@ -431,9 +435,9 @@
   }
   function reportValues(rows,from,to,period) {
     const raw=W.observations.aggregate(rows,from,resolvePeriod(from,to,period)==='d'?from:to);
-    return Object.fromEntries(['eff','shock','fuel','batt','dist','hour'].map(key=>[key,W.observations.value(raw,key)]));
+    return Object.fromEntries(['eff',...(SHOW_SHOCK?['shock']:[]),'fuel','batt','dist','hour'].map(key=>[key,W.observations.value(raw,key)]));
   }
     const percent=(part,total)=>total ? Math.round(part/total*1000)/10 : null;
   function performance(rows,from,to,options={}) {return webPerformance(rows,from,to,options);}
-  return {SNAPSHOT,TODAY,DATA_START,ENERGY_MONTH,STATUS,DISPLAY,SHOCK_LEVELS,shockLevel,chargeWindow,assignedGroup,reportValues,web:W,createApprovalStore,periodWindow,hourlyWindow,dashboardWindow,dashboardErrors,dashboardCurrentErrors,currentSupplies,supplySummary,fleetState,COMPANY,ROLE_LABELS,buildVehicles,currentVehicle,serviceCenter,scope,listed,attention,counts,dates,calendarDate,demoReferenceHours,efficiencyRange,efficiencyPerformance,efficiencyWindow,efficiencyCalendar,metrics,performance,serviceItems,supplyItems,resetSupplies,undoSupplyReset,serviceHistory,serviceRecords,pushHistory,pushPresentation,shockEvents,notificationWindow,recentNotifications,unreadPushCount};
+  return {SHOW_SHOCK,SNAPSHOT,TODAY,DATA_START,ENERGY_MONTH,STATUS,DISPLAY,SHOCK_LEVELS,shockLevel,chargeWindow,assignedGroup,reportValues,web:W,createApprovalStore,periodWindow,hourlyWindow,dashboardWindow,dashboardErrors,dashboardCurrentErrors,currentSupplies,supplySummary,fleetState,COMPANY,ROLE_LABELS,buildVehicles,currentVehicle,serviceCenter,scope,listed,attention,counts,dates,calendarDate,demoReferenceHours,efficiencyRange,efficiencyPerformance,efficiencyWindow,efficiencyCalendar,metrics,performance,serviceItems,supplyItems,resetSupplies,undoSupplyReset,serviceHistory,serviceRecords,pushHistory,pushPresentation,shockEvents,notificationWindow,recentNotifications,unreadPushCount};
 });

@@ -51,8 +51,8 @@
   const reportConnectionCriteria = '미연결은 조회 대상 중 현재 단말 통신을 확인할 수 없는 차량입니다. 대시보드와 같은 통신 상태로 집계하며 조회 기간의 작업 실적 유무와는 구분합니다. 미연결 차량도 선택 기간에 수집된 실적은 표시합니다.';
   const missingCriteria = '숫자 -는 수신/집계 정보가 없거나 산출할 수 없다는 뜻입니다. 해당하지 않는 동력 항목도 -로 표시하며 실제 0은 0으로 표시합니다.';
   function periodCutoff() { const s=periodState(),current=state.view==='services'&&(state.service==='supplies'||state.service==='error'&&state.serviceFocus==='error');const label=state.view==='services'&&state.service==='error'&&state.serviceOrigin==='dashboard'?M.dashboardWindow({from:s.from,to:s.to,through:state.serviceThrough||M.SNAPSHOT}).label:current?M.SNAPSHOT.slice(5).replace('-','.')+' 기준 · 현재 상태':(state.view==='services'?M.periodWindow(s.from,s.to):M.efficiencyWindow(s.from,s.to)).label;return `<span class="period-cutoff">${esc(label)}</span>`; }
-  const labels = {home:'홈',summary:'요약정보',detail:'차량 상세',services:'서비스',reports:'리포트',efficiency:'운영효율',account:'설정',settings:'설정',vehicleRegistration:'차량 등록',vehicleRequired:'차량 등록 안내',approvals:'사용자 승인',shock:'충격',engine:'엔진',battery:'배터리',operation:'운행정보',supplies:'소모품',maintenance:'수리이력',error:'에러',notifications:'알림 내역',notFound:'페이지 없음'};
-  const periodViews=new Set(['summary','detail','operation','shock','reports','efficiency']);
+  const labels = {home:'홈',summary:'요약정보',detail:'차량 상세',services:'서비스',reports:'리포트',efficiency:'운영효율',account:'설정',settings:'설정',vehicleRegistration:'차량 등록',vehicleRequired:'차량 등록 안내',approvals:'사용자 승인',...(M.SHOW_SHOCK?{shock:'충격'}:{}),engine:'엔진',battery:'배터리',operation:'운행정보',supplies:'소모품',maintenance:'수리이력',error:'에러',notifications:'알림 내역',notFound:'페이지 없음'};
+  const periodViews=new Set(['summary','detail','operation',...(M.SHOW_SHOCK?['shock']:[]),'reports','efficiency']);
   function linkedPeriodSelection(period,from,to) {
     // Period tabs provide presets; an explicitly queried range is never realigned.
     if(M.calendarDate(from)&&M.calendarDate(to)&&from<=to)return {period:period==='d'&&from!==to?'c':['d','w','m','c'].includes(period)?period:'m',from,to};
@@ -68,10 +68,10 @@
   const chargeMemory=new Map();
   let chargeContext='',chargeDraft=null,chargeMessage='';
   // Per-role, in-memory UI preferences only. No OS permission, FCM or server write.
-  const pushFields=[['shockWarningYn','실시간 충격'],['vehicleWarningYn','실시간 차량 에러'],['batteryWarningYn','실시간 배터리 경고'],['suppliesWarningYn','소모품 교체 안내']];
+  const pushFields=[...(M.SHOW_SHOCK?[['shockWarningYn','실시간 충격']]:[]),['vehicleWarningYn','실시간 차량 에러'],['batteryWarningYn','실시간 배터리 경고'],['suppliesWarningYn','소모품 교체 안내']];
   const pushPreferences=Object.fromEntries(Object.keys(M.ROLE_LABELS).map(role=>[role,{pushAlarmYn:false,...Object.fromEntries(pushFields.map(([key])=>[key,false]))}]));
-  const notificationCategories=[['all','전체'],['shock','충격'],['error','차량 에러'],['battery','배터리'],['supplies','소모품'],['other','기타']];
-  function notificationCategory(item) { const view=M.pushPresentation(item).view;return ['shock','error','battery','supplies'].includes(view)?view:'other'; }
+  const notificationCategories=[['all','전체'],...(M.SHOW_SHOCK?[['shock','충격']]:[]),['error','차량 에러'],['battery','배터리'],['supplies','소모품'],['other','기타']];
+  function notificationCategory(item) { const view=M.pushPresentation(item).view;return (M.SHOW_SHOCK&&view==='shock'||['error','battery','supplies'].includes(view))?view:'other'; }
   const {scopeControls,periodState,periodPatch,periodControls,vehicleQueryControl,filterVehicleQuery,vehicleControl,vehicleSearchStatus}=window.CustomerQueryControls.create({model:M,rows,getState:()=>state,getRangeOpen:()=>rangeOpen,esc,fieldText,icon,summaryVehicles});
   function readState() {
     const [requestedView, qs] = location.hash.slice(1).split('?');
@@ -144,13 +144,13 @@
       button.style.setProperty('--vehicle-navigation-icon-center',Math.max(0,leftGap/2-button.clientLeft)+'px');
     });
   }
-  function reportActions(v,kinds=['efficiency','shock']) {
+  function reportActions(v,kinds=M.SHOW_SHOCK?['efficiency','shock']:['efficiency']) {
     const content=(name,label)=>`<span class="vehicle-navigation-content"><span class="vehicle-navigation-icon" aria-hidden="true">${icon(name)}</span><span class="vehicle-navigation-label">${label}</span></span>`;
     const links={
       efficiency:`<button type="button" class="vehicle-compact-shortcut" data-vehicle-report="efficiency" data-equipment="${esc(v.equipmentId)}">${content('chart-no-axes-gantt','운영효율')}${icon('chevron-right')}</button>`,
-      shock:`<button type="button" class="vehicle-compact-shortcut" data-route="shock">${content('vibrate','충격 상세')}${icon('chevron-right')}</button>`
+      ...(M.SHOW_SHOCK?{shock:`<button type="button" class="vehicle-compact-shortcut" data-route="shock">${content('vibrate','충격 상세')}${icon('chevron-right')}</button>`}:{})
     };
-    return shortcutRow(kinds.map(kind=>links[kind]),'차량 실적 바로가기','navigation');
+    return shortcutRow(kinds.map(kind=>links[kind]).filter(Boolean),'차량 실적 바로가기','navigation');
   }
   function vehicleActions(v,{energy=true,shock=true,maintenance=false}={}) {
     const m=periodMetrics(v);
@@ -176,7 +176,7 @@
         links.push(`<button type="button" class="vehicle-compact-shortcut" data-slot="battery" ${applicable?`data-service-vehicle="${esc(v.equipmentId)}" data-kind="battery"`:'disabled'} aria-label="${label}" title="${label}">${batteryIcon(v)}<strong>${value}</strong></button>`);
       }
     }
-    if(shock)links.push(`<button type="button" class="vehicle-compact-shortcut" data-slot="shock" data-service-vehicle="${esc(v.equipmentId)}" data-kind="shock" aria-label="충격 ${m?fmt(m.shock,'건'):'미수신'}" title="충격">${icon('vibrate')}<strong>${m?fmt(m.shock,'건'):'-'}</strong></button>`);
+    if(M.SHOW_SHOCK&&shock)links.push(`<button type="button" class="vehicle-compact-shortcut" data-slot="shock" data-service-vehicle="${esc(v.equipmentId)}" data-kind="shock" aria-label="충격 ${m?fmt(m.shock,'건'):'미수신'}" title="충격">${icon('vibrate')}<strong>${m?fmt(m.shock,'건'):'-'}</strong></button>`);
     return shortcutRow(links,'차량 점검 및 정보');
   }
   function criteriaHeading(title,id,heading='h2') {
@@ -310,10 +310,10 @@ return `<article class="vehicle-mobile-row ${M.attention(v)?'is-attention':''}">
   function individualReport(v,p,today,webReport) {
     const entry=p.entries[0],m=entry?.m,battery=['리튬','납산'].includes(v.type);
     const chargeHelp=battery?'<p class="source-note">배터리 충전량은 기존 WEB 리포트의 조회 기간 평균(%) 기준입니다. 현재 값은 WEB의 고정 시연 자료를 재사용하며 실제 수집 이력이 아닙니다. 현재 잔량·전력소비율(kWh/h)과 구분합니다.</p>':'';
-    return `<section class="dashboard-panel"><div class="dashboard-panel__head">${criteriaHeading('차량 운행정보','vehicle-operation-help')}<span>선택 차량 기준</span></div>${definition([['가동시간',m?hours(m.min):'-'],['운행거리',m?fmt(m.km,' km'):'-'],['충격',m?fmt(m.shock,'건'):'-'],['가동 중 대기 비중',rate(entry?.idleRate)],...(v.type==='엔진'?[['평균 연료소비율 ('+M.ENERGY_MONTH+' 월간)',fmt(v.fc,' L/h')]]:[]),...(battery?[['배터리 충전량 (기간 평균)',rate(webReport?.batt)]]:[])])}${v.type==='엔진'?`<p class="source-note">연료소비율은 ${M.ENERGY_MONTH} 월간 평균이며 위 조회 기간과 별도입니다.</p>`:''}${criteriaPanel('vehicle-operation-help','<p class="source-note">대기 비중 = 대기 ÷ (작업 + 대기) × 100 · 저활용 판정 없음</p>'+chargeHelp)}${!entry?`<p class="source-note">${today&&!v.conn?'현재 통신 미연결이며 선택 기간의 수집된 실적이 없습니다. 과거 기간을 선택하면 이전 실적을 확인할 수 있습니다.':'선택 기간의 수신 정보가 없습니다.'}</p>`:''}</section>`;
+    return `<section class="dashboard-panel"><div class="dashboard-panel__head">${criteriaHeading('차량 운행정보','vehicle-operation-help')}<span>선택 차량 기준</span></div>${definition([['가동시간',m?hours(m.min):'-'],['운행거리',m?fmt(m.km,' km'):'-'],...(M.SHOW_SHOCK?[['충격',m?fmt(m.shock,'건'):'-']]:[]),['가동 중 대기 비중',rate(entry?.idleRate)],...(v.type==='엔진'?[['평균 연료소비율 ('+M.ENERGY_MONTH+' 월간)',fmt(v.fc,' L/h')]]:[]),...(battery?[['배터리 충전량 (기간 평균)',rate(webReport?.batt)]]:[])])}${v.type==='엔진'?`<p class="source-note">연료소비율은 ${M.ENERGY_MONTH} 월간 평균이며 위 조회 기간과 별도입니다.</p>`:''}${criteriaPanel('vehicle-operation-help','<p class="source-note">대기 비중 = 대기 ÷ (작업 + 대기) × 100 · 저활용 판정 없음</p>'+chargeHelp)}${!entry?`<p class="source-note">${today&&!v.conn?'현재 통신 미연결이며 선택 기간의 수집된 실적이 없습니다. 과거 기간을 선택하면 이전 실적을 확인할 수 있습니다.':'선택 기간의 수신 정보가 없습니다.'}</p>`:''}</section>`;
   }
   function summary() {
-return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summary-title-with-map"><h1>요약정보</h1><button type="button" class="summary-fleet-map-button" data-fleet-map aria-label="전체 차량 지도 보기" title="전체 차량 지도 보기">${icon('map-pin')}지도보기</button></div>${periodCutoff()}</div>${periodControls({group:true,vehicle:'listVehicle'})}${summarySortControls()}${state.live?`<button class="clear-filter" type="button" data-clear-live>${esc(liveLabels[state.live]||state.live)} 차량${icon('x')}</button>`:''}<div class="vehicle-mobile-list">${summaryCards()}</div>${dataNote('작업·대기·거리·작업비율·충격은 조회 기간 실적입니다. 가동시간 = 작업시간 + 대기시간이며, 작업비율 = 작업시간 ÷ 가동시간 × 100입니다. 가동시간이 0이면 비율은 -로 표시합니다. 통신·가동 상태·잔량·에러·교체 알림은 마지막 수신 기준이며, 미연결 차량의 현재 가동 여부는 확인할 수 없습니다. 미연결이어도 선택 기간에 수집된 실적은 표시합니다. 소모품 숫자는 전체 조회 품목 수입니다. ! 표시는 사용률 90% 이상 교체 필요 품목이 있다는 뜻이며, 80% 이상~90% 미만 교체 임박은 주의 색상으로 구분합니다. 품목별 상태는 소모품에서, 합계와 비교는 업무 현황에서 확인할 수 있습니다.')}</div>`;
+return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summary-title-with-map"><h1>요약정보</h1><button type="button" class="summary-fleet-map-button" data-fleet-map aria-label="전체 차량 지도 보기" title="전체 차량 지도 보기">${icon('map-pin')}지도보기</button></div>${periodCutoff()}</div>${periodControls({group:true,vehicle:'listVehicle'})}${summarySortControls()}${state.live?`<button class="clear-filter" type="button" data-clear-live>${esc(liveLabels[state.live]||state.live)} 차량${icon('x')}</button>`:''}<div class="vehicle-mobile-list">${summaryCards()}</div>${dataNote('작업·대기·거리·작업비율'+(M.SHOW_SHOCK?'·충격':'')+'은 조회 기간 실적입니다. 가동시간 = 작업시간 + 대기시간이며, 작업비율 = 작업시간 ÷ 가동시간 × 100입니다. 가동시간이 0이면 비율은 -로 표시합니다. 통신·가동 상태·잔량·에러·교체 알림은 마지막 수신 기준이며, 미연결 차량의 현재 가동 여부는 확인할 수 없습니다. 미연결이어도 선택 기간에 수집된 실적은 표시합니다. 소모품 숫자는 전체 조회 품목 수입니다. ! 표시는 사용률 90% 이상 교체 필요 품목이 있다는 뜻이며, 80% 이상~90% 미만 교체 임박은 주의 색상으로 구분합니다. 품목별 상태는 소모품에서, 합계와 비교는 업무 현황에서 확인할 수 있습니다.')}</div>`;
   }
   function selected() { return M.scope(rows,{...state,group:'',type:''}).find(v=>v.equipmentId===state.equipmentId); }
   function vehicleHeader(v,withServiceCenter=false) { return `<section class="detail-hero"><div class="detail-icon">${icon('truck')}</div><div><small>${esc(v.group)} · ${esc(v.type)}</small><h1>${escField(v.equipmentNumber)}</h1><p>${escField(v.model)} · ${escField(v.companyName)}</p></div>${withServiceCenter?serviceCenterButton(v):status(v)}</section>`; }
@@ -365,7 +365,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     const m=periodMetrics(v),energy=v.type==='엔진'?'엔진':'배터리';
     const maintenance=periodMaintenance(v);
     return `<div data-screen-id="LQ-OPS-002">${vehicleHeader(v)}<section class="detail-card"><div class="dashboard-panel__head"><h2>현재 점검 상태</h2><span>${v.conn?'수신 '+(v.receivedAt?.slice(5)||'정보 미제공'):'마지막 수신 '+(v.receivedAt?.slice(5)||'정보 미제공')}</span></div>${vehicleActions(v,{shock:false,energy:false})}</section>
-      ${periodControls()}<section class="detail-card"><div class="dashboard-panel__head"><h2>조회 기간 운행</h2>${periodCutoff()}</div>${definition([['가동시간',m?hours(m.min):'-'],['작업시간',m?hours(m.work):'-'],['대기시간',m?hours(m.idle):'-']],'detail-period-primary')}${definition([['작업비율',rate(m?.efficiency)],['운행거리',m?fmt(m.km,' km'):'-']])}${reportActions(v,['efficiency'])}<div class="dashboard-panel__head detail-shock-heading">${criteriaHeading('충격','shock-level-help')}</div>${shockBreakdown(m,true)}${reportActions(v,['shock'])}</section>
+      ${periodControls()}<section class="detail-card"><div class="dashboard-panel__head"><h2>조회 기간 운행</h2>${periodCutoff()}</div>${definition([['가동시간',m?hours(m.min):'-'],['작업시간',m?hours(m.work):'-'],['대기시간',m?hours(m.idle):'-']],'detail-period-primary')}${definition([['작업비율',rate(m?.efficiency)],['운행거리',m?fmt(m.km,' km'):'-']])}${reportActions(v,['efficiency'])}${M.SHOW_SHOCK?`<div class="dashboard-panel__head detail-shock-heading">${criteriaHeading('충격','shock-level-help')}</div>${shockBreakdown(m,true)}${reportActions(v,['shock'])}`:''}</section>
       <section class="detail-card"><div class="dashboard-panel__head"><h2>${energy} 정보</h2><span>${v.conn?'현재 수신':'마지막 수신'}</span></div>${lithiumStates(v)}${v.type==='엔진'?definition([['평균 연료소비량',fmt(v.fc,' L/h')],['기준',M.ENERGY_MONTH+' 월간']]):definition([['종류',v.type],['잔량',rate(v.soc),v],['평균 전력소비량',fmt(v.bc,' kWh/h (월간)')],['배터리 전압',fmt(v.batteryVoltage,' V')],['배터리 용량',fmt(v.batteryCapacity,' Ah')],['수신시각',v.receivedAt]])}<p class="source-note">${energy==='엔진'?'회전수·냉각수 온도 이력 미수신':v.type==='리튬'?'마지막 수신 기준입니다.':'시계열·충전 이력 미수신'}</p>${smartCharge(v)}</section>
       <section class="detail-card" data-maintenance-period><div class="dashboard-panel__head"><h2>조회 기간 수리이력</h2><button type="button" data-route="maintenance">수리이력${icon('chevron-right')}</button></div>${maintenance?`<p class="source-note">${esc(state.from)} ~ ${esc(state.to)} · ${maintenance.length}건</p>${maintenance.map(maintenanceRow).join('')||'<p class="empty-state">조회 기간의 수리이력이 없습니다.</p>'}`:'<p class="source-note" role="alert">수리이력을 불러오지 못했습니다.</p>'+retryData()}</section>
       <section class="detail-card"><div class="dashboard-panel__head"><h2>최종 위치</h2>${validPosition(v.position)?`<button type="button" data-map>지도 보기${icon('chevron-right')}</button>`:''}</div><p class="source-note">${validPosition(v.position)?esc(typeof v.position.address==='string'&&v.position.address.trim()?v.position.address:'주소 정보 없음')+'<br>('+v.position.lat+', '+v.position.lng+')':'위치 정보 없음'}</p></section>
@@ -375,10 +375,10 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
   function child() {
     const v=selected(); if(!v) return details();
     const m=periodMetrics(v), kind=state.view;
-    const ids={shock:'LQ-OPS-005',engine:'LQ-OPS-006',battery:'LQ-OPS-007',operation:'LQ-OPS-002-T01',supplies:'LQ-SVC-003',maintenance:'LQ-SVC-002'};
+    const ids={...(M.SHOW_SHOCK?{shock:'LQ-OPS-005'}:{}),engine:'LQ-OPS-006',battery:'LQ-OPS-007',operation:'LQ-OPS-002-T01',supplies:'LQ-SVC-003',maintenance:'LQ-SVC-002'};
     let content='';
     if(kind==='operation') content=definition([['가동시간',m?hours(m.min):'-'],['운행거리',m?fmt(m.km,' km'):'-'],['작업시간',m?hours(m.work):'-'],['대기시간',m?hours(m.idle):'-']]);
-    if(kind==='shock') content=definition([['기간 내 충격',m?fmt(m.shock,'건'):'-']])+shockBreakdown(m);
+    if(M.SHOW_SHOCK&&kind==='shock') content=definition([['기간 내 충격',m?fmt(m.shock,'건'):'-']])+shockBreakdown(m);
     if(kind==='engine') content=v.type==='엔진'?definition([['평균 연료소비량 ('+M.ENERGY_MONTH+')',fmt(v.fc,' L/h')]])+'<p class="source-note">냉각수 온도·엔진 회전수 이력 미수신</p>':'<p class="empty-state">엔진 차량이 아닙니다.</p>';
     if(kind==='battery') content=v.type!=='엔진'?lithiumStates(v)+definition([['배터리 종류',v.type],['잔량'+(!v.conn?' (마지막 수신)':''),rate(v.soc),v],['수신시각',v.receivedAt],['평균 전력소비량 ('+M.ENERGY_MONTH+')',fmt(v.bc,' kWh/h')],['배터리 전압',fmt(v.batteryVoltage,' V')],['배터리 용량',fmt(v.batteryCapacity,' Ah')],...(v.type==='리튬'?[]:[['충전 예약','이용 불가']])])+smartCharge(v):'<p class="empty-state">배터리 차량이 아닙니다.</p>';
     if(kind==='supplies') {
@@ -392,7 +392,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
       if(!entry) content='<p class="empty-state">조회할 수 없는 내역입니다.</p>';
       else content=definition([['그룹',v.group],['기종',v.model],['호기',v.equipmentNumber],...maintenanceFields(entry)]);
     }
-    return `<div data-screen-id="${ids[kind]}">${vehicleHeader(v,kind==='supplies')}<div class="section-heading"><h2>${labels[kind]}</h2>${['operation','shock'].includes(kind)?periodCutoff():`<small>${kind==='battery'&&!v.conn?'마지막 수신 정보':kind==='error'&&state.serviceEntry?'발생 이력':['battery','supplies','error'].includes(kind)?'현재 수신 상태':kind==='engine'?M.ENERGY_MONTH+' 월간':'기간별 정보'}</small>`}</div>${['operation','shock'].includes(kind)?periodControls():''}<section class="detail-card">${content}</section>${dataNote('운행·충격은 선택 기간 기준, 연료·전력소비량은 '+M.ENERGY_MONTH+' 현재 집계 기준입니다. 잔량·점검 알림은 마지막 수신 기준이며 수신되지 않은 숫자는 -로 표시합니다.')}<button class="detail-secondary-button" type="button" data-return>${state.returnView==='notifications'?'알림 목록으로 돌아가기':state.returnView==='summary'?'요약정보로 돌아가기':state.returnView==='services'?'서비스 목록으로 돌아가기':'차량 상세로 돌아가기'}</button></div>`;
+    return `<div data-screen-id="${ids[kind]}">${vehicleHeader(v,kind==='supplies')}<div class="section-heading"><h2>${labels[kind]}</h2>${(kind==='operation'||M.SHOW_SHOCK&&kind==='shock')?periodCutoff():`<small>${kind==='battery'&&!v.conn?'마지막 수신 정보':kind==='error'&&state.serviceEntry?'발생 이력':['battery','supplies','error'].includes(kind)?'현재 수신 상태':kind==='engine'?M.ENERGY_MONTH+' 월간':'기간별 정보'}</small>`}</div>${(kind==='operation'||M.SHOW_SHOCK&&kind==='shock')?periodControls():''}<section class="detail-card">${content}</section>${dataNote('운행'+(M.SHOW_SHOCK?'·충격':'')+'은 선택 기간 기준, 연료·전력소비량은 '+M.ENERGY_MONTH+' 현재 집계 기준입니다. 잔량·점검 알림은 마지막 수신 기준이며 수신되지 않은 숫자는 -로 표시합니다.')}<button class="detail-secondary-button" type="button" data-return>${state.returnView==='notifications'?'알림 목록으로 돌아가기':state.returnView==='summary'?'요약정보로 돌아가기':state.returnView==='services'?'서비스 목록으로 돌아가기':'차량 상세로 돌아가기'}</button></div>`;
   }
   function supplyUsage(r) {
     const valid=r.percent!=null;
@@ -688,9 +688,20 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     if($('#service-center-dialog')?.open)$('#service-center-dialog').close();
     window.CustomerVehicleRegistration?.leave();
     state=readState();
+    document.body?.classList.toggle('show-mobile-shock',M.SHOW_SHOCK);
     const onboarding=window.CustomerOnboarding,profile=onboarding?.current();
     if(profile){state.role=profile.role;if(onboarding.requiresVehicle()&&(!['settings','account','vehicleRegistration','vehicleRequired'].includes(state.view)||state.view==='vehicleRegistration'&&profile.role==='customer_staff'))return go('vehicleRequired',{role:profile.role},true);}
     if(state.view==='vehicleRegistration'&&state.role!=='customer_owner')return go('vehicleRequired',{},true);
+    // A paused shock bookmark never mounts the old screen or changes vehicle scope.
+    if(!M.SHOW_SHOCK){
+      const [requested,query]=location.hash.slice(1).split('?');
+      if(requested==='shock'){
+        const vehicle=selected();
+        return go(vehicle?'detail':'summary',vehicle?{}:{equipmentId:'',listVehicle:'',live:''},true);
+      }
+      if(state.view==='notifications'&&new URLSearchParams(query).get('notificationCategory')==='shock')
+        return go('notifications',{notificationCategory:'all'},true);
+    }
     vehicleLookupOpen=false;vehicleLookupIndex=-1;
     if(approvalPending&&(state.view!=='approvals'||state.role!==approvalPending.role))closeCustomerApproval();
     if(!['detail','battery'].includes(state.view)){chargeContext='';chargeDraft=null;chargeMessage='';}
@@ -716,7 +727,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     $('#notification-count').textContent=hasNotifications?totalNotifications:'';
     $('.header-button').setAttribute('aria-label',hasNotifications?`전체 PUSH 알림 ${totalNotifications}건 열기`:'알림 내역 열기');
     $('#notification-count').hidden=!hasNotifications;
-    const activeRoute=state.view==='notFound'?'':state.view==='notifications'||state.returnView==='notifications'&&['error','supplies','shock','battery','maintenance','engine','operation'].includes(state.view)?'':['reports','efficiency'].includes(state.view)?'reports':['settings','account','approvals','vehicleRegistration','vehicleRequired'].includes(state.view)?'settings':['home','summary','services'].includes(state.view)?state.view:state.view!=='detail'&&state.returnView==='services'?'services':'summary';
+    const activeRoute=state.view==='notFound'?'':state.view==='notifications'||state.returnView==='notifications'&&['error','supplies',...(M.SHOW_SHOCK?['shock']:[]),'battery','maintenance','engine','operation'].includes(state.view)?'':['reports','efficiency'].includes(state.view)?'reports':['settings','account','approvals','vehicleRegistration','vehicleRequired'].includes(state.view)?'settings':['home','summary','services'].includes(state.view)?state.view:state.view!=='detail'&&state.returnView==='services'?'services':'summary';
     document.querySelectorAll('.bottom-nav [data-route]').forEach(b=>{const active=b.dataset.route===activeRoute;b.classList.toggle('is-active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     document.title=`${state.view==='efficiency'?efficiencyTitle():labels[state.view]} · MACHINE IQ`;
     window.lucide?.createIcons({attrs:{'stroke-width':2}});
@@ -915,7 +926,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     if(b.dataset.notificationEntry) {
       const entry=notificationItems().find(r=>r.id===b.dataset.notificationEntry);
       const view=entry&&M.pushPresentation(entry).view;
-      if(view==='shock')return go('shock',{equipmentId:entry.equipmentId,period:'d',from:entry.pushDatetime.slice(0,10),to:entry.pushDatetime.slice(0,10),serviceEntry:'',returnView:'notifications',group:''});
+      if(M.SHOW_SHOCK&&view==='shock')return go('shock',{equipmentId:entry.equipmentId,period:'d',from:entry.pushDatetime.slice(0,10),to:entry.pushDatetime.slice(0,10),serviceEntry:'',returnView:'notifications',group:''});
       if(view==='error')return go('services',{service:'error',serviceEquipmentId:entry.equipmentId,serviceEntry:'',serviceFocus:'',servicePeriod:'d',serviceFrom:entry.pushDatetime.slice(0,10),serviceTo:entry.pushDatetime.slice(0,10),returnView:'notifications',group:'',q:'',live:''});
       if(view==='supplies')return go('supplies',{equipmentId:entry.equipmentId,serviceEntry:entry.supplyRecordId||'',returnView:'notifications',group:''});
       if(view)return go(view,{equipmentId:entry.equipmentId,serviceEntry:'',returnView:'notifications',group:''});

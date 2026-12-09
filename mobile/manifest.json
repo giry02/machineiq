@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-09-mobile-push-settings",
+  "revision": "2026-12-09-mobile-shock-paused",
   "entry": "login.html",
   "includeArchives": false,
   "mapMode": "embedded-google",
@@ -7,15 +7,15 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "fd5d1cfcc2048ad2d36a219b5c0568539db989dd6fea9711cac3cac248a41e7a"
+      "sha256": "047deb5758246ce4f4983523b709e925199a2b47ddf0ef757528e5bc439c035c"
     },
     {
       "path": "customer.js",
-      "sha256": "624ebbed56e04d7f90115d56f807fc4e49e81be3647bd6cef5f15321cec7513f"
+      "sha256": "e26c32c71abb610e65db17007465fb7284cf9d689710d16399e530774462c59c"
     },
     {
       "path": "customer.css",
-      "sha256": "94ba3cadc5a0b08916b4178fdba71a5acfbabbbafdebf6054051fc2c008af14a"
+      "sha256": "da4600a9a734d0c8e47a3dc5c495b3470df0f9bf3651ee924ab4b1f06c5b0cc2"
     },
     {
       "path": "auth-common.js",
@@ -39,7 +39,7 @@
     },
     {
       "path": "model.js",
-      "sha256": "dcf7a0d31f1f2c566c8ed1783831ecfc68d0df85893780266f5d49c87ae32b29"
+      "sha256": "69f5a755f6702264bf357daa58db8573b1b2028476ba7d12cc5692dbd09f1bcd"
     },
     {
       "path": "login.html",
@@ -91,7 +91,7 @@
     },
     {
       "path": "web-guide-colors.css",
-      "sha256": "9a63387ebef2c9168db082d181fbb93179c6f85c4d2de849ed4be981777caeb4"
+      "sha256": "ab7728e8e6d76837e65515c3c904153bda965ff8760794c79df2ad0c790b8a1e"
     },
     {
       "path": "owner-dashboard-preview.css",
@@ -827,7 +827,7 @@
     },
     {
       "path": "tests/next-week-demo.cjs",
-      "sha256": "03b9e23a9aaeb5781229ba38db932ecbdcc69153591c0464ce8a633dd72339db"
+      "sha256": "74188bc8a97865dd8588a812db4b10ee64fa1bb1c43300c89fc82363a44985f6"
     },
     {
       "path": "tests/summary-map.cjs",
@@ -843,7 +843,7 @@
     },
     {
       "path": "tests/lithium-shock.cjs",
-      "sha256": "114281187925253946412f834471ada689d9c0e0a38adadfc16fa0f024f1e249"
+      "sha256": "a6e9c6daf3bc3484225be96d7b4db595c2f73ca97ee94402372f30932aaf5e25"
     },
     {
       "path": "docs/html-delivery.md",
@@ -919,7 +919,7 @@
     },
     {
       "path": "tests/black-text.cjs",
-      "sha256": "bdf660cee31d52567609f2ae4c545c09c547a07df63b9968feed1e663b7beb57"
+      "sha256": "ebfc582f76c9fcfe165c6bfcae8b27b678c1285bca2d866e8c3fa18f8584f365"
     },
     {
       "path": "auth-layout.css",
@@ -947,7 +947,7 @@
     },
     {
       "path": "tests/settings-preview.cjs",
-      "sha256": "fa1084bd0a495d1ef724c0ebdd02b315a1cfed154511643d1ed730e83052c07d"
+      "sha256": "e1d9fe0ce9dd0d5bb6a734ea458792150dea879902697d2c8f83efeb351cd485"
     },
     {
       "path": "tests/signup-phone-layout.cjs",
