@@ -27,6 +27,22 @@
   #registrationTelPrefix[hidden] + #registrationPhone {
     border-radius: 4px;
   }
+  .registration-phone-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 0;
+  }
+  .registration-phone-row > .aae-tel {
+    flex: 1 1 auto;
+  }
+  .registration-phone-row > [data-registration-identity-action] {
+    flex: none;
+  }
+  #registrationIdentityVerify {
+    height: 100%;
+    white-space: nowrap;
+  }
   [data-registration-birthdate] {
     min-width: 0;
     margin: 0;
@@ -136,11 +152,13 @@
               </fieldset>
               <div class="aae-field">
                 <label class="aae-label" for="registrationPhone">전화번호 <span class="aae-required">*</span></label>
-                <div class="aae-tel"><span class="aae-tel__prefix" id="registrationTelPrefix">+82</span><input class="aae-control" id="registrationPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="국가번호 제외 숫자" data-required="true"/></div>
-                <span class="aae-error" data-error-for="registrationPhone"></span>
-                <div data-registration-identity-action hidden style="margin-top:8px">
-                  <button class="aae-button" id="registrationIdentityVerify" type="button" disabled title="NICE 연동 후 사용할 수 있습니다">본인인증</button>
+                <div class="registration-phone-row">
+                  <div class="aae-tel"><span class="aae-tel__prefix" id="registrationTelPrefix">+82</span><input class="aae-control" id="registrationPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="국가번호 제외 숫자" data-required="true"/></div>
+                  <div data-registration-identity-action hidden>
+                    <button class="aae-button" id="registrationIdentityVerify" type="button" disabled title="NICE 연동 후 사용할 수 있습니다">본인인증</button>
+                  </div>
                 </div>
+                <span class="aae-error" data-error-for="registrationPhone"></span>
               </div>
               <div class="aae-field">
                 <label class="aae-label" for="registrationPassword">비밀번호 <span class="aae-required">*</span></label>
