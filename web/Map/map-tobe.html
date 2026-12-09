@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"/>
-<script src="../_shared/common-logic.js?v=cca732806aaa&amp;rev=cca732806aaa"></script>
+<script src="../_shared/common-logic.js?v=1f5a176c16c4&amp;rev=1f5a176c16c4"></script>
 <link rel="stylesheet" href="../_shared/korean-layout.css?v=9e980f3cddea&amp;rev=495db444ef75"/>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -54,7 +54,7 @@
 <script defer blocking="render" src="../_shared/table-layout.js?v=4ff473044488&amp;rev=4ff473044488"></script>
 <script defer blocking="render" src="../_shared/fleet.js?v=b0f68e558a52&amp;rev=b0f68e558a52"></script>
 <script src="../_shared/admin-context.js?v=eee7a768cc58"></script>
-<script defer blocking="render" src="../_shared/nav.js?v=940c44ad3391"></script>
+<script defer blocking="render" src="../_shared/nav.js?v=64ccf38208f4"></script>
 <script defer blocking="render" src="../_shared/service-demo-data.js?v=dcd01d3f4b36&amp;rev=dcd01d3f4b36"></script>
 <script defer blocking="render" src="../_shared/service-records.js?v=057b92280fec&amp;rev=057b92280fec"></script>
 <script defer blocking="render" src="../_shared/dashboard-current-metrics.js?v=88df0eb8ae84&amp;rev=88df0eb8ae84"></script>
@@ -70,6 +70,7 @@
    ══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
+  var showShock = MIQCommon.roles.canShowShock();
 
   /* Captured positions retain their original VIN, address and timestamp.
      The three demo:true positions are explicit demonstration data, not GPS captures.
@@ -119,8 +120,11 @@
     var currentFleet=scopedFleet.filter(function(v){return vins.has(v.vin);});
     var faults=MIQDashboardCurrent.faults(MIQServiceDemo.createCurrent(currentFleet,w),w,null,true);
     var supplies=MIQServiceRecords.records.filter(function(r){return r.kind==='supply'&&r.supplyState==='need'&&vins.has(r.vin);}).length;
-    var shocks=rows.filter(function(r){return r.shock!==null;});
-    var counts={owned:rows.length,fault:faults,shock:shocks.length?shocks.reduce(function(n,r){return n+r.shock;},0):null,supply:supplies};
+    var counts={owned:rows.length,fault:faults,supply:supplies};
+    if (showShock) {
+      var shocks=rows.filter(function(r){return r.shock!==null;});
+      counts.shock=shocks.length?shocks.reduce(function(n,r){return n+r.shock;},0):null;
+    }
     Object.keys(counts).forEach(function(key){MIQCommon.view.set(document.querySelector('[data-map-count="'+key+'"]'),"textContent",counts[key]===null?'—':counts[key].toLocaleString('ko-KR'));});
   }
 
@@ -268,8 +272,8 @@
 <script defer blocking="render" src="../_shared/common-errors.js?v=d2b8a50e3a7f&amp;rev=d2b8a50e3a7f"></script>
 <script defer blocking="render" src="../_shared/map-route-source.js?v=f670c7a5af50&amp;rev=f670c7a5af50"></script>
 <script defer blocking="render" src="../_shared/map-route-demo.js?v=5d148d9a372e&amp;rev=5d148d9a372e"></script>
-<script defer blocking="render" src="../_shared/map-route-preview.js?v=ea4ea9f8cc9a&amp;rev=ea4ea9f8cc9a"></script>
-<script defer blocking="render" src="../_shared/google-map-sdk.js?v=488032de1194&amp;rev=aa0536f8b039"></script>
+<script defer blocking="render" src="../_shared/map-route-preview.js?v=d5bc92378833&amp;rev=d5bc92378833"></script>
+<script defer blocking="render" src="../_shared/google-map-sdk.js?v=a2cc604aa7df&amp;rev=a2cc604aa7df"></script>
 <script defer blocking="render" src="../_shared/google-map.js?v=35c48498c2a2&amp;rev=48fccde6f76d"></script>
 <script defer blocking="render" src="../_shared/map-management-enhancements.js?v=ad9d446018f3"></script>
 </head>
@@ -308,7 +312,13 @@
         <a class="miq-map-count" data-map-summary-link="owned" href="../Vehicle%20Summary/vehicle-summary-tobe-3.html" title="차량 요약정보로 이동"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16V9.5l2.2-4h11.6l2.2 4V16M5 16v2m14-2v2M3 11h18M7 14h.01M17 14h.01"/></svg><span class="miq-map-count-label">보유 차량</span></span><strong><b data-map-count="owned">0</b><small>대</small></strong></a>
         <a class="miq-map-count" data-map-summary-link="fault" href="../Service/service-error-tobe.html" title="오늘 00:00부터 현재 집계 기준 시각까지의 고장 발생 내역으로 이동"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 21h20L12 3zM12 9v5M12 17v1"/></svg><span class="miq-map-count-label">고장</span></span><strong><b data-map-count="fault">0</b><small>건</small></strong></a>
         <a class="miq-map-count" data-map-summary-link="supply" href="../Service/service-supply-tobe.html?state=need" title="현재 교체가 필요한 소모품 목록으로 이동"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3a6 6 0 0 0-7 8L2 16a3 3 0 0 0 4 4l5-5a6 6 0 0 0 8-7l-4 4-3-3 4-4z"/></svg><span class="miq-map-count-label">교체 필요</span></span><strong><b data-map-count="supply">0</b><small>개</small></strong></a>
-        <a class="miq-map-count" data-i18n-count="shock" data-map-summary-link="shock" href="../Shock/shock-tobe.html" title="조회 차량의 충격 리포트로 이동"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg><span class="miq-map-count-label">충격</span></span><strong><b data-map-count="shock">—</b><small>건</small></strong></a>
+        <template id="mapShockCount"><a class="miq-map-count" data-i18n-count="shock" data-map-summary-link="shock" href="../Shock/shock-tobe.html" title="조회 차량의 충격 리포트로 이동"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg><span class="miq-map-count-label">충격</span></span><strong><b data-map-count="shock">—</b><small>건</small></strong></a></template>
+        <script>
+        if (MIQCommon.roles.canShowShock()) {
+          const template = document.getElementById('mapShockCount');
+          template.replaceWith(template.content.cloneNode(true));
+        }
+        </script>
       </div>
       <button type="button" class="miq-map-fullscreen" aria-label="지도 전체화면">⛶ 전체화면</button>
     </div>

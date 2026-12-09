@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"/>
-<script src="../_shared/common-logic.js?v=cca732806aaa&amp;rev=cca732806aaa"></script>
+<script src="../_shared/common-logic.js?v=1f5a176c16c4&amp;rev=1f5a176c16c4"></script>
 <link rel="stylesheet" href="../_shared/korean-layout.css?v=9e980f3cddea&amp;rev=495db444ef75"/>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -232,7 +232,7 @@ a.metric:hover .metric__go{color:#ff3600}
 <script defer blocking="render" src="../_shared/list-pagination.js?v=4b500130528b&amp;rev=4b500130528b"></script>
 <script defer blocking="render" src="../_shared/fleet.js?v=b0f68e558a52&amp;rev=b0f68e558a52"></script>
 <script src="../_shared/admin-context.js?v=eee7a768cc58"></script>
-<script defer blocking="render" src="../_shared/nav.js?v=940c44ad3391"></script>
+<script defer blocking="render" src="../_shared/nav.js?v=64ccf38208f4"></script>
 <script defer blocking="render" src="../_shared/lnb-tree.js?v=92f5ceffdd3b&amp;rev=92f5ceffdd3b"></script>
 <script defer blocking="render" src="../_shared/modals.js?v=76ea02234368&amp;rev=cccf8fdd9e84"></script>
 <script defer blocking="render" src="../_shared/service-records.js?v=057b92280fec&amp;rev=057b92280fec"></script>
@@ -241,7 +241,7 @@ a.metric:hover .metric__go{color:#ff3600}
 <script defer blocking="render" src="../_shared/vehicle-detail-supplies.js?v=e5920f028d5e&amp;rev=e5920f028d5e"></script>
 <script defer blocking="render" src="../_shared/service-error-view.js?v=15fca064c752"></script>
 <script defer blocking="render" src="../_shared/vehicle-detail-errors.js?v=a55ef1f5b131"></script>
-<script defer blocking="render" src="../_shared/vehicle-detail-flow.js?v=839e7bad87b7&amp;rev=f3c16f25c570"></script>
+<script defer blocking="render" src="../_shared/vehicle-detail-flow.js?v=4029637e3aa7&amp;rev=4029637e3aa7"></script>
 <script defer blocking="render" src="../_shared/vehicle-history-chart.js?v=b4157a38ee1d&amp;rev=d999fe6c0e52"></script>
 <script defer blocking="render" src="../_shared/gauge-chart-details.js?v=e4c5278c4bcf&amp;rev=e4c5278c4bcf"></script>
 </head>
@@ -308,31 +308,34 @@ a.metric:hover .metric__go{color:#ff3600}
     <!-- ═══════ 지표 행 (기간 연동 · Fault→고장이력) ═══════ -->
     <div class="card">
       <div class="metrics">
-        <div class="metric">
+        <div class="metric" data-detail-metric="distance">
           <div class="metric__ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></div>
           <div class="metric__body"><span class="metric__k">이동거리 <span class="period-flag">월</span></span><span class="metric__v">16Km</span></div>
         </div>
         <div class="metric-div"></div>
-        <div class="metric">
+        <div class="metric" data-detail-metric="running">
           <div class="metric__ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
           <div class="metric__body"><span class="metric__k">가동시간 <span class="period-flag">월</span></span><span class="metric__v">7H 41M</span></div>
         </div>
+        <!-- Portal 비노출: 다른 역할의 원래 지표와 진입점은 보존한다. -->
+        <template data-vehicle-detail-shock>
+          <div class="metric-div"></div>
+          <a class="metric" data-detail-metric="shock" data-i18n-count="shock" href="../Shock/shock-tobe.html?veh=FBA32_224250271&amp;period=month"
+             title="운행이력 &gt; 충격 — 이 차량·이 기간으로 필터되어 열립니다">
+            <div class="metric__ic"><svg viewBox="0 0 24 24"><path d="M4 17V9h9l3 3h4v5"/><circle cx="7" cy="19" r="2"/><circle cx="16" cy="19" r="2"/></svg></div>
+            <div class="metric__body"><span class="metric__k">충격 횟수 <span class="period-flag">월</span></span>
+              <span class="metric__v link">0</span><span class="metric__go">충격 화면 ›</span></div>
+          </a>
+        </template>
         <div class="metric-div"></div>
-        <a class="metric" data-i18n-count="shock" href="../Shock/shock-tobe.html?veh=FBA32_224250271&amp;period=month"
-           title="운행이력 &gt; 충격 — 이 차량·이 기간으로 필터되어 열립니다">
-          <div class="metric__ic"><svg viewBox="0 0 24 24"><path d="M4 17V9h9l3 3h4v5"/><circle cx="7" cy="19" r="2"/><circle cx="16" cy="19" r="2"/></svg></div>
-          <div class="metric__body"><span class="metric__k">충격 횟수 <span class="period-flag">월</span></span>
-            <span class="metric__v link">0</span><span class="metric__go">충격 화면 ›</span></div>
-        </a>
-        <div class="metric-div"></div>
-        <a class="metric" href="../Service/service-maintenance-tobe.html?veh=FBA32_224250271&amp;period=month"
+        <a class="metric" data-detail-metric="repair" href="../Service/service-maintenance-tobe.html?veh=FBA32_224250271&amp;period=month"
            title="서비스 &gt; 수리이력 — 이 차량·이 기간으로 필터되어 열립니다">
           <div class="metric__ic"><svg viewBox="0 0 24 24"><path d="M14 6l4 4-8 8H6v-4z"/><path d="M13 7l4 4"/></svg></div>
           <div class="metric__body"><span class="metric__k">수리이력 <span class="period-flag">월</span></span>
             <span class="metric__v link">0</span><span class="metric__go">수리이력 ›</span></div>
         </a>
         <div class="metric-div"></div>
-        <a class="metric" href="../Service/service-error-tobe.html?veh=FBA32_224250271&amp;period=month"
+        <a class="metric" data-detail-metric="fault" href="../Service/service-error-tobe.html?veh=FBA32_224250271&amp;period=month"
            title="서비스 &gt; 차량에러(Fault) — 이 차량·이 기간으로 필터되어 열립니다">
           <div class="metric__ic"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4"/></svg></div>
           <div class="metric__body"><span class="metric__k">고장이력 <span class="period-flag">월</span></span>
@@ -393,7 +396,7 @@ a.metric:hover .metric__go{color:#ff3600}
         </div>
         <div class="graph-radios">
           <button type="button" class="active" data-graph="eff" aria-pressed="true">운영효율</button>
-          <button type="button" data-graph="shock" aria-pressed="false">충격 횟수</button>
+          <template data-vehicle-detail-shock><button type="button" data-graph="shock" aria-pressed="false">충격 횟수</button></template>
           <button type="button" data-graph="hour" aria-pressed="false">운행시간</button>
         </div>
         <span class="graph-unit" id="graphUnit">단위: %</span>

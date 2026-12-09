@@ -9,6 +9,8 @@
   var root=q('#dashboardContent'),period=q('.dashboard-period');
   if(!root||!period)return;
   var role=MIQCommon.roles.resolve(document.body.dataset.managementRole);
+  // Keep the shock modules available for other roles and for re-enabling the Portal preview.
+  var showShock=MIQCommon.roles.canShowShock();
   var companyMode=MIQCommon.roles.dashboardDimension(role)==='company';
   var staff=MIQCommon.roles.hideDashboardComparison(role),dimension=companyMode?'업체':'그룹';
   var fleet=MIQCommon.roles.filterVehicles(role,MIQ_MOCK_DATA.fleet.vehicles);
@@ -173,10 +175,10 @@
   }
   function periodCard(){
     var r=range(),list=scoped(),count=list.reduce(function(n,e){return n+e.count;},0);
-    var items=['eff','shock','dist','hour','fuel','batt'].map(function(key){return series.metrics.find(function(m){return m.key===key;});});
+    var items=['eff','shock','dist','hour','fuel','batt'].filter(function(key){return showShock||key!=='shock';}).map(function(key){return series.metrics.find(function(m){return m.key===key;});});
     var provided=MIQObservations.aggregate(list.reduce(function(rows,e){return rows.concat(MIQObservations.select(e));},[]),r.from,r.to,now).knownVehicleCount;
     count=provided;
-    var html='<div class="dc-period-six">'+items.map(function(m){
+    var html='<div class="dc-period-six'+(showShock?'':' dc-period-five')+'">'+items.map(function(m){
       var n=series.aggregate(list,m.key,r.from,r.to,now);
       var note=m.agg==='sum'?(m.key==='shock'?'기간 발생 건수':'대당 '+fmt(count&&n!==null?n/count:null)+' '+m.unit):m.key==='batt'?'충전량 비율 · 평균':m.key==='fuel'?'시간당 소비량 · 평균':'선택 기간 평균';
       var body='<span class="dc-metric-label">'+icon(m.key)+(m.rateLabel||m.label)+'</span><div class="dc-metric-number" data-metric="'+m.key+'">'+value(n,m.unit)+'</div><span class="dc-per-note">'+note+'</span>';
@@ -201,7 +203,7 @@
     overviewLink(cards.today,href,'운영효율 보기');
   }
   function paintTrends(){
-    var eff=annual('eff'),fuel=annual('fuel'),batt=annual('batt'),dist=annual('dist'),hour=annual('hour'),shock=annual('shock');
+    var eff=annual('eff'),fuel=annual('fuel'),batt=annual('batt'),dist=annual('dist'),hour=annual('hour');
     function width(card){return Math.max(240,q('.dc-body',card).clientWidth-32);}
     function monthCaption(values,kind){var index=-1;values.forEach(function(v,i){if(v!==null)index=i;});return (index<0?'최근 월':(index+1)+'월')+' '+kind;}
     write(cards.efficiency,chartStat(monthCaption(eff,'평균'),lastValue(eff),'%')+svgChart(eff,'line','#ff3600','운영효율','%',{percent:true,width:width(cards.efficiency)}),trendPill(),'<span>'+trendNote()+'</span>');
@@ -213,7 +215,10 @@
     write(cards.distance,chartStat(monthCaption(dist,'합계'),lastValue(dist),'Km')+svgChart(dist,'area','#647786','운행거리','Km',{total:true,width:width(cards.distance)}),trendPill(),'<span>'+trendNote()+'</span>');
     write(cards.hours,chartStat(monthCaption(hour,'합계'),lastValue(hour),'H')+svgChart(hour,'bar','#647786','운행시간','H',{width:width(cards.hours)}),trendPill(),'<span>'+trendNote()+'</span>');
     MIQCommon.view.set(q('#dcTrendRange'),"textContent",state.year+'년 · '+trendNote());
-    write(cards.shock,chartStat(monthCaption(shock,'발생'),lastValue(shock),'건')+svgChart(shock,'bar','#ff9f0a','충격횟수','건',{width:width(cards.shock)}),trendPill(),'<span>'+trendNote()+'</span>');
+    if(showShock){
+      var shock=annual('shock');
+      write(cards.shock,chartStat(monthCaption(shock,'발생'),lastValue(shock),'건')+svgChart(shock,'bar','#ff9f0a','충격횟수','건',{width:width(cards.shock)}),trendPill(),'<span>'+trendNote()+'</span>');
+    }
   }
   function filterRows(kind){
     var search=state[kind+'Query'];
@@ -306,13 +311,14 @@
     if(fromFooter)cards.period.scrollIntoView({block:'start'});
   }
   function usageTile(e){
-    var r=range(),values={};['eff','shock','fuel','batt','dist','hour'].forEach(function(key){values[key]=series.aggregate([e],key,r.from,r.to,now);});
+    var r=range(),values={};['eff','shock','fuel','batt','dist','hour'].forEach(function(key){if(showShock||key!=='shock')values[key]=series.aggregate([e],key,r.from,r.to,now);});
     function per(key){return fmt(values[key]!==null&&e.count?values[key]/e.count:null);}
     function metric(key,label,unit,iconKey,note){var definition=series.metric(key),full=definition.rateLabel||definition.label;
       return '<div class="dc-usage-metric" data-metric="'+key+'" aria-label="'+esc(full+' '+fmt(values[key])+' '+unit)+'"><span class="dc-company-alert-label" title="'+esc(full)+'">'+icon(iconKey)+esc(label)+'</span><span class="dc-company-alert-value"><b>'+fmt(values[key])+'</b><small>'+unit+'</small></span><small class="dc-usage-note">'+note+'</small></div>';
     }
     function total(key,label,unit){return '<div class="dc-usage-total" data-metric="'+key+'"><span>'+icon(key)+label+'</span><div><b>'+fmt(values[key])+'</b><small>'+unit+'</small></div><small>대당 '+per(key)+' '+unit+'</small></div>';}
-    return '<li class="dc-company-tile dc-usage-tile" data-entity="'+esc(e.id)+'"><div class="dc-company-tile-head"><div class="dc-company-identity">'+entityName(e)+'<span>'+icon('distance')+'보유 <b>'+fmt(e.count)+'</b>대</span></div><div class="dc-company-rate" data-metric="eff" aria-label="평균 운영효율 '+fmt(values.eff)+'%"><span>'+icon('efficiency')+'운영효율 · 평균</span><strong>'+fmt(values.eff)+'<small>%</small></strong></div></div><div class="dc-usage-totals" role="group" aria-label="운행 합계와 대당 값">'+total('dist','운행거리','Km')+total('hour','운행시간','H')+'</div><div class="dc-company-alerts" role="group" aria-label="충격횟수와 에너지 평균">'+metric('shock','충격횟수','건','fault','대당 '+per('shock')+'건')+metric('fuel','연료 / H','L/H','fuel','평균')+metric('batt','충전량','%','battery','평균')+'</div></li>';
+    var shockMetric=showShock?metric('shock','충격횟수','건','fault','대당 '+per('shock')+'건'):'';
+    return '<li class="dc-company-tile dc-usage-tile" data-entity="'+esc(e.id)+'"><div class="dc-company-tile-head"><div class="dc-company-identity">'+entityName(e)+'<span>'+icon('distance')+'보유 <b>'+fmt(e.count)+'</b>대</span></div><div class="dc-company-rate" data-metric="eff" aria-label="평균 운영효율 '+fmt(values.eff)+'%"><span>'+icon('efficiency')+'운영효율 · 평균</span><strong>'+fmt(values.eff)+'<small>%</small></strong></div></div><div class="dc-usage-totals" role="group" aria-label="운행 합계와 대당 값">'+total('dist','운행거리','Km')+total('hour','운행시간','H')+'</div><div class="dc-company-alerts'+(showShock?'':' dc-usage-energy-only')+'" role="group" aria-label="'+(showShock?'충격횟수와 ':'')+'에너지 평균">'+shockMetric+metric('fuel','연료 / H','L/H','fuel','평균')+metric('batt','충전량','%','battery','평균')+'</div></li>';
   }
   // Main two-tab dashboard: preserve the current role scope and shared data sources.
   var activeTab=['dashboard','groups'].includes(query.get('tab'))?query.get('tab'):'dashboard';
@@ -327,15 +333,16 @@
   q('.dashboard-titlebar').insertBefore(tablist,q('.dc-global-tools'));
   var grid=document.createElement('div');grid.className='dc-grid dr-panels';period.appendChild(grid);
   var panels={};definitions.forEach(function(d){var p=document.createElement('section');p.id='drPanel-'+d.key;p.className='dr-panel';p.dataset.screenId=d.id;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby','drTab-'+d.key);p.tabIndex=0;p.hidden=true;grid.appendChild(p);panels[d.key]=p;});
-  var cards={fleet:card('dcFleet','차량 연결 · 가동',2,'dc-short'),attention:card('dcAttention','정비 확인',2,'dc-short'),live:card('dcLive',dimension+'별 차량 현황',4,'dc-status-card'),today:card('dcToday','운영효율',1,'dc-today-card dwi-card'),summary:card('dcSummary','기간 운영 실적',4,'dc-summary-card'),efficiency:card('dcEfficiency','운영효율',1,'dc-trend-card'),fuel:card('dcFuel','시간당 연료소비량',1,'dc-trend-card'),battery:card('dcBattery','배터리 충전량',1,'dc-trend-card'),distance:card('dcDistance','운행거리',1,'dc-trend-card'),hours:card('dcHours','운행시간',1,'dc-trend-card'),shock:card('dcShock','충격횟수',1,'dc-trend-card'),period:card('dcPeriod',dimension+'별 사용량 · 효율',4,'dc-table-card')};
+  var cards={fleet:card('dcFleet','차량 연결 · 가동',2,'dc-short'),attention:card('dcAttention','정비 확인',2,'dc-short'),live:card('dcLive',dimension+'별 차량 현황',4,'dc-status-card'),today:card('dcToday','운영효율',1,'dc-today-card dwi-card'),summary:card('dcSummary','기간 운영 실적',4,'dc-summary-card'),efficiency:card('dcEfficiency','운영효율',1,'dc-trend-card'),fuel:card('dcFuel','시간당 연료소비량',1,'dc-trend-card'),battery:card('dcBattery','배터리 충전량',1,'dc-trend-card'),distance:card('dcDistance','운행거리',1,'dc-trend-card'),hours:card('dcHours','운행시간',1,'dc-trend-card'),period:card('dcPeriod',dimension+'별 사용량 · 효율',4,'dc-table-card')};
+  if(showShock)cards.shock=card('dcShock','충격횟수',1,'dc-trend-card');
   // Existing realtime and period section IDs remain independent of the new tabs.
   ['fleet','attention','today','live'].forEach(function(key){cards[key].dataset.sectionId='MHMIQ-DASH-001-T01';});
   ['summary','period'].forEach(function(key){cards[key].dataset.sectionId='MHMIQ-DASH-001-T02';});
   var overview=document.createElement('div');overview.className='dc-overview-row';panels.dashboard.appendChild(overview);
   ['fleet','attention','today'].forEach(function(k){overview.appendChild(cards[k]);});
   var trends=document.createElement('section');trends.className='dc-trends';trends.setAttribute('aria-labelledby','dcTrendsTitle');
-  trends.innerHTML='<header class="dc-trends-head"><div><h2 id="dcTrendsTitle">'+icon('trend')+'월별 운영 흐름</h2><span id="dcTrendRange"></span></div><form id="dcYearForm"><label>'+icon('calendar')+'연도 <select id="dcYear" aria-label="추이 연도">'+[state.year,state.year-1,state.year-2].map(function(y){return '<option>'+y+'</option>';}).join('')+'</select></label><button type="submit">'+icon('search')+'연도 조회</button></form></header><div class="dc-trends-grid"></div>';
-  ['efficiency','distance','hours','shock','fuel','battery'].forEach(function(k){q('.dc-trends-grid',trends).appendChild(cards[k]);});
+  trends.innerHTML='<header class="dc-trends-head"><div><h2 id="dcTrendsTitle">'+icon('trend')+'월별 운영 흐름</h2><span id="dcTrendRange"></span></div><form id="dcYearForm"><label>'+icon('calendar')+'연도 <select id="dcYear" aria-label="추이 연도">'+[state.year,state.year-1,state.year-2].map(function(y){return '<option>'+y+'</option>';}).join('')+'</select></label><button type="submit">'+icon('search')+'연도 조회</button></form></header><div class="dc-trends-grid'+(showShock?'':' dc-trends-grid-five')+'"></div>';
+  ['efficiency','distance','hours','shock','fuel','battery'].forEach(function(k){if(cards[k])q('.dc-trends-grid',trends).appendChild(cards[k]);});
   panels.dashboard.appendChild(trends);
   period.removeAttribute('aria-labelledby');period.setAttribute('aria-label','대시보드 탭별 현황');
   var queryHeading=q('.period-heading',period),querySlots={};

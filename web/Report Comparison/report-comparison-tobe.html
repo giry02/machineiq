@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"/>
-<script src="../_shared/common-logic.js?v=cca732806aaa&amp;rev=cca732806aaa"></script>
+<script src="../_shared/common-logic.js?v=1f5a176c16c4&amp;rev=1f5a176c16c4"></script>
 <link rel="stylesheet" href="../_shared/korean-layout.css?v=9e980f3cddea&amp;rev=495db444ef75"/>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -88,7 +88,7 @@
 <script defer blocking="render" src="../_shared/list-pagination.js?v=4b500130528b&amp;rev=4b500130528b"></script>
 <script defer blocking="render" src="../_shared/fleet.js?v=b0f68e558a52&amp;rev=b0f68e558a52"></script>
 <script src="../_shared/admin-context.js?v=eee7a768cc58"></script>
-<script defer blocking="render" src="../_shared/nav.js?v=940c44ad3391"></script>
+<script defer blocking="render" src="../_shared/nav.js?v=64ccf38208f4"></script>
 <script defer blocking="render" src="../_shared/report-scope.js?v=32a98349891b&amp;rev=32a98349891b"></script>
 <script type="module" blocking="render">
 /* ══════════════════════════════════════════════════════════════
@@ -107,7 +107,13 @@
   var COLORS = ['#ff3600', '#333333', '#8a8f98'];
   var MAX = SCOPE.readOnly ? 1 : Math.min(3, COMPANIES.length);
 
-  var METRICS = MIQReportSeries.metrics;
+  // This list drives the table, chart and queries; Portal omits shock before any of them run.
+  var shockEnabled = MIQCommon.roles.canShowShock();
+  var METRICS = MIQReportSeries.metrics.filter(function (m) { return shockEnabled || m.key !== 'shock'; });
+  if (shockEnabled) {
+    var shockNote = document.getElementById('comparisonShockNote');
+    shockNote.replaceWith(shockNote.content);
+  }
   var PAGE_QUERY = new URLSearchParams(location.search);
   var PERIOD = MIQReportSeries.periods(PAGE_QUERY);
   var initialPeriod = { day: 'd', week: 'w', month: 'm', custom: 'c' }[PAGE_QUERY.get('period')] || PAGE_QUERY.get('period') || 'm';
@@ -337,7 +343,9 @@
   document.getElementById('metricTabs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-metric]');
     if (!b) return;
-    state.metric = MIQCommon.view.call(b,"getAttribute",['data-metric']);
+    var key = MIQCommon.view.call(b,"getAttribute",['data-metric']);
+    if (!METRICS.some(function (m) { return m.key === key; })) return;
+    state.metric = key;
     render();
   });
   document.getElementById('btnSearch').addEventListener('click', function () {
@@ -402,7 +410,7 @@
         <thead><tr id="cmpHead"></tr></thead>
         <tbody id="cmpBody"></tbody>
       </table>
-      <div class="tbl-note">지표별로 가장 좋은 값을 <b>최적 배지와 옅은 브랜드 강조</b>로 표시합니다. 충격횟수 · 연료소비량은 낮을수록 좋은 지표입니다.</div>
+      <div class="tbl-note">지표별로 가장 좋은 값을 <b>최적 배지와 옅은 브랜드 강조</b>로 표시합니다. <template id="comparisonShockNote">충격횟수 · </template>연료소비량은 낮을수록 좋은 지표입니다.</div>
     </div>
 
     <!-- ═══════ ② 지표별 추이 비교 ═══════ -->
@@ -420,7 +428,8 @@
       </div>
     </div>
 
-    <div class="note">
+    <!-- Original mockup annotations preserved outside the rendered report. -->
+    <template><div class="note">
       <b>TO-BE 개선 사항</b>
       <ul>
         <li><span class="tag-asis">삭제</span> <b>좌측 내비게이션 제거</b> — 리포트는 업체 단위 화면이므로 상단에서 업체를 고르고 화면 전체 폭을 데이터에 사용합니다.</li>
@@ -430,7 +439,7 @@
         <li><span class="tag-new">신규</span> <b>월 조회에서 가로 스크롤 제거</b> + <b>hover 툴팁</b> — 한 시점의 모든 업체 값을 한 번에 비교합니다. 집계 전 구간은 선을 잇지 않습니다.</li>
         <li><span class="tag-keep">유지</span> 업체 추가 · 제거 방식, 우측 상단 <b>일 / 주 / 월</b> 기간 조회, 지표 탭 전환, 업체별 라인 비교.</li>
       </ul>
-    </div>
+    </div></template>
   </main>
 </div>
 

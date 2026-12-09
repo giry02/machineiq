@@ -2,7 +2,7 @@
    Classic-script + CommonJS entry points let the same rules run in browser/tests.
    Role policies below simulate QA visibility; they are NOT server authorization. */
 (function (root, factory) {
-  var api = factory();
+  var api = factory(root);
   api.view = {
     get: function (node, prop) { return node[prop]; },
     set: function (node, prop, value) { node[prop] = value; return value; },
@@ -10,7 +10,7 @@
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.MIQCommon = api;
-}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+}(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
 
   var roles = [
@@ -39,6 +39,13 @@
   function isDealer(role) { return role === 'dealer_owner' || role === 'dealer_staff'; }
   function isCustomer(role) { return role === 'customer_owner' || role === 'customer_staff'; }
   function canUseFavorites(role) { return isDealer(role) || isCustomer(role); }
+  // Portal shock is paused for the prototype. Restore by uncommenting the line below.
+  var portalShowsShock = false;
+  // portalShowsShock = true;
+  function canShowShock(search) {
+    var params = new URLSearchParams(search == null && root.location ? root.location.search : search);
+    return portalShowsShock || resolveRole(params.get('role')) !== 'internal' || params.get('portal') === 'admin';
+  }
   function roleLabel(role) { return roles[codes.indexOf(resolveRole(role))].label; }
   function targetPolicy(role) {
     var policy = targetPolicies[resolveRole(role)];
@@ -223,6 +230,7 @@
     roles: {
       list: function () { return roles.map(function (role) { return { code: role.code, label: role.label }; }); },
       resolve: resolveRole, label: roleLabel, isDealer: isDealer, isCustomer: isCustomer, canUseFavorites: canUseFavorites,
+      canShowShock: canShowShock,
       hasCapability: function (role, capability) { return codes.indexOf(role) > -1 && (!capability || capabilities[role].indexOf(capability) > -1); },
       targetPolicy: targetPolicy,
       filterVehicles: filterVehicles,

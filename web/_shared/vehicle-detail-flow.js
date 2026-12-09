@@ -3,6 +3,12 @@
 
   if (!window.MIQ || !MIQ.FLEET || document.body.dataset.sub !== 'detail') return;
 
+  var showShock = MIQCommon.roles.canShowShock();
+  document.querySelectorAll('template[data-vehicle-detail-shock]').forEach(function (template) {
+    if (showShock) template.replaceWith(template.content.cloneNode(true));
+    else template.remove();
+  });
+
   var query = new URLSearchParams(location.search);
   var requested = query.get('veh') || query.get('equipmentId');
   var metricFleet = Array.isArray(MIQ.FLEET) ? MIQ.FLEET : [];
@@ -121,6 +127,15 @@
     anchor.href = path + '?' + queryString(extra);
   }
 
+  function periodMetric(key) {
+    return document.querySelector('.metrics [data-detail-metric="' + key + '"]');
+  }
+
+  function setPeriodMetric(key, text) {
+    var metric = periodMetric(key);
+    if (metric) MIQCommon.view.set(metric.querySelector('.metric__v'), "textContent", text);
+  }
+
   function renderIdentity() {
     document.body.dataset.currentVin = vehicle.vin;
     var aside = document.querySelector('[data-lnb-tree]');
@@ -203,13 +218,12 @@
     Array.prototype.forEach.call(document.querySelectorAll('.period-flag'), function (flag) { MIQCommon.view.set(flag,"textContent",info.label); });
 
     var observed=MIQObservations.aggregate(vehicle,info.from,period==='d'?info.from:info.to);
-    var metrics = document.querySelectorAll('.metrics .metric');
-    if (metrics[0]) MIQCommon.view.set(metrics[0].querySelector('.metric__v'),"textContent",observed.distanceKm===null ? '수집 전' : number(observed.distanceKm) + ' Km');
-    if (metrics[1]) MIQCommon.view.set(metrics[1].querySelector('.metric__v'),"textContent",observed.runningMinutes===null ? '수집 전' : hours(observed.runningMinutes));
-    if (metrics[2]) MIQCommon.view.set(metrics[2].querySelector('.metric__v'),"textContent",observed.shockCount===null ? '수집 전' : number(observed.shockCount) + '회');
+    setPeriodMetric('distance', observed.distanceKm === null ? '수집 전' : number(observed.distanceKm) + ' Km');
+    setPeriodMetric('running', observed.runningMinutes === null ? '수집 전' : hours(observed.runningMinutes));
+    if (showShock) setPeriodMetric('shock', observed.shockCount === null ? '수집 전' : number(observed.shockCount) + '회');
     var historyCounts = window.MIQSummaryRow ? MIQSummaryRow.historyCounts(window.MIQServiceRecords, vehicle, [info.from, info.to]) : { repair: null, fault: null };
-    if (metrics[3]) MIQCommon.view.set(metrics[3].querySelector('.metric__v'),"textContent",historyCounts.repair === null ? '미제공' : number(historyCounts.repair));
-    if (metrics[4]) MIQCommon.view.set(metrics[4].querySelector('.metric__v'),"textContent",historyCounts.fault === null ? '미제공' : number(historyCounts.fault));
+    setPeriodMetric('repair', historyCounts.repair === null ? '미제공' : number(historyCounts.repair));
+    setPeriodMetric('fault', historyCounts.fault === null ? '미제공' : number(historyCounts.fault));
   }
 
   function syncLinks() {
@@ -222,10 +236,9 @@
     if (back) MIQCommon.view.set(back,"textContent",'‹ 이전 목록');
     if (back) back.href = MIQCommon.navigation.listReturnHref(query.get('returnTo'),
       '../Vehicle%20Summary/vehicle-summary-tobe-3.html?' + summaryParams.toString(), document.body.dataset.managementRole, location.href);
-    var metricLinks = document.querySelectorAll('.metrics a.metric');
-    setLink(metricLinks[0], '../Shock/shock-tobe.html', { origin: 'vehicle-detail', vehicleDetailQuery: queryString() });
-    setLink(metricLinks[1], '../Service/service-maintenance-tobe.html');
-    setLink(metricLinks[2], '../Service/service-error-tobe.html');
+    if (showShock) setLink(periodMetric('shock'), '../Shock/shock-tobe.html', { origin: 'vehicle-detail', vehicleDetailQuery: queryString() });
+    setLink(periodMetric('repair'), '../Service/service-maintenance-tobe.html');
+    setLink(periodMetric('fault'), '../Service/service-error-tobe.html');
 
     var detailTarget = vehicle.type === '리튬' && hasNumber(vehicle.soc) ? '../Lithium/lithium-tobe.html' : null;
     var energyTitle = document.getElementById('energyTitle');

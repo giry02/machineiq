@@ -34,9 +34,23 @@
 .dr-grouped-preview .dc-card{border-radius:14px;box-shadow:0 6px 18px #27343f08;transition:box-shadow 160ms ease,border-color 160ms ease}
 .dr-grouped-preview .dc-trends{border-radius:14px}
 .dr-grouped-preview .dc-company-tile{border-radius:12px;box-shadow:0 4px 14px #27343f06}
+/* Fit the existing cards to the shorter Portal presentation without changing the other roles' grid. */
+.dc-trends-grid-five{grid-template-columns:repeat(6,minmax(0,1fr))}
+.dc-trends-grid-five>.dc-card{grid-column:span 2}
+.dc-trends-grid-five>.dc-card:nth-child(n+4){grid-column:span 3}
+.dc-period-five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dc-company-alerts.dc-usage-energy-only{grid-template-columns:repeat(2,minmax(0,1fr))}
 @container dashboard-content (max-width:1100px){
  .dr-grouped-preview .dc-period-six{gap:0}
  .dr-grouped-preview .dc-metric-number,.dr-grouped-preview .dc-metric-number strong{line-height:36px}
+ .dc-period-five{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .dc-period-five>.dc-kpi{grid-column:span 2}
+ .dc-period-five>.dc-kpi:nth-child(n+4){grid-column:span 3}
+}
+@container dashboard-content (max-width:1040px){
+ .dc-trends-grid-five{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dc-trends-grid-five>.dc-card:nth-child(n){grid-column:auto}
+ .dc-trends-grid-five>.dc-card:last-child{grid-column:1/-1}
 }
 /* Keep each operating-state legend label and value on one line in narrow cards. */
 @container dashboard-content (max-width:1400px){

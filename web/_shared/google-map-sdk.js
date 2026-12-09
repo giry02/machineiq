@@ -190,7 +190,9 @@
     }
     function pointDescription(point, index, count) {
       var label = count === 1 ? '단일 위치' : index === 0 ? '출발' : index === count - 1 ? '도착' : '경로 지점 ' + (index + 1);
-      return [label, '시간 ' + present(point.gpsDatetime), '좌표 ' + point.lat.toFixed(6) + ', ' + point.lng.toFixed(6), '속도 ' + present(point.speed, ' km/h'), '충격 ' + present(point.shock)].join('\n');
+      var parts = [label, '시간 ' + present(point.gpsDatetime), '좌표 ' + point.lat.toFixed(6) + ', ' + point.lng.toFixed(6), '속도 ' + present(point.speed, ' km/h')];
+      if (MIQCommon.roles.canShowShock()) parts.push('충격 ' + present(point.shock));
+      return parts.join('\n');
     }
     function buildRoute(points) {
       clearRoute();

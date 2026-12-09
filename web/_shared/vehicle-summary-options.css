@@ -39,6 +39,7 @@ body.miq-summary-option[data-summary-option="expand"][data-sub="summary"] .optio
 
 /* A안: 균등 분할 스트립 */
 .kpi-strip-a{display:grid;grid-template-columns:minmax(210px,1.65fr) repeat(6,minmax(96px,1fr));min-width:820px;min-height:70px}
+body.miq-current-shell[data-variant="tobe"].miq-content-summary .kpi-strip-a.kpi-strip-a--without-shock{grid-template-columns:repeat(4,minmax(0,1fr))}
 .kpi-strip-a__item{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:8px 12px}
 .kpi-strip-a__item+.kpi-strip-a__item{border-left:1px solid var(--bobcat-steel)}
 .kpi-strip-a__item:first-child{background:var(--bobcat-light)}
@@ -47,6 +48,7 @@ body.miq-summary-option[data-summary-option="expand"][data-sub="summary"] .optio
 
 /* B안: 업무 우선순위 레일 */
 .kpi-rail-b{display:grid;grid-template-columns:1.45fr .85fr 1.25fr 1.2fr 1.55fr;min-width:820px;min-height:70px}
+.kpi-rail-b--without-shock{grid-template-columns:1.45fr 1.25fr 1.2fr}
 .kpi-rail-b__group{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:8px 14px}
 .kpi-rail-b__group+.kpi-rail-b__group{border-left:1px solid var(--bobcat-steel)}
 .kpi-rail-b__group:first-child{background:var(--bobcat-light)}
@@ -147,6 +149,7 @@ body.miq-summary-option[data-summary-option="expand"][data-sub="summary"] .optio
 .detail-row[hidden]{display:none}
 .detail-row td{height:auto!important;padding:0!important;background:var(--bobcat-light)}
 .vehicle-detail-panel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:12px 14px 10px;border-bottom:1px solid var(--bobcat-steel)}
+.vehicle-detail-panel--without-shock{grid-template-columns:repeat(5,minmax(0,1fr))}
 .vehicle-detail-panel__item{min-width:0;min-height:46px;padding:0 12px;border-left:1px solid var(--bobcat-steel)}
 .vehicle-detail-panel__item:first-child{border-left:0}
 .vehicle-detail-panel__item span{display:block;overflow:hidden;color:var(--bobcat-muted);font-size:12px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
@@ -170,6 +173,7 @@ body.miq-summary-option[data-summary-option="expand"][data-sub="summary"] .optio
 .priority-card__energy strong{color:#000000;font-size:13px}
 .priority-card__info,.priority-card__metrics{display:grid;grid-template-columns:2fr repeat(5,minmax(0,1fr));min-height:42px}
 .priority-card__metrics{grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--bobcat-steel);background:var(--bobcat-light)}
+.priority-card__metrics--without-shock{grid-template-columns:repeat(5,minmax(0,1fr))}
 .priority-field{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:6px 12px}
 .priority-field+.priority-field{border-left:1px solid var(--bobcat-steel)}
 .priority-field span{overflow:hidden;color:var(--bobcat-muted);font-size:12px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}

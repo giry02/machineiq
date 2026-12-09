@@ -2,7 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"/>
-<script src="../_shared/common-logic.js?v=cca732806aaa&amp;rev=cca732806aaa"></script>
+<script src="../_shared/common-logic.js?v=1f5a176c16c4&amp;rev=1f5a176c16c4"></script>
+<script>
+if (!MIQCommon.roles.canShowShock()) {
+  const target = new URL('../Vehicle%20Summary/vehicle-summary-tobe-3.html', location.href);
+  target.search = location.search;
+  ['origin', 'veh', 'equipmentId', 'vehicleId', 'vin', 'sort', 'dir'].forEach(key => target.searchParams.delete(key));
+  location.replace(target.href);
+}
+</script>
 <link rel="stylesheet" href="../_shared/korean-layout.css?v=9e980f3cddea&amp;rev=495db444ef75"/>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -64,7 +72,7 @@
 <script defer blocking="render" src="../_shared/list-pagination.js?v=4b500130528b&amp;rev=4b500130528b"></script>
 <script defer blocking="render" src="../_shared/fleet.js?v=b0f68e558a52&amp;rev=b0f68e558a52"></script>
 <script src="../_shared/admin-context.js?v=eee7a768cc58"></script>
-<script defer blocking="render" src="../_shared/nav.js?v=940c44ad3391"></script>
+<script defer blocking="render" src="../_shared/nav.js?v=64ccf38208f4"></script>
 <script defer blocking="render" src="../_shared/lnb-tree.js?v=92f5ceffdd3b&amp;rev=92f5ceffdd3b"></script>
 <script type="module" blocking="render">
 /* ══════════════════════════════════════════════════════════════
@@ -76,6 +84,7 @@
    ══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
+  if (!MIQCommon.roles.canShowShock()) return;
 
   var LVL = [
     { key: 's3', label: '민감', color: '#2b8a3e' },
@@ -327,6 +336,7 @@
 <script defer blocking="render" src="../_shared/vehicle-child-context.js?v=f943fa9b37d3&amp;rev=f943fa9b37d3"></script>
 </head>
 <body data-i18n-count="shock" class="miq-current-shell" data-current-bootstrap="ready" data-period-presets="dwm" data-gnb="anlz" data-sub="shock" data-variant="tobe" data-base="../">
+<template id="shockPage">
 
 <div id="gnb"></div>
 
@@ -430,5 +440,12 @@
 
 
 
+</template>
+<script>
+if (MIQCommon.roles.canShowShock()) {
+  const template = document.getElementById('shockPage');
+  template.replaceWith(template.content.cloneNode(true));
+}
+</script>
 </body>
 </html>

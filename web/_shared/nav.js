@@ -112,6 +112,7 @@
     history.replaceState(null, '', location.pathname + '?' + INITIAL_QUERY.toString() + location.hash);
   }
   var roleRules = window.MIQCommon.roles;
+  if (VARIANT === 'tobe' && ACT === 'anlz' && ACTSUB === 'shock' && !roleRules.canShowShock()) return;
   var MANAGEMENT_ROLES = roleRules.list();
   var MANAGEMENT_ROLE_CODES = MANAGEMENT_ROLES.map(function (role) { return role.code; });
   var managementRoleQuery = new URLSearchParams(location.search).get('role');
@@ -137,7 +138,7 @@
   MIQCommon.view.set(accountLabel,"textContent",MANAGEMENT_IDENTITY.account);
   if (VARIANT === 'tobe') {
     MENU.forEach(function(menu){
-      menu.subs=menu.subs.filter(function(sub){return sub.key!=='engine';});
+      menu.subs=menu.subs.filter(function(sub){return sub.key!=='engine' && (sub.key!=='shock' || roleRules.canShowShock());});
       if(menu.key==='rpt' && roleRules.isCustomer(MANAGEMENT_ROLE))menu.subs.forEach(function(sub){
         sub.label=sub.label.replace(/업체/g,'그룹');
         if(MANAGEMENT_ROLE==='customer_staff')sub.label=sub.label.replace('그룹별 비교','내 그룹 현황');
@@ -1983,6 +1984,7 @@
         ].concat([
           ['usage', VARIANT === 'tobe' ? '운행시간' : '사용시간'], ['oper', '운영효율']
         ]).concat(VARIANT === 'tobe' ? [['vehicleeff', '차량별 효율'], ['shock', '충격'], ['lithium', '리튬배터리']] : [])
+          .filter(function (item) { return item[0] !== 'shock' || roleRules.canShowShock(); })
       },
       srvc: {
         title: '서비스',
