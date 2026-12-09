@@ -88,6 +88,19 @@
     return match ? match[0] : '';
   }
 
+  function formatServiceDateCells() {
+    var dateColumn = { maintenance: 4, supply: 6 }[page];
+    if (dateColumn === undefined) return;
+    rows.forEach(function (row) {
+      var cell = row.cells[dateColumn];
+      var dateTime = MIQCommon.view.get(cell, 'textContent').trim();
+      var date = dateOnly(dateTime);
+      if (!date || date === dateTime) return;
+      cell.dataset.serviceDateTime = dateTime;
+      MIQCommon.view.set(cell, 'textContent', date);
+    });
+  }
+
   function selectedCompanyLabel() {
     var select = document.querySelector('[data-target-company]');
     if (!select || select.selectedIndex < 0) return '';
@@ -514,7 +527,8 @@
       var info = rowInfo(row);
       return roleRules.isCustomer(accountRole) ? info.group : info.company;
     }
-    var text = row.cells[index] ? MIQCommon.view.get(row.cells[index],"textContent").replace(/\s+/g, ' ').trim() : '';
+    var cell = row.cells[index];
+    var text = cell ? (cell.dataset.serviceDateTime || MIQCommon.view.get(cell,"textContent")).replace(/\s+/g, ' ').trim() : '';
     var date = dateOnly(text);
     if (date) {
       var timeMatch = text.match(/\d{2}:\d{2}/);
@@ -921,6 +935,7 @@
   collectRows();
   initializeSupplyRows();
   collectRows();
+  formatServiceDateCells();
   applyServiceRole();
   fitServiceColumns();
   enhanceVinLinks();
