@@ -40,9 +40,6 @@
           </div>
           <div class="aae-agreements" data-registration-terms></div>
           <p class="aae-help" data-registration-terms-confirmation translate="no" lang="ko" dir="ltr"></p>
-          <div style="margin-top:16px">
-            <button class="aae-button" id="registrationIdentityVerify" type="button" disabled title="NICE 연동 후 사용할 수 있습니다">본인인증</button>
-          </div>
           <div class="aae-alert" id="agreementStatus" role="status" aria-live="polite" hidden></div>
           <div class="aae-actions" style="margin-top:16px">
             <button class="aae-button" type="button" data-registration-cancel>취소</button>
@@ -100,6 +97,9 @@
                 <label class="aae-label" for="registrationPhone">전화번호 <span class="aae-required">*</span></label>
                 <div class="aae-tel"><span class="aae-tel__prefix" id="registrationTelPrefix">+82</span><input class="aae-control" id="registrationPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="국가번호 제외 숫자" data-required="true"/></div>
                 <span class="aae-error" data-error-for="registrationPhone"></span>
+                <div data-registration-identity-action hidden style="margin-top:8px">
+                  <button class="aae-button" id="registrationIdentityVerify" type="button" disabled title="NICE 연동 후 사용할 수 있습니다">본인인증</button>
+                </div>
               </div>
               <div class="aae-field">
                 <label class="aae-label" for="registrationPassword">비밀번호 <span class="aae-required">*</span></label>
@@ -168,6 +168,6 @@
 <script src="../_shared/prelogin-shell.js?v=92d5b06358b6&amp;rev=1ef2bda7d29f"></script>
 <script src="../_shared/registration-terms-data.js?v=635b9de6a32a"></script>
 <script src="../_shared/registration-terms.js?v=fe71ad621b72"></script>
-<script src="../_shared/auth-account-enhancements.js?v=ad2ced77169b"></script>
+<script src="../_shared/auth-account-enhancements.js?v=31db45f727ba"></script>
 </body>
 </html>

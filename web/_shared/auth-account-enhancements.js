@@ -425,6 +425,16 @@
     var region = one('#registrationRegion');
     var dealer = one('#registrationDealer');
     var prefix = one('#registrationTelPrefix');
+    var identityAction = one('[data-registration-identity-action]', formStep);
+    var signupLanguage = !isApp && one('[data-miq-auth-header] .pre__lang');
+    var foreignTermsNote = !isApp && one('[data-registration-terms-language-note]', agreeStep);
+    if (signupLanguage) {
+      var requestedLanguage = new URLSearchParams(location.search).get('lang');
+      if (Array.prototype.some.call(signupLanguage.options, function (option) { return option.value === requestedLanguage; })) {
+        signupLanguage.value = requestedLanguage;
+      }
+      signupLanguage.addEventListener('change', syncCountryPolicy);
+    }
     function populateDealers(regionValue) {
       MIQCommon.view.set(dealer,"innerHTML",'<option value="">딜러를 선택하세요</option>');
       var names = dealerData[regionValue] || [];
@@ -439,7 +449,8 @@
       if (!isApp) dealer.disabled = roleValue() !== 'dealer-employee' || !names.length;
     }
     function koreanCountryLocked() {
-      return !isApp && (doc.documentElement.lang || 'ko').toLowerCase().split('-')[0] === 'ko';
+      var language = signupLanguage ? signupLanguage.value : doc.documentElement.lang;
+      return !isApp && (language || 'ko').toLowerCase().split('-')[0] === 'ko';
     }
     function syncCountryPolicy() {
       if (isApp) return;
@@ -452,11 +463,13 @@
       country.disabled = locked;
       if (locked) country.setAttribute('aria-disabled', 'true');
       else country.removeAttribute('aria-disabled');
+      if (foreignTermsNote) foreignTermsNote.hidden = locked;
       if (changed) applyCountry();
     }
     function applyCountry() {
       if (koreanCountryLocked()) country.value = 'KR';
       var value = countryData[country.value];
+      if (identityAction) identityAction.hidden = country.value !== 'KR';
       MIQCommon.view.set(prefix,"textContent",value ? value.code : '+');
       region.value = value ? value.region : '';
       populateDealers(region.value);
