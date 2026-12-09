@@ -23,7 +23,7 @@
   }
   var initialized = false;
   function allTableRows() { return Array.prototype.slice.call(table.tHead.rows).concat(rows); }
-  var pager=MIQ.createListPager(table.parentElement,{pageSize:20,onChange:function(){applyFilters()}});
+  var pager=MIQ.createListPager(table.parentElement,{pageSize:10,onChange:function(){applyFilters()}});
   var nextOrder = 0;
   var sortState = { index: -1, direction: 1 };
   var scopeContext = window.MIQ_TARGET_CONTEXT || null;
