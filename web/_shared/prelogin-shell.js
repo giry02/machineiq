@@ -5,7 +5,7 @@
   const base = host.dataset.base || '../';
   const page = document.body.dataset.authPage || '';
   const loginHref = page === 'login' ? '#login-panel' : base + 'Login/login-tobe.html';
-  const currentLanguage = 'ko';
+  const currentLanguage = window.MIQI18n ? window.MIQI18n.language() : 'ko';
 
   host.className = 'miq-auth-header';
   MIQCommon.view.set(host,"innerHTML",`

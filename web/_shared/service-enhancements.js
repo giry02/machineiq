@@ -5,6 +5,7 @@
   if (!body || body.dataset.gnb !== 'srvc') return;
 
   var page = body.dataset.sub || 'all';
+  var errorDateColumn = 6;
   var roleRules = window.MIQCommon.roles;
   var accountRole = roleRules.resolve(window.MIQ && MIQ.MANAGEMENT_ROLE
     ? MIQ.MANAGEMENT_ROLE
@@ -527,6 +528,9 @@
       var info = rowInfo(row);
       return roleRules.isCustomer(accountRole) ? info.group : info.company;
     }
+    if (page === 'error' && index === errorDateColumn) {
+      return row.cells[2].querySelector('.state.past') ? 1 : 0;
+    }
     var cell = row.cells[index];
     var text = cell ? (cell.dataset.serviceDateTime || MIQCommon.view.get(cell,"textContent")).replace(/\s+/g, ' ').trim() : '';
     var date = dateOnly(text);
@@ -566,17 +570,23 @@
       while (th.firstChild) button.appendChild(th.firstChild);
       th.appendChild(button);
       MIQCommon.view.call(th,"setAttribute",['aria-sort','none']);
+      var completionSort = page === 'error' && index === errorDateColumn;
       button.addEventListener('click', function () {
         if (sortState.index === index) sortState.direction *= -1;
         else {
           sortState.index = index;
-          sortState.direction = 1;
+          sortState.direction = completionSort ? -1 : 1;
         }
         Array.prototype.forEach.call(table.tHead.rows[0].cells, function (cell, ci) {
           MIQCommon.view.call(cell,"setAttribute",['aria-sort',ci === index ? (sortState.direction > 0 ? 'ascending' : 'descending') : 'none']);
         });
         sortRows();
-        applyFilters(label + (sortState.direction > 0 ? ' 오름차순' : ' 내림차순') + '으로 정렬했습니다.');
+        if (completionSort) {
+          pager.reset();
+          applyFilters((sortState.direction < 0 ? '완료' : '미완료') + ' 건을 먼저 표시합니다.');
+        } else {
+          applyFilters(label + (sortState.direction > 0 ? ' 오름차순' : ' 내림차순') + '으로 정렬했습니다.');
+        }
       });
     });
   }

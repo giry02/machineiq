@@ -4,9 +4,9 @@
 (function (root, factory) {
   var api = factory(root);
   api.view = {
-    get: function (node, prop) { return node[prop]; },
-    set: function (node, prop, value) { node[prop] = value; return value; },
-    call: function (node, method, args) { return node[method].apply(node, args); }
+    get: function (node, prop) { return root.MIQI18n ? root.MIQI18n.get(node, prop) : node[prop]; },
+    set: function (node, prop, value) { if (root.MIQI18n) return root.MIQI18n.set(node, prop, value); node[prop] = value; return value; },
+    call: function (node, method, args) { return root.MIQI18n ? root.MIQI18n.call(node, method, args) : node[method].apply(node, args); }
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.MIQCommon = api;

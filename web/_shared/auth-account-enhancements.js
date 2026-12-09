@@ -426,15 +426,6 @@
     var dealer = one('#registrationDealer');
     var prefix = one('#registrationTelPrefix');
     var identityAction = one('[data-registration-identity-action]', formStep);
-    var signupLanguage = !isApp && one('[data-miq-auth-header] .pre__lang');
-    var foreignTermsNote = !isApp && one('[data-registration-terms-language-note]', agreeStep);
-    if (signupLanguage) {
-      var requestedLanguage = new URLSearchParams(location.search).get('lang');
-      if (Array.prototype.some.call(signupLanguage.options, function (option) { return option.value === requestedLanguage; })) {
-        signupLanguage.value = requestedLanguage;
-      }
-      signupLanguage.addEventListener('change', syncCountryPolicy);
-    }
     function populateDealers(regionValue) {
       MIQCommon.view.set(dealer,"innerHTML",'<option value="">딜러를 선택하세요</option>');
       var names = dealerData[regionValue] || [];
@@ -449,8 +440,7 @@
       if (!isApp) dealer.disabled = roleValue() !== 'dealer-employee' || !names.length;
     }
     function koreanCountryLocked() {
-      var language = signupLanguage ? signupLanguage.value : doc.documentElement.lang;
-      return !isApp && (language || 'ko').toLowerCase().split('-')[0] === 'ko';
+      return !isApp && (doc.documentElement.lang || 'ko').toLowerCase().split('-')[0] === 'ko';
     }
     function syncCountryPolicy() {
       if (isApp) return;
@@ -463,7 +453,6 @@
       country.disabled = locked;
       if (locked) country.setAttribute('aria-disabled', 'true');
       else country.removeAttribute('aria-disabled');
-      if (foreignTermsNote) foreignTermsNote.hidden = locked;
       if (changed) applyCountry();
     }
     function applyCountry() {
@@ -476,6 +465,7 @@
       dealer.value = '';
     }
     country.addEventListener('change', applyCountry);
+    if (!isApp) doc.addEventListener('miq:languagechange', syncCountryPolicy);
     if (isApp) region.addEventListener('change', function () { populateDealers(region.value); dealer.value = ''; });
 
     var companyInput = one('#registrationCompany');
@@ -728,7 +718,10 @@
     });
 
     all('[data-registration-cancel]').forEach(function (button) {
-      button.addEventListener('click', function () { location.href = '../Login/login-tobe.html'; });
+      button.addEventListener('click', function () {
+        var login = '../Login/login-tobe.html';
+        location.href = !isApp && window.MIQI18n ? login + '?lang=' + window.MIQI18n.language() : login;
+      });
     });
     var appBack = one('#registrationAppBack');
     if (appBack) appBack.addEventListener('click', function () {

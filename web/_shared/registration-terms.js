@@ -58,5 +58,6 @@
     foreignLanguageNote.hidden = doc.documentElement.lang === 'ko';
   }
   updateLanguageNote();
+  doc.addEventListener('miq:languagechange', updateLanguageNote);
 
 }(window, document));
