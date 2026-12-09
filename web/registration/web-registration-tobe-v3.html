@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script src="../_shared/common-logic.js?v=aae21ac82ffa"></script>
-<script src="../_shared/i18n/messages-en.js?v=c712a4ed14fc"></script>
+<script src="../_shared/i18n/messages-en.js?v=8d180ddcdf5f"></script>
 <script src="../_shared/i18n/runtime.js?v=ab757e536340"></script>
 <link rel="stylesheet" href="../_shared/i18n/layout.css?v=9e980f3cddea"/>
 
@@ -26,6 +26,17 @@
   }
   #registrationTelPrefix[hidden] + #registrationPhone {
     border-radius: 4px;
+  }
+  [data-registration-birthdate] {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .registration-birthdate-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 </style>
 </head>
@@ -100,12 +111,29 @@
                 <span class="aae-error" data-error-for="registrationEmailCode"></span>
                 <div class="aae-alert" id="registrationEmailStatus" role="status" aria-live="polite" hidden></div>
               </div>
-              <div class="aae-field" data-registration-birthdate hidden>
-                <label class="aae-label" for="registrationBirthdate">생년월일 <span class="aae-required">*</span></label>
-                <input class="aae-control" id="registrationBirthdate" type="date" autocomplete="bday" aria-required="true" aria-describedby="registrationBirthdateHelp registrationBirthdateError" disabled/>
+              <fieldset class="aae-field" data-registration-birthdate hidden disabled>
+                <legend class="aae-label">생년월일 <span class="aae-required">*</span></legend>
+                <div class="registration-birthdate-controls">
+                  <div>
+                    <label class="aae-sr-only" for="registrationBirthYear">출생 연도</label>
+                    <input class="aae-control" id="registrationBirthYear" type="text" inputmode="numeric" maxlength="4" autocomplete="bday-year" placeholder="연도 (YYYY)" aria-required="true" aria-describedby="registrationBirthdateHelp registrationBirthdateError"/>
+                  </div>
+                  <div>
+                    <label class="aae-sr-only" for="registrationBirthMonth">출생 월</label>
+                    <select class="aae-select" id="registrationBirthMonth" autocomplete="bday-month" aria-required="true" aria-describedby="registrationBirthdateHelp registrationBirthdateError">
+                      <option value="" data-i18n-key="signup.age.month">월</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="aae-sr-only" for="registrationBirthDay">출생 일</label>
+                    <select class="aae-select" id="registrationBirthDay" autocomplete="bday-day" aria-required="true" aria-describedby="registrationBirthdateHelp registrationBirthdateError">
+                      <option value="" data-i18n-key="signup.age.day">일</option>
+                    </select>
+                  </div>
+                </div>
                 <span class="aae-help" id="registrationBirthdateHelp">만 14세 이상만 회원가입이 가능합니다.</span>
-                <span class="aae-error" id="registrationBirthdateError" data-error-for="registrationBirthdate" aria-live="polite"></span>
-              </div>
+                <span class="aae-error" id="registrationBirthdateError" aria-live="polite"></span>
+              </fieldset>
               <div class="aae-field">
                 <label class="aae-label" for="registrationPhone">전화번호 <span class="aae-required">*</span></label>
                 <div class="aae-tel"><span class="aae-tel__prefix" id="registrationTelPrefix">+82</span><input class="aae-control" id="registrationPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="국가번호 제외 숫자" data-required="true"/></div>
@@ -181,6 +209,6 @@
 <script src="../_shared/prelogin-shell.js?v=6953254cd6f4"></script>
 <script src="../_shared/registration-terms-data.js?v=635b9de6a32a"></script>
 <script src="../_shared/registration-terms.js?v=6dc6f339a0df"></script>
-<script src="../_shared/auth-account-enhancements.js?v=9181ee4b98a3"></script>
+<script src="../_shared/auth-account-enhancements.js?v=5404d74e040a"></script>
 </body>
 </html>

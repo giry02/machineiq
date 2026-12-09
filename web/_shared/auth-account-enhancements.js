@@ -424,7 +424,9 @@
     var dealer = one('#registrationDealer');
     var prefix = one('#registrationTelPrefix');
     var phone = one('#registrationPhone');
-    var birthdate = one('#registrationBirthdate', formStep);
+    var birthdate = one('[data-registration-birthdate]', formStep);
+    var birthdateInputs = birthdate ? all('input, select', birthdate) : [];
+    var birthdateError = one('#registrationBirthdateError', formStep);
     var identityAction = one('[data-registration-identity-action]', formStep);
     var domestic;
     function permittedDealers(regionValue) {
@@ -457,33 +459,51 @@
       var korean = (doc.documentElement.lang || 'ko').toLowerCase().split('-')[0] === 'ko';
       if (korean === domestic) return;
       domestic = korean;
-      birthdate.closest('[data-registration-birthdate]').hidden = domestic;
+      birthdate.hidden = domestic;
       birthdate.disabled = domestic;
-      if (domestic) birthdate.value = '';
-      errorFor(birthdate, '');
+      if (domestic) birthdateInputs.forEach(function (input) { input.value = ''; });
+      setBirthdateError(null, '');
       identityAction.hidden = !domestic;
       prefix.hidden = !domestic;
       MIQCommon.view.set(phone,"placeholder",domestic ? '국가번호 제외 숫자' : '국가번호 포함');
       errorFor(phone, '');
       resetDealers();
     }
-    function checkBirthdate() {
+    function setBirthdateError(invalidInput, message) {
+      birthdateInputs.forEach(function (input) {
+        input.setAttribute('aria-invalid', input === invalidInput ? 'true' : 'false');
+      });
+      MIQCommon.view.set(birthdateError,"textContent",message);
+      return !message;
+    }
+    function checkBirthdate(showMissing) {
+      var missing = birthdateInputs.find(function (input) { return !input.value.trim(); });
+      if (missing) return setBirthdateError(showMissing ? missing : null, showMissing ? '생년월일을 모두 입력해 주세요.' : '');
+      var year = birthdateInputs[0].value.trim();
+      var monthDay = birthdateInputs.slice(1).map(function (input) { return input.value.padStart(2, '0'); }).join('-');
+      var date = MIQCommon.dates.parse(year + '-' + monthDay);
+      if (!date) return setBirthdateError(/^\d{4}$/.test(year) ? birthdateInputs[2] : birthdateInputs[0], '올바른 생년월일을 입력해 주세요.');
       var today = MIQCommon.dates.today();
-      var value = birthdate.value;
-      var date = MIQCommon.dates.parse(value);
-      if (birthdate.validity.badInput || (value && !date)) return errorFor(birthdate, '올바른 생년월일을 입력해 주세요.');
-      if (!date) return errorFor(birthdate, '생년월일을 모두 입력해 주세요.');
-      if (date > today) return errorFor(birthdate, '미래 날짜는 생년월일로 입력할 수 없습니다.');
+      if (date > today) return setBirthdateError(birthdateInputs[0], '미래 날짜는 생년월일로 입력할 수 없습니다.');
       var todayMonthDay = MIQCommon.dates.format(today).slice(5);
-      var age = today.getFullYear() - date.getFullYear() - (todayMonthDay < value.slice(5) ? 1 : 0);
-      return errorFor(birthdate, age < 14 ? '만 14세 미만은 회원가입이 불가합니다.' : '');
+      var age = today.getFullYear() - date.getFullYear() - (todayMonthDay < monthDay ? 1 : 0);
+      return age < 14 ? setBirthdateError(birthdateInputs[0], '만 14세 미만은 회원가입이 불가합니다.') : setBirthdateError(null, '');
     }
     if (isApp) {
       country.addEventListener('change', applyAppCountry);
       region.addEventListener('change', function () { populateDealers(region.value); });
     } else {
       doc.addEventListener('miq:languagechange', syncWebRegistrationMode);
-      birthdate.addEventListener('change', checkBirthdate);
+      [12, 31].forEach(function (count, index) {
+        var select = birthdateInputs[index + 1];
+        for (var value = 1; value <= count; value += 1) {
+          var option = doc.createElement('option');
+          option.value = String(value);
+          option.textContent = option.value;
+          select.appendChild(option);
+        }
+      });
+      birthdate.addEventListener('change', function () { checkBirthdate(false); });
       dealer.addEventListener('change', function () {
         region.value = domestic ? 'KOREA' : !dealer.value ? '' : dealerData.EMEA.indexOf(dealer.value) >= 0 ? 'EMEA' : 'ALAO';
       });
@@ -698,7 +718,7 @@
       var confirm = one('#registrationPasswordConfirm');
       if (!PASSWORD_RULE.test(password.value)) { errorFor(password, '12자 이상이며 영문·숫자·특수문자를 모두 포함해야 합니다.'); valid = false; }
       if (confirm.value !== password.value) { errorFor(confirm, '비밀번호가 일치하지 않습니다.'); valid = false; }
-      if (!isApp && !domestic && !checkBirthdate()) valid = false;
+      if (!isApp && !domestic && !checkBirthdate(true)) valid = false;
       var phoneNumber = phone.value.replace(/[-\s]/g, '');
       if (!isApp && !domestic) {
         if (!/^\+[1-9]\d{5,14}$/.test(phoneNumber)) { errorFor(phone, '국가번호를 포함한 국제 전화번호를 입력해 주세요.'); valid = false; }
