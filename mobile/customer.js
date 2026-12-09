@@ -491,7 +491,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
   }
   function services() {
     const data=serviceData(),{current,activeErrors}=data;
-    const help=current?'소모품은 기간과 무관한 마지막 수신 상태이며 교체 필요·임박 품목만 표시합니다. 사용률 90% 이상은 교체 필요, 80% 이상 90% 미만은 교체 임박입니다.':activeErrors?'발생일·조회 기간과 무관하게 현재 미해제 에러를 표시합니다. 에러 탭을 다시 선택하면 기간별 발생 이력으로 전환합니다.':state.service==='error'&&state.serviceOrigin==='dashboard'?'지정 집계 구간의 에러 발생 건수이며, 해제된 건도 포함하고 EE·FL 코드는 제외합니다.':'수리이력·에러는 선택 기간의 발생 건수이며 현재 처리 상태를 함께 표시합니다. 홈의 에러 미처리와 차량의 에러 숫자는 기간과 무관한 현재 미해제 건입니다.';
+    const help=current?'소모품은 기간과 무관한 마지막 수신 상태이며 교체 필요·임박 품목만 표시합니다. 사용률 90% 이상은 교체 필요, 80% 이상 90% 미만은 교체 임박입니다.':activeErrors?'발생일·조회 기간과 무관하게 현재 미해제 에러를 표시합니다. 에러 탭을 다시 선택하면 기간별 발생 이력으로 전환합니다.':state.service==='error'&&state.serviceOrigin==='dashboard'?'지정 집계 구간의 에러 발생 건수이며, 해제된 건도 포함하고 EE·FL 코드는 제외합니다.':'수리이력·에러는 선택 기간의 발생 건수이며 현재 처리 상태를 함께 표시합니다. 차량의 에러 숫자는 기간과 무관한 현재 미해제 건입니다.';
     return `<div data-screen-id="LQ-SVC-001"><div class="snapshot">${criteriaHeading('서비스','service-help','h1')}${periodCutoff()}</div>${criteriaPanel('service-help','<p class="source-note">'+help+'</p>')}${serviceScopeControls()}<div id="vehicle-service-tabs" class="mobile-status-tabs service-category-tabs" role="group" aria-label="서비스 종류">${serviceTabs(data)}</div>
       ${current||activeErrors?'':periodControls()}<div id="vehicle-query-results">${serviceResults(data)}</div></div>`;
   }
@@ -893,8 +893,8 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     if(b.dataset.vehicleReport) return go(b.dataset.vehicleReport,{efficiencyMode:'daily',reportVehicle:b.dataset.equipment,group:state.role==='customer_owner'?(selected()?.group||state.group):'',q:'',live:''});
     if(b.dataset.reportVehicle) return go('reports',{reportVehicle:b.dataset.reportVehicle,...(b.dataset.today?{period:'d',from:M.TODAY,to:M.TODAY}:{})});
     if(b.dataset.serviceFocus) {
-      const error=b.dataset.serviceFocus==='error',currentError=error&&state.view==='home';
-      return go('services',{...(b.dataset.scopeGroup?{group:b.dataset.scopeGroup}:{}),service:error?'error':'supplies',serviceEquipmentId:'',serviceFocus:error?(currentError?'error':''):b.dataset.serviceFocus,serviceOrigin:error&&!currentError?'dashboard':'',serviceThrough:error&&!currentError?M.SNAPSHOT:'',...(error&&!currentError?{servicePeriod:'d',serviceFrom:M.TODAY,serviceTo:M.TODAY}:{}),q:'',live:''});
+      const error=b.dataset.serviceFocus==='error';
+      return go('services',{...(b.dataset.scopeGroup?{group:b.dataset.scopeGroup}:{}),service:error?'error':'supplies',serviceEquipmentId:'',serviceFocus:error?'':b.dataset.serviceFocus,serviceOrigin:error?'dashboard':'',serviceThrough:error?M.SNAPSHOT:'',...(error?{servicePeriod:'d',serviceFrom:M.TODAY,serviceTo:M.TODAY}:{}),q:'',live:''});
     }
     if(b.hasAttribute('data-clear-service-focus')) return go('services',{serviceFocus:'',serviceEquipmentId:''},true);
     if(b.dataset.serviceMenu) {

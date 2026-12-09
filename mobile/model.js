@@ -212,9 +212,9 @@
       .filter(v => !state.live || (state.live === 'connected' ? v.conn===true : state.live === 'offline' ? v.conn===false : state.live === 'connection_unknown' ? v.conn!==true&&v.conn!==false : state.live === 'operation_unknown' ? v.conn===true&&v.operating===null : state.live === 'running' ? v.conn===true&&v.operating === true : state.live === 'idle' ? v.conn===true&&v.operating === false : state.live === 'error' ? v.activeErrorCount > 0 : state.live === 'due' ? v.supplyDueCount > 0 : state.live === 'soon' ? v.supplySoonCount > 0 : true));
   }
   // Original web error/maintenance records restricted to accessible source VINs.
-  function serviceHistory(rows) {
+  function serviceHistory(rows,history=rawHistory()) {
     const allowed=new Map(rows.map(v=>[v.vin,v]));
-    return rawHistory().map((r,i)=>({...r,id:'web-'+r.kind+'-'+r.vin+'-'+(r.dateTime||r.date)+'-'+i})).filter(r=>allowed.has(r.vin)&&String(r.companyId)===String(COMPANY)).map(r=>{
+    return history.map((r,i)=>({...r,id:r.currentSample&&r.sampleId?'dashboard-'+r.sampleId:'web-'+r.kind+'-'+r.vin+'-'+(r.dateTime||r.date)+'-'+i})).filter(r=>allowed.has(r.vin)&&String(r.companyId)===String(COMPANY)).map(r=>{
       const v=allowed.get(r.vin),resolved=r.kind==='error'?r.errorState==='past':r.completed===true;
       return {...r,equipmentId:v.equipmentId,
         label:r.kind==='error'?'차량 에러':r.part||'정비',description:r.description||r.symptom||'',detail:r.detail||'',
@@ -241,9 +241,24 @@
       seen.add(key);return true; // Resolution does not remove an occurrence from this window.
     });
   }
+  // The WEB live card uses createCurrent for its completed-hour samples.
+  // Keep those occurrences separate from the unresolved vehicle/service history.
+  function dashboardCurrentErrors(rows,{through=SNAPSHOT}={}) {
+    const day=hourlyWindow(through)?.date,options={from:day,to:day,through};
+    const range=day&&dashboardWindow(options);
+    if(!range?.valid||!Array.isArray(rows))return null;
+    if(!rows.length)return [];
+    const samples=W.demo?.createCurrent?.(rows,{date:day,to:range.end.slice(11,16)});
+    if(!Array.isArray(samples))return null;
+    return dashboardErrors(rows,{...options,records:serviceHistory(rows,samples)});
+  }
   function serviceRecords(rows,{kind='maintenance',from,to,focus='',origin='',through=SNAPSHOT}={}) {
     if(kind==='supplies')return currentSupplies(rows).filter(i=>['due','soon','unknown'].includes(i.key)&&(!focus||i.key===focus));
-    if(kind==='error'&&origin==='dashboard')return dashboardErrors(rows,{from,to,through});
+    if(kind==='error'&&origin==='dashboard'){
+      return from===to&&from===hourlyWindow(through)?.date
+        ? dashboardCurrentErrors(rows,{through})??[]
+        : dashboardErrors(rows,{from,to,through});
+    }
     if(kind==='error'&&focus==='error')return serviceHistory(rows).filter(r=>r.kind==='error'&&!r.resolved);
     return serviceHistory(rows).filter(r=>r.kind===kind&&(!from||r.occurredAt.slice(0,10)>=from)&&(!to||r.occurredAt.slice(0,10)<=to)&&(!focus||focus!=='error'||!r.resolved));
   }
@@ -420,5 +435,5 @@
   }
     const percent=(part,total)=>total ? Math.round(part/total*1000)/10 : null;
   function performance(rows,from,to,options={}) {return webPerformance(rows,from,to,options);}
-  return {SNAPSHOT,TODAY,DATA_START,ENERGY_MONTH,STATUS,DISPLAY,SHOCK_LEVELS,shockLevel,chargeWindow,assignedGroup,reportValues,web:W,createApprovalStore,periodWindow,hourlyWindow,dashboardWindow,dashboardErrors,currentSupplies,supplySummary,fleetState,COMPANY,ROLE_LABELS,buildVehicles,currentVehicle,serviceCenter,scope,listed,attention,counts,dates,calendarDate,demoReferenceHours,efficiencyRange,efficiencyPerformance,efficiencyWindow,efficiencyCalendar,metrics,performance,serviceItems,supplyItems,resetSupplies,undoSupplyReset,serviceHistory,serviceRecords,pushHistory,pushPresentation,shockEvents,notificationWindow,recentNotifications,unreadPushCount};
+  return {SNAPSHOT,TODAY,DATA_START,ENERGY_MONTH,STATUS,DISPLAY,SHOCK_LEVELS,shockLevel,chargeWindow,assignedGroup,reportValues,web:W,createApprovalStore,periodWindow,hourlyWindow,dashboardWindow,dashboardErrors,dashboardCurrentErrors,currentSupplies,supplySummary,fleetState,COMPANY,ROLE_LABELS,buildVehicles,currentVehicle,serviceCenter,scope,listed,attention,counts,dates,calendarDate,demoReferenceHours,efficiencyRange,efficiencyPerformance,efficiencyWindow,efficiencyCalendar,metrics,performance,serviceItems,supplyItems,resetSupplies,undoSupplyReset,serviceHistory,serviceRecords,pushHistory,pushPresentation,shockEvents,notificationWindow,recentNotifications,unreadPushCount};
 });

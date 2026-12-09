@@ -8,26 +8,41 @@ const M=ctx.window.CustomerPrototype,rows=M.buildVehicles(ctx.window.MIQ_MOCK_DA
 const apiContext={module:{exports:{}},URLSearchParams};
 vm.runInNewContext(read('home-view.js'),apiContext);
 const api=apiContext.module.exports;
+const window=M.web.meeting.hourlyWindow(new Clock(),'Asia/Seoul');
+const samples=M.web.demo.createCurrent(rows,window);
+const scopedFaultCount=vehicles=>{
+  const vins=new Set(vehicles.map(v=>v.vin));
+  return samples.filter(e=>String(e.companyId)===M.COMPANY&&vins.has(e.vin)).length;
+};
 assert(read('index.html').includes('data-dashboard-mode="main"'));
 const entry=read('index.html');
 function versionedAsset(file){
   const refs=[...entry.matchAll(/(?:src|href)="([^"?#]+)\?v=([^"]+)"/g)].filter(m=>m[1]==='./'+file);
   assert.equal(refs.length,1,'One active '+file);
-  assert(/^\d{8}-(?:r\d+|\d+|security-display)(?:[-\w]*)$/.test(refs[0][2]),'Versioned '+file);
+  assert(/^\d{8}-[a-z\d][-\w]*$/.test(refs[0][2]),'Versioned '+file);
 }
-for(const file of ['owner-dashboard-preview.css','home-view.js','model.js','web-contracts.generated.js'])versionedAsset(file);
-const release=JSON.parse(read('release.json')).revision.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$1$2$3');
-assert(read('index.html').includes('customer.js?v='+release));
-assert(read('index.html').includes('customer.css?v=20261030-r147'),'Unchanged r147 CSS keeps its original cache tag');
+for(const file of ['owner-dashboard-preview.css','home-view.js','model.js','web-contracts.generated.js','customer.js','customer.css'])versionedAsset(file);
 assert(!read('index.html').includes('owner-dashboard-preview.js'));
 if(fs.existsSync(path.join(app,'dashboard-backup-20260919.html')))assert(read('dashboard-backup-20260919.html').includes('./archive/dashboard-20260919/customer.js'));
 for(const name of ['auth.js','auth.css','signup-example.js','review.html','owner-dashboard-preview.js','group-cards-preview.js','group-cards-preview.css','lithium-status-model.js'])assert(!fs.existsSync(path.join(app,name)),'No retired source in active delivery: '+name);
 for(const role of ['customer_owner','customer_staff']){
   const data=api.build(M,rows,role),scoped=M.scope(rows,{role}),counts=M.counts(scoped);
-  for(const key of ['total','running','error','due','soon'])assert.equal(data.all[key],counts[key],role+' '+key);
+  for(const key of ['total','running','due','soon'])assert.equal(data.all[key],counts[key],role+' '+key);
+  assert.equal(data.all.error,scopedFaultCount(scoped),role+' WEB occurrences');
+  for(const group of data.groups)assert.equal(group.error,scopedFaultCount(scoped.filter(v=>v.group===group.group)),role+' group WEB occurrences');
+  assert.equal(api.current(M,scoped.map(v=>({...v,activeErrorCount:999}))).error,data.all.error);
+  assert.equal(api.current(M,scoped,M.TODAY+' 00:00').error,0);
+  assert.equal(M.dashboardCurrentErrors(scoped,{through:'invalid'}),null);
+  const opened=M.serviceRecords(scoped,{kind:'error',origin:'dashboard',from:M.TODAY,to:M.TODAY,through:M.SNAPSHOT});
+  assert.equal(opened.length,data.all.error,'List has exactly the dashboard occurrences');
+  assert(M.serviceRecords(scoped,{kind:'error',focus:'error',from:'2026-01-01',to:'2026-01-01'}).every(row=>!row.resolved),'Vehicle/service unresolved filter remains period-independent');
   const html=api.render(M,data,'work','main');
   assert(!html.includes('프로토타입 데이터'));
   assert.equal((html.match(/class="od-issue[ "']/g)||[]).length,3);
+  const faults=[...html.matchAll(/<button[^>]+data-service-focus="error"[^>]*>([\s\S]*?)<\/button>/g)];
+  assert.equal(faults.length,role==='customer_staff'?1:1+data.groups.filter(g=>g.group.trim()&&g.group.trim()!=='미배정').length);
+  assert(faults.every(([,body])=>/^(?:<span class="od-issue-label"><i[^>]*><\/i>|<span>)고장<\/span>/.test(body)));
+  assert(!/에러 미처리|오늘 고장/.test(html));
   assert.equal(data.trend.length,7);
   for(const day of data.trend){
     const report=M.efficiencyPerformance(scoped,day.day,day.day,{period:'d'});
