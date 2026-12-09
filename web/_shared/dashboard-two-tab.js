@@ -175,16 +175,23 @@
   }
   function periodCard(){
     var r=range(),list=scoped(),count=list.reduce(function(n,e){return n+e.count;},0);
-    var items=['eff','shock','dist','hour','fuel','batt'].filter(function(key){return showShock||key!=='shock';}).map(function(key){return series.metrics.find(function(m){return m.key===key;});});
+    var items=['eff','fault','dist','hour','fuel','batt'];
     var provided=MIQObservations.aggregate(list.reduce(function(rows,e){return rows.concat(MIQObservations.select(e));},[]),r.from,r.to,now).knownVehicleCount;
     count=provided;
-    var html='<div class="dc-period-six'+(showShock?'':' dc-period-five')+'">'+items.map(function(m){
+    var html='<div class="dc-period-six">'+items.map(function(key){
+      if(key==='fault'){
+        return '<a class="dc-kpi dc-fault-kpi" href="'+esc(pageLink('../Service/service-error-tobe.html',r))+'">'
+          +'<span class="dc-metric-label">'+icon('fault')+'기간 고장 <span aria-hidden="true">›</span></span>'
+          +'<div class="dc-metric-number" data-metric="fault">'+value(totalFaults(r),'건')+'</div>'
+          +'<span class="dc-per-note">기간 발생 건수</span></a>';
+      }
+      var m=series.metric(key);
       var n=series.aggregate(list,m.key,r.from,r.to,now);
-      var note=m.agg==='sum'?(m.key==='shock'?'기간 발생 건수':'대당 '+fmt(count&&n!==null?n/count:null)+' '+m.unit):m.key==='batt'?'충전량 비율 · 평균':m.key==='fuel'?'시간당 소비량 · 평균':'선택 기간 평균';
+      var note=m.agg==='sum'?'대당 '+fmt(count&&n!==null?n/count:null)+' '+m.unit:m.key==='batt'?'충전량 비율 · 평균':m.key==='fuel'?'시간당 소비량 · 평균':'선택 기간 평균';
       var body='<span class="dc-metric-label">'+icon(m.key)+(m.rateLabel||m.label)+'</span><div class="dc-metric-number" data-metric="'+m.key+'">'+value(n,m.unit)+'</div><span class="dc-per-note">'+note+'</span>';
       return '<div class="dc-kpi '+(m.key==='eff'?'is-primary':'')+'">'+body+'</div>';
     }).join('')+'</div>';
-    write(cards.summary,html,periodPill()+'<span class="dc-scope-count">'+list.length+'개 '+dimension+'</span><span class="dc-scope-count">'+provided+'대 지표 제공</span>','<a class="dc-period-fault" href="'+esc(pageLink('../Service/service-error-tobe.html',r))+'">'+icon('fault')+'기간 고장 <b>'+fmt(totalFaults())+'</b>건 <span>›</span></a>');
+    write(cards.summary,html,periodPill()+'<span class="dc-scope-count">'+list.length+'개 '+dimension+'</span><span class="dc-scope-count">'+provided+'대 지표 제공</span>');
   }
   // Separate comparison page: keep dcToday and the original outer card geometry.
   function todayCard(){
