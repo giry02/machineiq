@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"/>
-<script src="../_shared/common-logic.js?v=1f5a176c16c4&amp;rev=1f5a176c16c4"></script>
+<script src="../_shared/common-logic.js?v=c8dd45b77a3a&amp;rev=c8dd45b77a3a"></script>
 <script>
-if (!MIQCommon.roles.canShowShock()) {
+if (!MIQCommon.roles.canShowOperationsShock()) {
   const target = new URL('../Vehicle%20Summary/vehicle-summary-tobe-3.html', location.href);
   target.search = location.search;
   ['origin', 'veh', 'equipmentId', 'vehicleId', 'vin', 'sort', 'dir'].forEach(key => target.searchParams.delete(key));
@@ -72,7 +72,7 @@ if (!MIQCommon.roles.canShowShock()) {
 <script defer blocking="render" src="../_shared/list-pagination.js?v=4b500130528b&amp;rev=4b500130528b"></script>
 <script defer blocking="render" src="../_shared/fleet.js?v=b0f68e558a52&amp;rev=b0f68e558a52"></script>
 <script src="../_shared/admin-context.js?v=eee7a768cc58"></script>
-<script defer blocking="render" src="../_shared/nav.js?v=64ccf38208f4"></script>
+<script defer blocking="render" src="../_shared/nav.js?v=375932de6d1a"></script>
 <script defer blocking="render" src="../_shared/lnb-tree.js?v=92f5ceffdd3b&amp;rev=92f5ceffdd3b"></script>
 <script type="module" blocking="render">
 /* ══════════════════════════════════════════════════════════════
@@ -84,7 +84,7 @@ if (!MIQCommon.roles.canShowShock()) {
    ══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  if (!MIQCommon.roles.canShowShock()) return;
+  if (!MIQCommon.roles.canShowOperationsShock()) return;
 
   var LVL = [
     { key: 's3', label: '민감', color: '#2b8a3e' },
@@ -442,7 +442,7 @@ if (!MIQCommon.roles.canShowShock()) {
 
 </template>
 <script>
-if (MIQCommon.roles.canShowShock()) {
+if (MIQCommon.roles.canShowOperationsShock()) {
   const template = document.getElementById('shockPage');
   template.replaceWith(template.content.cloneNode(true));
 }

@@ -10,7 +10,7 @@
   if(!root||!period)return;
   var role=MIQCommon.roles.resolve(document.body.dataset.managementRole);
   // Keep the shock modules available for other roles and for re-enabling the Portal preview.
-  var showShock=MIQCommon.roles.canShowShock();
+  var showShock=MIQCommon.roles.canShowOperationsShock();
   var companyMode=MIQCommon.roles.dashboardDimension(role)==='company';
   var staff=MIQCommon.roles.hideDashboardComparison(role),dimension=companyMode?'업체':'그룹';
   var fleet=MIQCommon.roles.filterVehicles(role,MIQ_MOCK_DATA.fleet.vehicles);

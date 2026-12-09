@@ -42,9 +42,18 @@
   // Portal shock is paused for the prototype. Restore by uncommenting the line below.
   var portalShowsShock = false;
   // portalShowsShock = true;
+  // Restore shock in Fleet customer dashboard, operations, reports and vehicle detail.
+  var fleetCustomerShowsShock = false;
+  // fleetCustomerShowsShock = true;
   function canShowShock(search) {
     var params = new URLSearchParams(search == null && root.location ? root.location.search : search);
     return portalShowsShock || resolveRole(params.get('role')) !== 'internal' || params.get('portal') === 'admin';
+  }
+  function canShowOperationsShock(search) {
+    var params = new URLSearchParams(search == null && root.location ? root.location.search : search);
+    var role = resolveRole(params.get('role'));
+    if (isCustomer(role) && params.get('portal') !== 'admin') return fleetCustomerShowsShock;
+    return canShowShock(params);
   }
   function roleLabel(role) { return roles[codes.indexOf(resolveRole(role))].label; }
   function targetPolicy(role) {
@@ -231,6 +240,7 @@
       list: function () { return roles.map(function (role) { return { code: role.code, label: role.label }; }); },
       resolve: resolveRole, label: roleLabel, isDealer: isDealer, isCustomer: isCustomer, canUseFavorites: canUseFavorites,
       canShowShock: canShowShock,
+      canShowOperationsShock: canShowOperationsShock,
       hasCapability: function (role, capability) { return codes.indexOf(role) > -1 && (!capability || capabilities[role].indexOf(capability) > -1); },
       targetPolicy: targetPolicy,
       filterVehicles: filterVehicles,

@@ -3,7 +3,7 @@
 
   if (!window.MIQ || !MIQ.FLEET || document.body.dataset.sub !== 'detail') return;
 
-  var showShock = MIQCommon.roles.canShowShock();
+  var showShock = MIQCommon.roles.canShowOperationsShock();
   document.querySelectorAll('template[data-vehicle-detail-shock]').forEach(function (template) {
     if (showShock) template.replaceWith(template.content.cloneNode(true));
     else template.remove();

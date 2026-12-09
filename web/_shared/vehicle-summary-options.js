@@ -2,9 +2,8 @@
   'use strict';
 
   var option=MIQCommon.view.call(document.body,"getAttribute",['data-summary-option'])||'expand';
-  // Portal only: keep the original shock presentation and sorting for the other roles.
-  var showShock=MIQCommon.roles.canShowShock();
   var favoriteSummary=document.body.dataset.favoriteSummary==='true';
+  var showShock=favoriteSummary?MIQCommon.roles.canShowShock():MIQCommon.roles.canShowOperationsShock();
   var favoriteRole=document.body.dataset.managementRole;
   var favoriteReadError=false;
   var summaryFavoriteIds=new Set();
