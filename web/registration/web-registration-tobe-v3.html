@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script src="../_shared/common-logic.js?v=aae21ac82ffa"></script>
-<script src="../_shared/i18n/messages-en.js?v=31ed96d2ad44"></script>
+<script src="../_shared/i18n/messages-en.js?v=c712a4ed14fc"></script>
 <script src="../_shared/i18n/runtime.js?v=ab757e536340"></script>
 <link rel="stylesheet" href="../_shared/i18n/layout.css?v=9e980f3cddea"/>
 
@@ -20,6 +20,12 @@
   [data-registration-terms-intro] + .aae-agree-all,
   [data-registration-terms-confirmation] + #agreementStatus {
     margin-block-start: 8px;
+  }
+  #registrationTelPrefix[hidden] {
+    display: none;
+  }
+  #registrationTelPrefix[hidden] + #registrationPhone {
+    border-radius: 4px;
   }
 </style>
 </head>
@@ -94,12 +100,11 @@
                 <span class="aae-error" data-error-for="registrationEmailCode"></span>
                 <div class="aae-alert" id="registrationEmailStatus" role="status" aria-live="polite" hidden></div>
               </div>
-              <div class="aae-field">
-                <label class="aae-label" for="registrationCountry">국가 <span class="aae-required">*</span></label>
-                <select class="aae-select" id="registrationCountry" name="country" data-required="true">
-                  <option value="">국가를 선택하세요</option><option value="KR" selected>대한민국 (Korea)</option><option value="US">미국 (United States)</option><option value="CN">중국 (China)</option><option value="JP">일본 (Japan)</option><option value="DE">독일 (Germany)</option><option value="AU">호주 (Australia)</option><option value="GB">영국 (United Kingdom)</option><option value="FR">프랑스 (France)</option>
-                </select>
-                <span class="aae-error" data-error-for="registrationCountry"></span>
+              <div class="aae-field" data-registration-birthdate hidden>
+                <label class="aae-label" for="registrationBirthdate">생년월일 <span class="aae-required">*</span></label>
+                <input class="aae-control" id="registrationBirthdate" type="date" autocomplete="bday" aria-required="true" aria-describedby="registrationBirthdateHelp registrationBirthdateError" disabled/>
+                <span class="aae-help" id="registrationBirthdateHelp">만 14세 이상만 회원가입이 가능합니다.</span>
+                <span class="aae-error" id="registrationBirthdateError" data-error-for="registrationBirthdate" aria-live="polite"></span>
               </div>
               <div class="aae-field">
                 <label class="aae-label" for="registrationPhone">전화번호 <span class="aae-required">*</span></label>
@@ -142,13 +147,13 @@
               </fieldset>
               <div class="aae-field" data-registration-roles="dealer-employee" hidden>
                 <label class="aae-label" for="registrationRegion">지역 <span class="aae-required">*</span></label>
-                <input class="aae-control" id="registrationRegion" name="region" data-required="true" readonly disabled placeholder="국가 선택 시 자동 설정"/>
+                <input class="aae-control" id="registrationRegion" name="region" readonly disabled/>
                 <span class="aae-error" data-error-for="registrationRegion"></span>
               </div>
               <div class="aae-field" data-registration-roles="dealer-employee" hidden>
                 <label class="aae-label" for="registrationDealer">소속 딜러 <span class="aae-required">*</span></label>
                 <select class="aae-select" id="registrationDealer" name="dealer" data-required="true" disabled><option value="">딜러를 선택하세요</option></select>
-                <span class="aae-help" id="registrationDealerHelp">국가를 먼저 선택해 주세요.</span>
+                <span class="aae-help" id="registrationDealerHelp"></span>
                 <span class="aae-error" data-error-for="registrationDealer"></span>
               </div>
               <div class="aae-field" data-registration-roles="customer-owner,customer-employee">
@@ -176,6 +181,6 @@
 <script src="../_shared/prelogin-shell.js?v=6953254cd6f4"></script>
 <script src="../_shared/registration-terms-data.js?v=635b9de6a32a"></script>
 <script src="../_shared/registration-terms.js?v=6dc6f339a0df"></script>
-<script src="../_shared/auth-account-enhancements.js?v=efa8c0421406"></script>
+<script src="../_shared/auth-account-enhancements.js?v=9181ee4b98a3"></script>
 </body>
 </html>

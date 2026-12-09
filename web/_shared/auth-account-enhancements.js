@@ -331,8 +331,7 @@
   }
 
   var countryData = {
-    // WEB: /api/common/country snapshot (2026-09-27). App reference unchanged.
-    KR: { code: '+82', region: body.dataset.registrationMode === 'app' ? 'ALAO' : 'KOREA' }, US: { code: '+1', region: 'ALAO' },
+    KR: { code: '+82', region: 'ALAO' }, US: { code: '+1', region: 'ALAO' },
     CN: { code: '+86', region: 'ALAO' }, JP: { code: '+81', region: 'ALAO' },
     DE: { code: '+49', region: 'EMEA' }, AU: { code: '+61', region: 'ALAO' },
     GB: { code: '+44', region: 'EMEA' }, FR: { code: '+33', region: 'EMEA' }
@@ -341,10 +340,9 @@
     ALAO: ['두산밥캣코리아 서울남', '두산밥캣코리아 경기', 'Bobcat of Los Angeles', 'Bobcat of New York', 'Bobcat China - Beijing', 'Bobcat Japan - Tokyo', 'Bobcat Australia - Sydney'],
     EMEA: ['Bobcat Germany - Munich', 'Bobcat Germany - Berlin', 'Bobcat UK - London', 'Bobcat UK - Manchester', 'Bobcat France - Paris', 'Bobcat France - Lyon']
   };
-  // Country membership of the existing demonstration dealer catalog.
-  var countryDealerIndexes = { KR:[0,1], US:[2,3], CN:[4], JP:[5], AU:[6], DE:[0,1], GB:[2,3], FR:[4,5] };
   // Reuse the Korean demo dealer entries; real IDs/list come from /common/dealer.
   dealerData.KOREA = dealerData.ALAO.slice(0, 2);
+  var overseasDealers = dealerData.ALAO.slice(2).concat(dealerData.EMEA);
   var companyData = [
     '대한물류 주식회사', '대한건설기계', '한국지게차렌탈', '서울종합물류', '경기중공업',
     '부산항만물류', '인천국제물류센터', '삼성SDS 물류', 'CJ대한통운', '한진물류',
@@ -421,52 +419,75 @@
       });
     });
 
-    var country = one('#registrationCountry');
+    var country = isApp ? one('#registrationCountry') : null;
     var region = one('#registrationRegion');
     var dealer = one('#registrationDealer');
     var prefix = one('#registrationTelPrefix');
+    var phone = one('#registrationPhone');
+    var birthdate = one('#registrationBirthdate', formStep);
     var identityAction = one('[data-registration-identity-action]', formStep);
+    var domestic;
+    function permittedDealers(regionValue) {
+      if (isApp) return dealerData[regionValue] || [];
+      return domestic ? dealerData.KOREA : overseasDealers;
+    }
     function populateDealers(regionValue) {
       MIQCommon.view.set(dealer,"innerHTML",'<option value="">딜러를 선택하세요</option>');
-      var names = dealerData[regionValue] || [];
-      if (!isApp) names = (countryDealerIndexes[country.value] || []).map(function (index) { return names[index]; }).filter(Boolean);
+      var names = permittedDealers(regionValue);
       names.forEach(function (name) {
         var option = doc.createElement('option');
         option.value = name;
         MIQCommon.view.set(option,"textContent",name);
         dealer.appendChild(option);
       });
-      MIQCommon.view.set(one('#registrationDealerHelp'),"textContent",regionValue ? (isApp ? regionValue : MIQCommon.view.get(country.options[country.selectedIndex],"textContent") + ' · ' + regionValue) + ' 딜러 ' + names.length + '개' : '국가를 먼저 선택해 주세요.');
+      MIQCommon.view.set(one('#registrationDealerHelp'),"textContent",isApp ? (regionValue ? regionValue + ' 딜러 ' + names.length + '개' : '국가를 먼저 선택해 주세요.') : '');
       if (!isApp) dealer.disabled = roleValue() !== 'dealer-employee' || !names.length;
     }
-    function koreanCountryLocked() {
-      return !isApp && (doc.documentElement.lang || 'ko').toLowerCase().split('-')[0] === 'ko';
-    }
-    function syncCountryPolicy() {
-      if (isApp) return;
-      var locked = koreanCountryLocked();
-      var changed = locked && country.value !== 'KR';
-      if (locked) {
-        country.value = 'KR';
-        if (country.getAttribute('aria-invalid') === 'true') errorFor(country, '');
-      }
-      country.disabled = locked;
-      if (locked) country.setAttribute('aria-disabled', 'true');
-      else country.removeAttribute('aria-disabled');
-      if (changed) applyCountry();
-    }
-    function applyCountry() {
-      if (koreanCountryLocked()) country.value = 'KR';
-      var value = countryData[country.value];
-      if (identityAction) identityAction.hidden = country.value !== 'KR';
-      MIQCommon.view.set(prefix,"textContent",value ? value.code : '+');
-      region.value = value ? value.region : '';
+    function resetDealers() {
+      var selectedCountry = country && countryData[country.value];
+      region.value = isApp ? (selectedCountry ? selectedCountry.region : '') : (domestic ? 'KOREA' : '');
       populateDealers(region.value);
-      dealer.value = '';
     }
-    country.addEventListener('change', applyCountry);
-    if (!isApp) doc.addEventListener('miq:languagechange', syncCountryPolicy);
-    if (isApp) region.addEventListener('change', function () { populateDealers(region.value); dealer.value = ''; });
+    function applyAppCountry() {
+      var selectedCountry = countryData[country.value];
+      MIQCommon.view.set(prefix,"textContent",selectedCountry ? selectedCountry.code : '+');
+      resetDealers();
+    }
+    function syncWebRegistrationMode() {
+      var korean = (doc.documentElement.lang || 'ko').toLowerCase().split('-')[0] === 'ko';
+      if (korean === domestic) return;
+      domestic = korean;
+      birthdate.closest('[data-registration-birthdate]').hidden = domestic;
+      birthdate.disabled = domestic;
+      if (domestic) birthdate.value = '';
+      errorFor(birthdate, '');
+      identityAction.hidden = !domestic;
+      prefix.hidden = !domestic;
+      MIQCommon.view.set(phone,"placeholder",domestic ? '국가번호 제외 숫자' : '국가번호 포함');
+      errorFor(phone, '');
+      resetDealers();
+    }
+    function checkBirthdate() {
+      var today = MIQCommon.dates.today();
+      var value = birthdate.value;
+      var date = MIQCommon.dates.parse(value);
+      if (birthdate.validity.badInput || (value && !date)) return errorFor(birthdate, '올바른 생년월일을 입력해 주세요.');
+      if (!date) return errorFor(birthdate, '생년월일을 모두 입력해 주세요.');
+      if (date > today) return errorFor(birthdate, '미래 날짜는 생년월일로 입력할 수 없습니다.');
+      var todayMonthDay = MIQCommon.dates.format(today).slice(5);
+      var age = today.getFullYear() - date.getFullYear() - (todayMonthDay < value.slice(5) ? 1 : 0);
+      return errorFor(birthdate, age < 14 ? '만 14세 미만은 회원가입이 불가합니다.' : '');
+    }
+    if (isApp) {
+      country.addEventListener('change', applyAppCountry);
+      region.addEventListener('change', function () { populateDealers(region.value); });
+    } else {
+      doc.addEventListener('miq:languagechange', syncWebRegistrationMode);
+      birthdate.addEventListener('change', checkBirthdate);
+      dealer.addEventListener('change', function () {
+        region.value = domestic ? 'KOREA' : !dealer.value ? '' : dealerData.EMEA.indexOf(dealer.value) >= 0 ? 'EMEA' : 'ALAO';
+      });
+    }
 
     var companyInput = one('#registrationCompany');
     var companyList = one('#registrationCompanyList');
@@ -495,10 +516,7 @@
       companyInput.value = '';
       companyList.hidden = true;
       if ((isApp && role !== 'customer-employee') || role === 'dealer-employee') {
-        var mappedCountry = countryData[country.value];
-        region.value = mappedCountry ? mappedCountry.region : '';
-        populateDealers(region.value);
-        dealer.value = '';
+        resetDealers();
       }
       if (role === 'customer-owner') {
         MIQCommon.view.set(companyLabel,"textContent",'신규 업체명');
@@ -664,7 +682,7 @@
     var form = one('#registrationForm');
     form.addEventListener('submit', function (event) {
       event.preventDefault();
-      syncCountryPolicy();
+      if (!isApp && (currentStep !== 'details' || !requiredTermsAccepted())) return;
       clearErrors(form);
       var valid = true;
       all('[data-required="true"]', form).forEach(function (control) {
@@ -680,16 +698,18 @@
       var confirm = one('#registrationPasswordConfirm');
       if (!PASSWORD_RULE.test(password.value)) { errorFor(password, '12자 이상이며 영문·숫자·특수문자를 모두 포함해야 합니다.'); valid = false; }
       if (confirm.value !== password.value) { errorFor(confirm, '비밀번호가 일치하지 않습니다.'); valid = false; }
-      var phone = one('#registrationPhone');
-      if (!/^\d{6,15}$/.test(phone.value.replace(/[-\s]/g, ''))) { errorFor(phone, '국가번호를 제외한 전화번호 숫자 6~15자를 입력해 주세요.'); valid = false; }
+      if (!isApp && !domestic && !checkBirthdate()) valid = false;
+      var phoneNumber = phone.value.replace(/[-\s]/g, '');
+      if (!isApp && !domestic) {
+        if (!/^\+[1-9]\d{5,14}$/.test(phoneNumber)) { errorFor(phone, '국가번호를 포함한 국제 전화번호를 입력해 주세요.'); valid = false; }
+      } else if (!/^\d{6,15}$/.test(phoneNumber)) {
+        errorFor(phone, '국가번호를 제외한 전화번호 숫자 6~15자를 입력해 주세요.'); valid = false;
+      }
       if (roleValue() === 'customer-employee' && selectedCompany !== companyInput.value.trim()) {
         errorFor(companyInput, '등록된 업체 목록에서 소속 업체를 선택해 주세요.'); valid = false;
       }
-      if (!isApp && roleValue() === 'dealer-employee') {
-        var mapped = countryData[country.value];
-        var permittedDealers = mapped ? (countryDealerIndexes[country.value] || []).map(function (index) { return dealerData[mapped.region][index]; }) : [];
-        region.value = mapped ? mapped.region : '';
-        if (permittedDealers.indexOf(dealer.value) < 0) { errorFor(dealer, '선택한 국가의 소속 딜러를 선택해 주세요.'); valid = false; }
+      if (!isApp && roleValue() === 'dealer-employee' && permittedDealers().indexOf(dealer.value) < 0) {
+        errorFor(dealer, '소속 딜러를 선택해 주세요.'); valid = false;
       }
       if (!valid) {
         setAlert(one('#registrationStatus'), '입력 내용을 확인해 주세요.', 'danger');
@@ -729,8 +749,8 @@
       else location.href = '../Login/login-tobe.html';
     });
     window.addEventListener('beforeunload', stopEmailTimer);
-    syncCountryPolicy();
-    applyCountry();
+    if (isApp) applyAppCountry();
+    else syncWebRegistrationMode();
     setRole(roleValue(), true);
     updateAgreementState();
     showRegistrationStep('agreement');
