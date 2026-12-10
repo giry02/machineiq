@@ -423,14 +423,13 @@
     var dealer = one('#registrationDealer');
     var prefix = one('#registrationTelPrefix');
     var phone = one('#registrationPhone');
-    var mobile = one('#registrationMobilePhone');
-    var mobilePrefix = one('#registrationMobileTelPrefix');
-    var identityHelp = one('#registrationIdentityHelp');
     var emailVerification = one('[data-registration-email-verification]', formStep);
-    var identityAction = one('[data-registration-identity-action]', formStep);
+    var identityDialog = one('#registrationIdentityDialog');
+    var identityConsent = one('#registrationIdentityConsent');
+    var identityConfirm = one('#registrationIdentityConfirm');
+    var identityStatus = one('#registrationIdentityStatus');
     var domestic;
     var webCountry;
-    var overseasMobile = '';
     function permittedDealers(regionValue) {
       if (isApp) return dealerData[regionValue] || [];
       var selected = countryData[country.value];
@@ -460,38 +459,15 @@
       resetDealers();
     }
     function syncWebRegistrationMode() {
-      var korean = (doc.documentElement.lang || 'ko').toLowerCase().split('-')[0] === 'ko';
-      if (korean) country.value = 'KR';
-      country.disabled = korean;
       if (webCountry === country.value) return;
       webCountry = country.value;
-      var wasDomestic = domestic;
       domestic = webCountry === 'KR';
       var selected = countryData[webCountry];
-      [prefix, mobilePrefix].forEach(function (control) {
-        control.hidden = !selected;
-        MIQCommon.view.set(control,"textContent",selected ? selected.code : '');
-      });
-      if (domestic && !wasDomestic) {
-        overseasMobile = mobile.value;
-        mobile.value = '';
-      } else if (!domestic && wasDomestic) {
-        mobile.value = overseasMobile;
-      }
-      mobile.readOnly = domestic;
-      if (domestic) {
-        mobile.removeAttribute('placeholder');
-        mobile.setAttribute('aria-describedby', 'registrationIdentityHelp');
-      } else {
-        MIQCommon.view.set(mobile,"placeholder",'국가번호 제외 숫자');
-        mobile.removeAttribute('aria-describedby');
-      }
-      identityAction.hidden = !domestic;
-      identityHelp.hidden = !domestic;
+      prefix.hidden = !selected;
+      MIQCommon.view.set(prefix,"textContent",selected ? selected.code : '');
       emailVerification.hidden = domestic;
       sendEmail.hidden = domestic;
       errorFor(phone, '');
-      errorFor(mobile, '');
       errorFor(country, '');
       resetDealers();
     }
@@ -499,8 +475,16 @@
       country.addEventListener('change', applyAppCountry);
       region.addEventListener('change', function () { populateDealers(region.value); });
     } else {
-      doc.addEventListener('miq:languagechange', syncWebRegistrationMode);
       country.addEventListener('change', syncWebRegistrationMode);
+      identityConsent.addEventListener('change', function () {
+        identityConfirm.disabled = !identityConsent.checked;
+        identityStatus.hidden = true;
+      });
+      one('#registrationIdentityCancel').addEventListener('click', function () { identityDialog.close(); });
+      identityConfirm.addEventListener('click', function () {
+        if (!identityDialog.open || !domestic || !identityConsent.checked) return;
+        setAlert(identityStatus, 'NICE 연동 후 사용할 수 있습니다', 'info');
+      });
     }
 
     var companyInput = one('#registrationCompany');
@@ -713,15 +697,9 @@
       var confirm = one('#registrationPasswordConfirm');
       if (!PASSWORD_RULE.test(password.value)) { errorFor(password, '12자 이상이며 영문·숫자·특수문자를 모두 포함해야 합니다.'); valid = false; }
       if (confirm.value !== password.value) { errorFor(confirm, '비밀번호가 일치하지 않습니다.'); valid = false; }
-      (isApp || domestic ? [phone] : [phone, mobile]).forEach(function (contact) {
-        var number = contact.value.replace(/[-\s]/g, '');
-        if ((contact.value.trim() || isApp) && !/^\d{6,15}$/.test(number)) {
-          errorFor(contact, '국가번호를 제외한 전화번호 숫자 6~15자를 입력해 주세요.');
-          valid = false;
-        }
-      });
-      if (!isApp && domestic) {
-        errorFor(mobile, 'NICE 연동 후 사용할 수 있습니다');
+      var phoneNumber = phone.value.replace(/[-\s]/g, '');
+      if ((isApp || phone.value.trim()) && !/^\d{6,15}$/.test(phoneNumber)) {
+        errorFor(phone, '국가번호를 제외한 전화번호 숫자 6~15자를 입력해 주세요.');
         valid = false;
       }
       if (roleValue() === 'customer-employee' && selectedCompany !== companyInput.value.trim()) {
@@ -733,6 +711,15 @@
       if (!valid) {
         setAlert(one('#registrationStatus'), '입력 내용을 확인해 주세요.', 'danger');
         focusFirstInvalid(form);
+        return;
+      }
+      if (!isApp && domestic) {
+        if (!identityDialog.open) {
+          identityConsent.checked = false;
+          identityConfirm.disabled = true;
+          identityStatus.hidden = true;
+          identityDialog.showModal();
+        }
         return;
       }
       var submit = one('#registrationSubmit');
@@ -769,7 +756,10 @@
     });
     window.addEventListener('beforeunload', stopEmailTimer);
     if (isApp) applyAppCountry();
-    else syncWebRegistrationMode();
+    else {
+      if ((doc.documentElement.lang || 'ko').toLowerCase().split('-')[0] === 'ko') country.value = 'KR';
+      syncWebRegistrationMode();
+    }
     setRole(roleValue(), true);
     updateAgreementState();
     showRegistrationStep('agreement');

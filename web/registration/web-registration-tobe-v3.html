@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script src="../_shared/common-logic.js?v=0841fd3d4345"></script>
-<script src="../_shared/i18n/messages-en.js?v=06fdca346655"></script>
+<script src="../_shared/i18n/messages-en.js?v=fcdaf114f9bb"></script>
 <script src="../_shared/i18n/runtime.js?v=ab757e536340"></script>
 <link rel="stylesheet" href="../_shared/i18n/layout.css?v=9e980f3cddea"/>
 
@@ -27,22 +27,14 @@
   .aae-tel__prefix[hidden] + .aae-control {
     border-radius: 4px;
   }
-  .registration-phone-row {
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
-    min-width: 0;
-  }
-  .registration-phone-row > .aae-tel {
-    flex: 1 1 auto;
-  }
-  .registration-phone-row > [data-registration-identity-action] {
-    flex: none;
-  }
-  #registrationIdentityVerify {
-    height: 100%;
-    white-space: nowrap;
-  }
+  #registrationIdentityDialog { width: min(100% - 32px, 460px); color: inherit; }
+  #registrationIdentityDialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  #registrationIdentityDialog .aae-card__head { margin-bottom: 12px; }
+  #registrationIdentityDescription { margin: 0; line-height: 1.6; }
+  #registrationIdentityDialog .aae-check,
+  #registrationIdentityDialog .aae-alert,
+  #registrationIdentityDialog .aae-actions { margin-top: 16px; }
+  #registrationIdentityConsent { flex: none; }
 </style>
 </head>
 <body data-shell="none" data-variant="tobe" data-base="../" data-auth-page="registration" data-registration-mode="web">
@@ -137,17 +129,6 @@
                 <span class="aae-error" data-error-for="registrationPhone"></span>
               </div>
               <div class="aae-field">
-                <label class="aae-label" for="registrationMobilePhone" data-i18n-key="signup.mobilePhone">휴대전화번호</label>
-                <div class="registration-phone-row">
-                  <div class="aae-tel"><span class="aae-tel__prefix" id="registrationMobileTelPrefix" hidden></span><input class="aae-control" id="registrationMobilePhone" name="mobilePhone" type="tel" inputmode="tel" autocomplete="section-mobile tel-national" placeholder="국가번호 제외 숫자"/></div>
-                  <div data-registration-identity-action hidden>
-                    <button class="aae-button" id="registrationIdentityVerify" type="button" disabled title="NICE 연동 후 사용할 수 있습니다">본인인증</button>
-                  </div>
-                </div>
-                <span class="aae-help" id="registrationIdentityHelp" data-i18n-key="signup.identityRequired" hidden>만 14세 이상인지 확인하기 위해 본인인증이 필요합니다.</span>
-                <span class="aae-error" data-error-for="registrationMobilePhone"></span>
-              </div>
-              <div class="aae-field">
                 <label class="aae-label" for="registrationPassword">비밀번호 <span class="aae-required">*</span></label>
                 <div class="aae-control-wrap">
                   <input class="aae-control" id="registrationPassword" name="password" type="password" autocomplete="new-password" data-required="true"/>
@@ -207,6 +188,21 @@
             <button class="aae-button aae-button--primary" id="registrationSubmit" type="submit">회원가입</button>
           </div>
         </form>
+        <dialog class="aae-card aae-card__body" id="registrationIdentityDialog" aria-labelledby="registrationIdentityTitle" aria-describedby="registrationIdentityDescription">
+          <div class="aae-card__head">
+            <h2 class="aae-card__title" id="registrationIdentityTitle">본인인증</h2>
+          </div>
+          <p id="registrationIdentityDescription" data-i18n-key="signup.identityRequired">만 14세 이상만 회원가입이 가능합니다. 본인인증으로 가입 가능 연령을 확인합니다.</p>
+          <label class="aae-check">
+            <input id="registrationIdentityConsent" type="checkbox" autofocus/>
+            <span data-i18n-key="signup.identityConsent">안내 내용을 확인했으며, 본인인증에 동의합니다.</span>
+          </label>
+          <div class="aae-alert" id="registrationIdentityStatus" role="status" aria-live="polite" hidden></div>
+          <div class="aae-actions">
+            <button class="aae-button" id="registrationIdentityCancel" type="button">취소</button>
+            <button class="aae-button aae-button--primary" id="registrationIdentityConfirm" type="button" disabled>확인</button>
+          </div>
+        </dialog>
       </section>
     </div>
   </main>
@@ -214,6 +210,6 @@
 <script src="../_shared/prelogin-shell.js?v=6953254cd6f4"></script>
 <script src="../_shared/registration-terms-data.js?v=635b9de6a32a"></script>
 <script src="../_shared/registration-terms.js?v=6dc6f339a0df"></script>
-<script src="../_shared/auth-account-enhancements.js?v=a6e4fcd93444"></script>
+<script src="../_shared/auth-account-enhancements.js?v=d86a9b3c505f"></script>
 </body>
 </html>
