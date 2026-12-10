@@ -2693,7 +2693,7 @@
       return allRows().map(function (row) { return { vin:row.dataset.vin, terminal:row.children[8] ? MIQCommon.view.get(row.children[8],"textContent").trim() : '' }; });
     });
     function clearRequestPreview(message) {
-      MIQCommon.view.set(requestPreview,"innerHTML",'<td colspan="3" class="mute">' + esc(message || '차량 일련번호를 입력한 후 조회해 주세요.') + '</td>');
+      MIQCommon.view.set(requestPreview,"innerHTML",'<td colspan="4" class="mute">' + esc(message || '차량 일련번호를 입력한 후 조회해 주세요.') + '</td>');
       requestSubmit.disabled = true;
     }
     function setLookupStatus(message, error) {
@@ -2728,7 +2728,12 @@
       var result = requestLookup.search(requestSerial.value);
       if (!result.ok) { showLookupFailure(result); return; }
       var item = result.item;
-      MIQCommon.view.set(requestPreview,"innerHTML",'<td>' + esc(item.model) + '</td><td class="strong">' + esc(formatSerial(item.vin)) + '</td><td>' + esc(item.dealer) + '</td>');
+      var terminal = item.terminal == null || item.terminal === '' ? '—' : item.terminal;
+      MIQCommon.view.set(requestPreview,"innerHTML",
+        '<td>' + esc(item.model) + '</td>' +
+        '<td class="strong">' + esc(formatSerial(item.vin)) + '</td>' +
+        '<td>' + esc(terminal) + '</td>' +
+        '<td>' + esc(item.dealer) + '</td>');
       setLookupStatus(result.message, false);
       requestSubmit.disabled = false;
     });
