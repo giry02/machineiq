@@ -14,12 +14,15 @@
       { key: 'dealers', label: '딜러정보관리', tobe: 'dealer-management.html' }
     ] },
     { key: 'admstatus', label: '현황관리', dir: 'Admin', subs: [
-      { key: 'status', label: '기존 현황 화면', pending: true, disabled: true },
-      { key: 'interfaces', label: '인터페이스 이력 조회', tobe: 'interfaces.html' },
-      { key: 'alerts', label: '얼럿 조회', tobe: 'alerts.html' }
+      { key: 'interfaces', label: '인터페이스 이력', tobe: 'interfaces.html' },
+      { key: 'alerts', label: 'ALERT 현황', tobe: 'alerts.html' },
+      { key: 'reception', label: '데이터 수신 현황', tobe: 'data-reception.html' },
+      { key: 'users', label: '전체 사용자', tobe: 'all-users.html' }
     ] },
     { key: 'ops', label: '운영관리', dir: 'Operations', subs: [
       { key: 'data', label: '차량 데이터 관리', tobe: 'operations-data.html' },
+      { key: 'affiliation', label: '차량 소속 관리', tobe: 'operations-affiliation.html' },
+      { key: 'dealer', label: '딜러 업체 생성', tobe: 'operations-dealer.html' },
       { key: 'equipment', label: '장비 코드 관리', tobe: 'operations-equipment.html' },
       { key: 'codes', label: '공통 코드 관리', tobe: 'operations-codes.html' },
       { key: 'languages', label: '다국어 관리', tobe: 'operations-languages.html' },

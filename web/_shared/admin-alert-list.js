@@ -12,7 +12,7 @@
   var state = {tab:'',query:'',status:'open',from:'2026-09-01',to:'2026-11-03',page:1,sort:'at',direction:-1};
   var openId = null, closingIds = [], drawerReturn = null, modalReturn = null, toastTimer;
   var pageSize = 15;
-  var NEED_RECALL = '원인을 조치한 뒤 인터페이스 이력 조회에서 같은 단말기의 해당 인터페이스를 재호출해 성공해야 처리 완료할 수 있습니다.';
+  var NEED_RECALL = '원인을 조치한 뒤 인터페이스 이력에서 같은 단말기의 해당 인터페이스를 재호출해 성공해야 처리 완료할 수 있습니다.';
   function all() { return M.alerts(); }
   function find(id) { return all().find(function(a) { return a.id === id; }); }
   function isOpen(a) { return !a.closedAt; }
@@ -64,7 +64,7 @@
     else rows.push(['수신 인터페이스',esc(a.iface+' 응답 · 로그 ID '+a.logId)],['미등록 코드','<b class="mono">'+esc(a.code)+'</b>'],['수신 항목',esc((FIELDS[a.field]||a.field)+' ('+a.field+')')],['확인한 마스터',esc(TYPES[a.type].master)]);
     var recall='<h4>재호출</h4>'+(a.recall?'<dl class="dl"><dt>재호출 결과</dt><dd><b class="recall-ok">성공</b></dd><dt>재호출 일시</dt><dd>'+esc(a.recall.at)+'</dd><dt>실행자</dt><dd>'+esc(a.recall.by)+'</dd><dt>인터페이스</dt><dd>'+esc(a.iface+' · 로그 ID '+a.recall.logId)+'</dd></dl>':'<div class="notice warn">아직 재호출 성공 이력이 없습니다. '+NEED_RECALL+'</div>');
     var guide=a.type==='nonagree'?'추적성부품테이블 조회에 30회 실패했습니다. 생산라인에서 GPS terminal no. 입력이 누락된 차량입니다. 30회째 실패 후 자동 호출이 중단되었습니다. 생산팀이 ERP 추적성부품 테이블에 등록한 뒤 미동의 EAI를 재호출하세요.':TYPES[a.type].master+'에 없는 코드라 수신한 값이 매칭되지 않았습니다. 마스터에 코드를 등록한 뒤 '+a.iface+'를 재호출하세요. 처리하지 않으면 같은 코드를 수신할 때마다 Alert이 추가됩니다.';
-    $('dBody').innerHTML='<div class="notice info">'+esc(guide)+'</div><h4>Alert 정보</h4><dl class="dl">'+rows.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>';}).join('')+'</dl>'+(a.res?'<h4>수신 응답 (미등록 항목 강조)</h4><pre>'+jsonHighlight(a.res,a.field)+'</pre>':'')+recall+(isOpen(a)&&!M.canClose(a)?'<p><a class="link" href="'+esc(url)+'">인터페이스 이력 조회에서 재호출 →</a></p>':'')+(!isOpen(a)?'<h4>처리 정보</h4><dl class="dl"><dt>처리자</dt><dd>'+esc(a.closedBy)+'</dd><dt>처리일시</dt><dd>'+esc(a.closedAt)+'</dd></dl>':'');
+    $('dBody').innerHTML='<div class="notice info">'+esc(guide)+'</div><h4>Alert 정보</h4><dl class="dl">'+rows.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>';}).join('')+'</dl>'+(a.res?'<h4>수신 응답 (미등록 항목 강조)</h4><pre>'+jsonHighlight(a.res,a.field)+'</pre>':'')+recall+(isOpen(a)&&!M.canClose(a)?'<p><a class="link" href="'+esc(url)+'">인터페이스 이력에서 재호출 →</a></p>':'')+(!isOpen(a)?'<h4>처리 정보</h4><dl class="dl"><dt>처리자</dt><dd>'+esc(a.closedBy)+'</dd><dt>처리일시</dt><dd>'+esc(a.closedAt)+'</dd></dl>':'');
     $('dClose2').hidden=!isOpen(a);$('dClose2').disabled=!M.canClose(a);$('dClose2').title=M.canClose(a)?'':NEED_RECALL;
   }
   function setBackgroundInert(on){ document.querySelectorAll('body > :not(.ami-overlay):not(script):not(style):not(link)').forEach(function(el){if(on){if(el.dataset.amiWasInert==null)el.dataset.amiWasInert=String(el.inert);el.inert=true;}else if(el.dataset.amiWasInert!=null){el.inert=el.dataset.amiWasInert==='true';delete el.dataset.amiWasInert;}}); }
@@ -91,5 +91,7 @@
   var unsubscribe=M.subscribe(function(){render();if(openId!==null){var a=find(openId);if(a)populateDrawer(a);}});
   root.addEventListener('pagehide',function(){unsubscribe();clearTimeout(toastTimer);});
   root.addEventListener('pageshow',function(ev){if(!ev.persisted)return;M.refresh();unsubscribe=M.subscribe(function(){render();if(openId!==null){var a=find(openId);if(a)populateDrawer(a);}});render();});
+  var initialTid = new URLSearchParams(root.location.search).get('tid');
+  if (initialTid) { state.query = initialTid.trim().toUpperCase(); $('q').value = state.query; }
   render();
 }(window));
