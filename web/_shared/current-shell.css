@@ -1065,6 +1065,8 @@ body.miq-current-shell .miq-page-foot__links > button:focus-visible { outline: 2
 body.miq-current-shell .miq-page-foot__links small { flex-basis: 100%; margin-top: 5px; }
 body.miq-current-shell .miq-page-foot__help { align-items: flex-start; flex-direction: column; padding-left: 50px; font-size: 13px; }
 body.miq-current-shell .miq-page-foot__help strong { font-size: 17px; }
+body.miq-current-shell .miq-page-foot__help > a { color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+body.miq-current-shell .miq-page-foot__help > a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
 @media (max-width: 1450px) {
   body.miq-current-shell .gnb__logo { flex-basis: 230px; }
