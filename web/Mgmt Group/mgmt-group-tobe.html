@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"/>
-<script src="../_shared/common-logic.js?v=c8dd45b77a3a&amp;rev=c8dd45b77a3a"></script>
+<script src="../_shared/common-logic.js?v=0841fd3d4345&amp;rev=0841fd3d4345"></script>
 <link rel="stylesheet" href="../_shared/korean-layout.css?v=9e980f3cddea&amp;rev=495db444ef75"/>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -55,8 +55,8 @@
 <script defer blocking="render" src="../_shared/meeting-model.js?v=48be9a58ad27&amp;rev=48be9a58ad27"></script>
 <script defer blocking="render" src="../_shared/list-pagination.js?v=4b500130528b&amp;rev=4b500130528b"></script>
 <script src="../_shared/admin-context.js?v=eee7a768cc58"></script>
-<script defer blocking="render" src="../_shared/nav.js?v=375932de6d1a"></script>
-<script defer blocking="render" src="../_shared/management-list-header.js?v=e7b38983fee6&amp;rev=e7b38983fee6"></script>
+<script defer blocking="render" src="../_shared/nav.js?v=4a212affa9f9"></script>
+<script defer blocking="render" src="../_shared/management-list-header.js?v=ea72485b53b7&amp;rev=ea72485b53b7"></script>
 <script defer blocking="render" src="../_shared/shock-range.js?v=116d60080401&amp;rev=116d60080401"></script>
 <script type="module" blocking="render">
 /* ══════ 그룹 등록/수정 모달 : 기본 정보 + 충격 레벨 3구간(민감 · 주의 · 경고) ══════ */
@@ -127,10 +127,10 @@
 
 })();
 </script>
-<script defer blocking="render" src="../_shared/vehicle-transfer.js?v=a6a3a56283f9&amp;rev=a6a3a56283f9"></script>
-<script defer blocking="render" src="../_shared/table-layout.js?v=4ff473044488&amp;rev=4ff473044488"></script>
-<script defer blocking="render" src="../_shared/map-management-enhancements.js?v=ad9d446018f3"></script>
-<script defer blocking="render" src="../_shared/management-table-spacing.js?v=e7cf6862c684&amp;rev=e7cf6862c684"></script>
+<script defer blocking="render" src="../_shared/vehicle-transfer.js?v=9a3963913128&amp;rev=9a3963913128"></script>
+<script defer blocking="render" src="../_shared/table-layout.js?v=d88fed3a3dcf&amp;rev=d88fed3a3dcf"></script>
+<script defer blocking="render" src="../_shared/map-management-enhancements.js?v=94e67f43b7f3"></script>
+<script defer blocking="render" src="../_shared/management-table-spacing.js?v=23717cb42428&amp;rev=23717cb42428"></script>
 </head>
 <body class="miq-current-shell" data-current-bootstrap="ready" data-gnb="mgmt" data-sub="group" data-variant="tobe" data-base="../">
 
@@ -203,17 +203,17 @@
           <div class="xfer__col">
             <div class="xfer__hd">미배정 · 타그룹 차량 <span class="tail" id="groupAssignmentSourceMeta">8대 표시</span></div>
             <div style="padding:8px 12px;border-bottom:1px solid #f5f5f5;display:flex;gap:6px">
-              <input class="inp inp--sm" style="flex:1" placeholder="기종 · 차대번호 검색"/>
+              <input class="inp inp--sm" style="flex:1" placeholder="기종 · 일련번호 검색"/>
               <select class="inp inp--sm" id="groupAssignmentSourceGroup" style="width:120px"><option value="">전체 그룹</option><option value="미배정">미배정 (2대)</option><option value="테스트그룹">테스트그룹 (12대)</option><option value="물류1팀">물류1팀 (10대)</option></select>
             </div>
             <div class="xfer__list">
-              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon engine sm"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="8" rx="1"/><path d="M16 12h4v4h-4"/></svg></span><b>D70S-9</b><span class="vin">FDB21_224030182</span><span class="sp badge gray">미배정</span></div>
-              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon lead sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B25SE-7</b><span class="vin">FBA36_225380008</span><span class="sp badge gray">미배정</span></div>
-              <div class="xfer__it"><input type="checkbox" checked/><span class="fuel-icon lithium sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B25S-7</b><span class="vin">FBA25_224250118</span><span class="sp badge gray">테스트그룹</span></div>
-              <div class="xfer__it"><input type="checkbox" checked/><span class="fuel-icon engine sm"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="8" rx="1"/><path d="M16 12h4v4h-4"/></svg></span><b>D30S-9</b><span class="vin">FBD30_113920071</span><span class="sp badge gray">테스트그룹</span></div>
-              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon lead sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B18S-7</b><span class="vin">FBA18_224250246</span><span class="sp badge gray">테스트그룹</span></div>
-              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon lithium sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B20S-7</b><span class="vin">FBA20_224250203</span><span class="sp badge gray">물류1팀</span></div>
-              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon engine sm"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="8" rx="1"/><path d="M16 12h4v4h-4"/></svg></span><b>D25S-9</b><span class="vin">FBD25_113920108</span><span class="sp badge gray">물류1팀</span></div>
+              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon engine sm"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="8" rx="1"/><path d="M16 12h4v4h-4"/></svg></span><b>D70S-9</b><span class="vin">FDB21-224030182</span><span class="sp badge gray">미배정</span></div>
+              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon lead sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B25SE-7</b><span class="vin">FBA36-225380008</span><span class="sp badge gray">미배정</span></div>
+              <div class="xfer__it"><input type="checkbox" checked/><span class="fuel-icon lithium sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B25S-7</b><span class="vin">FBA25-224250118</span><span class="sp badge gray">테스트그룹</span></div>
+              <div class="xfer__it"><input type="checkbox" checked/><span class="fuel-icon engine sm"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="8" rx="1"/><path d="M16 12h4v4h-4"/></svg></span><b>D30S-9</b><span class="vin">FBD30-113920071</span><span class="sp badge gray">테스트그룹</span></div>
+              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon lead sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B18S-7</b><span class="vin">FBA18-224250246</span><span class="sp badge gray">테스트그룹</span></div>
+              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon lithium sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B20S-7</b><span class="vin">FBA20-224250203</span><span class="sp badge gray">물류1팀</span></div>
+              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon engine sm"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="8" rx="1"/><path d="M16 12h4v4h-4"/></svg></span><b>D25S-9</b><span class="vin">FBD25-113920108</span><span class="sp badge gray">물류1팀</span></div>
             </div>
           </div>
 
@@ -229,16 +229,16 @@
           <div class="xfer__col">
             <div class="xfer__hd">기본그룹 <span class="badge pri">18대</span> <span class="tail" id="groupAssignmentTargetMeta">4대 표시</span></div>
             <div style="padding:8px 12px;border-bottom:1px solid #f5f5f5;display:flex;gap:6px">
-              <input class="inp inp--sm" style="flex:1" placeholder="기종 · 차대번호 검색"/>
+              <input class="inp inp--sm" style="flex:1" placeholder="기종 · 일련번호 검색"/>
               <button class="btn btn--sm" type="button" data-transfer-action="clear-selection">선택 해제</button>
             </div>
             <div class="xfer__list">
-              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon lithium sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B30S-7</b><span class="vin">FBA32_224250271</span><span class="sp badge ok">기존</span></div>
-              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon engine sm"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="8" rx="1"/><path d="M16 12h4v4h-4"/></svg></span><b>D25S-9</b><span class="vin">FBD25_113920044</span><span class="sp badge ok">기존</span></div>
-              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon lead sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B18S-7</b><span class="vin">FBA18_224250094</span><span class="sp badge ok">기존</span></div>
-              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon lithium sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B16S-7</b><span class="vin">FBA16_224250155</span><span class="sp badge ok">기존</span></div>
-              <div class="xfer__it" style="background:#fff5f3"><input type="checkbox" checked/><span class="fuel-icon lithium sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B25S-7</b><span class="vin">FBA25_224250118</span><span class="sp badge pri">추가 예정</span></div>
-              <div class="xfer__it" style="background:#fff5f3"><input type="checkbox" checked/><span class="fuel-icon engine sm"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="8" rx="1"/><path d="M16 12h4v4h-4"/></svg></span><b>D30S-9</b><span class="vin">FBD30_113920071</span><span class="sp badge pri">추가 예정</span></div>
+              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon lithium sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B30S-7</b><span class="vin">FBA32-224250271</span><span class="sp badge ok">기존</span></div>
+              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon engine sm"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="8" rx="1"/><path d="M16 12h4v4h-4"/></svg></span><b>D25S-9</b><span class="vin">FBD25-113920044</span><span class="sp badge ok">기존</span></div>
+              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon lead sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B18S-7</b><span class="vin">FBA18-224250094</span><span class="sp badge ok">기존</span></div>
+              <div class="xfer__it"><input type="checkbox"/><span class="fuel-icon lithium sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B16S-7</b><span class="vin">FBA16-224250155</span><span class="sp badge ok">기존</span></div>
+              <div class="xfer__it" style="background:#fff5f3"><input type="checkbox" checked/><span class="fuel-icon lithium sm"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="9" rx="2"/><line x1="21" y1="11" x2="21" y2="14"/></svg></span><b>B25S-7</b><span class="vin">FBA25-224250118</span><span class="sp badge pri">추가 예정</span></div>
+              <div class="xfer__it" style="background:#fff5f3"><input type="checkbox" checked/><span class="fuel-icon engine sm"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="8" rx="1"/><path d="M16 12h4v4h-4"/></svg></span><b>D30S-9</b><span class="vin">FBD30-113920071</span><span class="sp badge pri">추가 예정</span></div>
             </div>
           </div>
         </div>

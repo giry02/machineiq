@@ -24,10 +24,11 @@
     });
     MIQTableLayout.fit(table,Array.prototype.map.call(table.tHead.rows[0].cells,function(header){
       var label=MIQCommon.view.get(header,"textContent").trim(),compact=header.hasAttribute('data-mgmt-compact');
+      if(header.hasAttribute('data-vehicle-serial'))return {min:wideVehicleList ? 174 : 190,compact:vehicleList};
       if(vehicleList){
         if (wideVehicleList) {
-          var widths={'딜러':130,'고객사명':130,'그룹':100,'닉네임':104,'기종':80,'분류':100,'연식':60,'차대번호':174,'단말기ID':112,'사용자명':100,'충격 레벨':116,'관리':110};
-          return {min:widths[label] || 130,compact:/^(기종|연식|차대번호|단말기ID|관리)$/.test(label)};
+          var widths={'딜러':130,'고객사명':130,'그룹':100,'닉네임':104,'기종':80,'분류':100,'연식':60,'단말기ID':112,'사용자명':100,'충격 레벨':116,'관리':110};
+          return {min:widths[label] || 130,compact:/^(기종|연식|단말기ID|관리)$/.test(label)};
         }
         if (document.documentElement.lang !== 'ko') {
           if(label==='닉네임')return {min:104,compact:true};
@@ -36,7 +37,6 @@
           if(label==='연식')return {min:72,compact:true};
           if(label==='단말기ID')return {min:122,compact:true};
         }
-        if(label==='차대번호')return {min:190,compact:true};
         if(label==='충격 레벨')return {min:116,compact:true};
         if(label==='관리')return {min:80,compact:true};
       }

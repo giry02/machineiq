@@ -143,7 +143,7 @@
     var model = document.querySelector('.v-model');
     var vin = document.querySelector('.v-vin');
     if (model) MIQCommon.view.set(model,"textContent",vehicle.model);
-    if (vin) MIQCommon.view.set(vin,"textContent",vehicle.vin);
+    if (vin) MIQCommon.view.set(vin,"textContent",MIQCommon.vehicle.serial(vehicle.vin));
 
     var conn = document.querySelector('.conn');
     if (conn) {

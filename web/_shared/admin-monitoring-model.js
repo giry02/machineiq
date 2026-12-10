@@ -27,7 +27,7 @@ const LABELS = {
   AGREE: '동의 구분', RESULT: '처리 결과', MESSAGE: '메시지',
   PKMT: 'PKMT', MATNR: '대표기종', TYPBZ: '모델명', BATT_TYPE: '배터리 종류', ARBPL: 'Work Center',
   LAND1: '국가', TZONE: 'Timezone', KUNNR_Z2: '영업 딜러', KUNNR_Z1: '서비스 딜러',
-  EQUNR: '차대번호', GWLDT: '보증개시일', KUNNR_SP: '고객사', LINQ_NO: '터미널 시리얼번호', AUFNR: 'PP 코드', KDAUF: 'Order Number',
+  EQUNR: '일련번호', GWLDT: '보증개시일', KUNNR_SP: '고객사', LINQ_NO: '터미널 시리얼번호', AUFNR: 'PP 코드', KDAUF: 'Order Number',
 };
 // 동의 EAI 응답 항목 (차량 요약 박스도 이 순서를 따른다)
 const AGREE_FIELDS = ['EQUNR', 'PKMT', 'MATNR', 'TYPBZ', 'BATT_TYPE', 'ARBPL', 'LAND1', 'TZONE', 'GWLDT', 'KUNNR_SP', 'KUNNR_Z2', 'KUNNR_Z1'];
@@ -113,15 +113,15 @@ function agree(tid, at, data, opt = {}) {
     source: 'DB · TB_IF_EAI_LOG',
   }, opt));
 }
-// 고객대표의 차량매핑 요청 프로세스에서 차대번호로 호출된다. 성공해야 동의 EAI로 넘어간다
+// 고객대표의 차량매핑 요청 프로세스에서 일련번호로 호출된다. 성공해야 동의 EAI로 넘어간다
 function register(tid, at, equnr, spec) {
   const ok = !!spec;
   return log('register', at, {
-    ok, trigger: '고객 요청', user: '고객대표', summary: ok ? '조회 성공 · 단말기·딜러·고객사 확인' : '차대번호에 매핑된 단말기 없음 · 동의 EAI 미호출',
+    ok, trigger: '고객 요청', user: '고객대표', summary: ok ? '조회 성공 · 단말기·딜러·고객사 확인' : '일련번호에 매핑된 단말기 없음 · 동의 EAI 미호출',
     req: { EQUNR: equnr },
     res: ok ? { RESULT: 'S', MESSAGE: 'OK', LINQ_NO: tid, TYPBZ: spec.TYPBZ, MATNR: spec.MATNR, ARBPL: spec.ARBPL,
       KUNNR_Z1: spec.KUNNR_Z1, KUNNR_Z2: spec.KUNNR_Z2, KUNNR_SP: spec.KUNNR_SP, AUFNR: '700005023038', KDAUF: '2800003776' }
-      : { RESULT: 'E', MESSAGE: '차대번호에 매핑된 터미널 정보 없음' },
+      : { RESULT: 'E', MESSAGE: '일련번호에 매핑된 터미널 정보 없음' },
     source: 'DB · TB_IF_EAI_LOG',
   });
 }
@@ -196,15 +196,15 @@ function nodeState(v, key) {
     return { s: 'idle', label: '호출 대기', meta: 'testtms 수신 후 호출' };
   }
   if (key === 'agree') {
-    if (ok) return { s: 'done', label: '조회 성공', meta: `${ok.at}<br>차대번호 확보` };
+    if (ok) return { s: 'done', label: '조회 성공', meta: `${ok.at}<br>일련번호 확보` };
     if (last) return { s: 'fail', label: '조회 실패', meta: `${last.at}<br>원인 확인 후 딜러 통해 재동의 안내` };
     const reg = logsOf(v, 'register').pop();
     if (reg && !reg.ok) return { s: 'idle', label: '미호출', meta: '차량등록 EAI 실패로<br>호출되지 않음' };
     return { s: 'idle', label: '호출 대기', meta: '차량등록 EAI 성공 시 호출' };
   }
   if (key === 'register') {
-    if (ok) return { s: 'done', label: '조회 성공', meta: `${ok.at}<br>차대번호 ${ok.req.EQUNR}` };
-    if (last) return { s: 'fail', label: '조회 실패', meta: `${last.at}<br>차대번호 ${last.req.EQUNR}` };
+    if (ok) return { s: 'done', label: '조회 성공', meta: `${ok.at}<br>일련번호 ${ok.req.EQUNR}` };
+    if (last) return { s: 'fail', label: '조회 실패', meta: `${last.at}<br>일련번호 ${last.req.EQUNR}` };
     return { s: 'plan', label: '고객 호출 대기', meta: '고객대표의<br>차량매핑 요청 시 호출' };
   }
 }
@@ -223,7 +223,7 @@ function manualAvailability(v, key) {
   if (!IF[key].manual) return { ok: false, why: NO_MANUAL[key] };
   if (key === 'mes' && !logsOf(v, 'testtms').length) return { ok: false, why: 'testtms 수신 이력이 없어 전송할 점검 결과가 없습니다.' };
   if (key === 'agree' && !lastOk(v, 'register')) return { ok: false, why: '차량등록 EAI가 성공한 차량만 동의 EAI를 호출할 수 있습니다.' };
-  if (key === 'agree' && !v.consented) return { ok: false, why: '고객 정보제공 동의 이력이 없는 차량입니다. 동의 EAI는 개인정보(차대번호 등)를 가져오므로 호출할 수 없습니다.' };
+  if (key === 'agree' && !v.consented) return { ok: false, why: '고객 정보제공 동의 이력이 없는 차량입니다. 동의 EAI는 개인정보(일련번호 등)를 가져오므로 호출할 수 없습니다.' };
   return { ok: true };
 }
 
@@ -321,7 +321,7 @@ return {TYPES,FIELD,ALERTS};}
   }
   function refresh(notify){var next=read(),serialized=JSON.stringify(next),changed=serialized!==snapshot;if(changed){ledger=next;snapshot=serialized;apply();if(notify)listeners.forEach(function(fn){fn();});}return changed;}
   function save(){snapshot=JSON.stringify(ledger);try{if(root.localStorage)root.localStorage.setItem(key,snapshot);}catch(_){}apply();}
-  function findVehicle(type,q){q=String(q||'').trim().toUpperCase();return M.VEHICLES.find(function(v){return type==='equnr'?String(M.vehicleInfo(v).EQUNR||'').toUpperCase()===q:v.tid===q;})||null;}
+  function findVehicle(type,q){q=String(q||'').trim().toUpperCase();return M.VEHICLES.find(function(v){return type==='equnr'?String(M.vehicleInfo(v).EQUNR||'').replace(/_/g,'-').toUpperCase()===q.replace(/_/g,'-'):v.tid===q;})||null;}
   function nodeState(v,k){var logs=M.logsOf(v,k),last=logs[logs.length-1],prior=M.lastOk(v,k);if(last&&!last.ok&&prior&&['nonagree','agree','register'].indexOf(k)>=0)return {s:'fail',label:'최근 조회 실패',meta:last.at+'<br>최신 응답을 확인해 주세요.'};return M.nodeState(v,k);}
   function manualParams(v,k){if(k==='mes'){var log=M.logsOf(v,'testtms').slice(-1)[0];if(!log)return null;return {TERMINAL_ID:v.tid,CHECKPLANT:v.plant,TARGET_DB:v.plant==='KR'?'DBKR':'DBCY',TESTS:M.mesTests(log.req)};}if(k==='nonagree')return M.eaiReq(v.tid,'X');if(k==='agree')return M.eaiReq(v.tid,'O');return null;}
   function runManual(tid,k,reason){

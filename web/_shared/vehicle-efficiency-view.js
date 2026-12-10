@@ -24,7 +24,7 @@
     var visible=pager.slice(items,options.from+'|'+options.to);
     MIQCommon.view.set(chart,"innerHTML",visible.map(function (item) {
       var v = item.vehicle, running = item.work + item.idle;
-      var label = '<span class="efficiency-vehicle-label"><strong>' + esc(v.vin) + '</strong><small>' + esc(v.model || '') + '</small></span>';
+      var label = '<span class="efficiency-vehicle-label"><strong>' + esc(MIQCommon.vehicle.serial(v.vin)) + '</strong><small>' + esc(v.model || '') + '</small></span>';
 
       if (!data.filled || !item.known) {
         return '<div class="efficiency-daily-row is-empty" data-efficiency-vehicle="' + esc(v.vin) + '">' + label
@@ -42,7 +42,7 @@
     MIQCommon.view.set(document.getElementById('efficiencyDailyWork'),"textContent",data.knownVehicleCount && data.filled ? integer(workTotal / data.knownVehicleCount) + 'H' : '-');
     if (options.tableBody) {
       MIQCommon.view.set(options.tableBody,"innerHTML",visible.map(function (item) {
-        return '<tr><th scope="row">' + esc(item.vehicle.vin) + '<br><small>' + esc(item.vehicle.model || '') + '</small></th>'
+        return '<tr><th scope="row">' + esc(MIQCommon.vehicle.serial(item.vehicle.vin)) + '<br><small>' + esc(item.vehicle.model || '') + '</small></th>'
           + (!data.filled || !item.known ? '<td colspan="3">미집계</td>' : metrics(item, display).map(function (metric) {
             return '<td class="r">' + esc(metric[1]) + '</td>';
           }).join('')) + '</tr>';

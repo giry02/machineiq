@@ -56,7 +56,7 @@
       ['representative_information', '대표자 정보 확인', '대표자 정보를 확인해 주세요.'],
       ['duplicate_request', '중복 신청', '이미 접수된 신청입니다.']
     ] : [
-      ['vehicle_information', '차량 정보 불일치', '차대번호 또는 기종 정보가 일치하지 않습니다.'],
+      ['vehicle_information', '차량 정보 불일치', '일련번호 또는 기종 정보가 일치하지 않습니다.'],
       ['duplicate_terminal', '단말기 중복 등록', '해당 단말기 ID가 이미 다른 차량에 등록되어 있습니다.'],
       ['vehicle_connection', '차량 연결 정보 확인', '차량 소유 또는 연결 정보를 확인해 주세요.'],
       ['duplicate_request', '중복 신청', '이미 접수된 신청입니다.']
@@ -242,7 +242,7 @@
         '<span class="mm-route-legend"><i class="start"></i>시작 <i class="end"></i>종료</span>' +
       '</div>' +
       '<div class="mm-map-toolbar__filters" data-mm-map-filters></div>' +
-      '<span class="mm-map-toolbar__hint" data-mm-map-hint' + (routeMode ? ' hidden' : '') + '>' + (routeMode ? '' : '아래 장비목록의 차대번호를 누르면 지도에서 차량이 선택됩니다.') + '</span>');
+      '<span class="mm-map-toolbar__hint" data-mm-map-hint' + (routeMode ? ' hidden' : '') + '>' + (routeMode ? '' : '아래 장비목록의 일련번호를 누르면 지도에서 차량이 선택됩니다.') + '</span>');
     map.parentNode.insertBefore(toolbar, map);
 
     function rowFault(row) {
@@ -296,7 +296,7 @@
         var cell = row.querySelector('td.vin');
         if (cell && !cell.querySelector('[data-mm-map-select]')) {
           var vin = MIQCommon.view.call(row,"getAttribute",['data-vin']);
-          MIQCommon.view.set(cell,"innerHTML",'<button type="button" class="mm-map-select" data-mm-map-select aria-label="' + esc(vin) + ' 지도에서 선택">' + esc(vin) + '</button>');
+          MIQCommon.view.set(cell,"innerHTML",'<button type="button" class="mm-map-select" data-mm-map-select aria-label="' + esc(MIQCommon.vehicle.serial(vin)) + ' 지도에서 선택">' + esc(MIQCommon.vehicle.serial(vin)) + '</button>');
           cell.querySelector('button').addEventListener('click', function (event) {
             event.stopPropagation();
             MIQMapData.select(vin);
@@ -334,7 +334,7 @@
       if(key!==routeVehicleKey){
         routeVehicleKey=key;select.replaceChildren();
         var placeholder=document.createElement('option');placeholder.value='';MIQCommon.view.set(placeholder,"textContent",'차량 선택');select.appendChild(placeholder);
-        rows.forEach(function(row){var option=document.createElement('option');option.value=row.vin;MIQCommon.view.set(option,"textContent",row.vin+' · '+row.model);select.appendChild(option);});
+        rows.forEach(function(row){var option=document.createElement('option');option.value=row.vin;MIQCommon.view.set(option,"textContent",MIQCommon.vehicle.serial(row.vin)+' · '+row.model);select.appendChild(option);});
       }
       select.value=vin;
     }
@@ -347,7 +347,7 @@
       if (window.MIQGoogleMap) MIQGoogleMap.sync({ visibleVins: visible, selectedVin: vin, routeMode: routeMode, from: routeFrom, to: routeTo, requestId: routeRequestId });
       var hint = toolbar.querySelector('[data-mm-map-hint]');
       hint.hidden = routeMode;
-      MIQCommon.view.set(hint,"textContent",routeMode ? '' : '아래 장비목록의 차대번호를 누르면 지도에서 차량이 선택됩니다.');
+      MIQCommon.view.set(hint,"textContent",routeMode ? '' : '아래 장비목록의 일련번호를 누르면 지도에서 차량이 선택됩니다.');
     }    function paintFilterChips() {
       var box = toolbar.querySelector('[data-mm-map-filters]');
       var items = [];
@@ -381,7 +381,7 @@
           var selectedVehicle = vinMap[filters.vehicle];
           segments.push({
             key: 'vehicle',
-            label: selectedVehicle ? selectedVehicle.vin + ' · ' + selectedVehicle.model : filters.vehicle
+            label: selectedVehicle ? MIQCommon.vehicle.serial(selectedVehicle.vin) + ' · ' + selectedVehicle.model : MIQCommon.vehicle.serial(filters.vehicle)
           });
         }
         target.scopeSegments = segments;
@@ -435,7 +435,7 @@
       var label = '전체차량';
       if (filters.vehicle) {
         var vehicle = vinMap[filters.vehicle];
-        label = vehicle ? vehicle.model + ' · ' + vehicle.vin : filters.vehicle;
+        label = vehicle ? vehicle.model + ' · ' + MIQCommon.vehicle.serial(vehicle.vin) : MIQCommon.vehicle.serial(filters.vehicle);
       } else if (filters.type) {
         label = filters.type;
       } else if (filters.group) {
@@ -520,7 +520,7 @@
       var heads = Array.prototype.map.call(document.querySelectorAll('#eqHead th'), function (th) { return '"' + MIQCommon.view.get(th,"textContent").replace(/[▲▼↕↑↓]/g, '').trim().replace(/"/g, '""') + '"'; });
       var lines = [heads.join(',')].concat(rows.map(function (row) {
         return columns.map(function (key) {
-          var value = row[key];
+          var value = key === 'vin' ? MIQCommon.vehicle.serial(row.vin) : row[key];
           if (value === null || value === undefined || value === '') value = '-';
           else if (typeof value === 'number') value = common.numbers.integer(value);
           return '"' + String(value).replace(/"/g, '""') + '"';
@@ -1647,7 +1647,7 @@
           var q = input ? norm(input.value) : '';
           var group = index === 0 && sourceGroupFilter ? sourceGroupFilter.value : '';
           Array.prototype.forEach.call(col.querySelector('.xfer__list').children, function (item) {
-            var textPass = !q || norm(MIQCommon.view.get(item,"textContent")).indexOf(q) > -1;
+            var textPass = !q || norm(MIQCommon.view.get(item,"textContent")).indexOf(q) > -1 || norm(MIQCommon.view.get(item.querySelector(".vin"),"textContent")).indexOf(norm(MIQCommon.vehicle.serial(q))) > -1;
             var groupPass = !group || item._mmCurrentGroup === group;
             item.classList.toggle('mm-filter-hidden', !(textPass && groupPass));
           });
@@ -1788,6 +1788,7 @@
   function initVehicle() {
     var tbody = document.getElementById('vehBody');
     if (!tbody) return;
+    var formatSerial = window.MIQVehicleRegistration.formatSerial;
     var vehiclePrivateNames = new WeakMap();
     function maskVehicleUser(row) {
       var cell = row.children[9];
@@ -2010,7 +2011,7 @@
       var type = typeFilter.value;
       var shown = 0;
       allRows().forEach(function (row) {
-        var pass = inRoleScope(row) && (!q || norm(searchableVehicleText(row)).indexOf(q) > -1) && (!group || MIQCommon.view.get(row.children[2],"textContent").trim() === group) && (!type || MIQCommon.view.get(row.children[5],"textContent").trim() === type) && (!company || MIQCommon.view.get(row.children[1],"textContent").trim() === company);
+        var pass = inRoleScope(row) && (!q || norm(searchableVehicleText(row)).indexOf(q) > -1 || norm(row.dataset.vin).indexOf(q) > -1) && (!group || MIQCommon.view.get(row.children[2],"textContent").trim() === group) && (!type || MIQCommon.view.get(row.children[5],"textContent").trim() === type) && (!company || MIQCommon.view.get(row.children[1],"textContent").trim() === company);
         row.classList.toggle('mm-filter-hidden', !pass); if (pass) shown++;
       });
       tbody.replaceChildren.apply(tbody,vehiclePager.slice(allRows().filter(function(row){return !row.classList.contains('mm-filter-hidden')})));
@@ -2054,7 +2055,7 @@
         company = companyId === 'all' ? '' : (targetCompany && targetCompany.selectedIndex > -1 ? targetCompany.options[targetCompany.selectedIndex].text : company);
       }
       var vin = event.detail && event.detail.equipmentId;
-      if (vin) { search.value = vin; searchState.commit(vin); }
+      if (vin) { search.value = formatSerial(vin); searchState.commit(search.value); }
       if (vin) applyCompleteVehicleFilter();
       else applyFilter();
     });
@@ -2081,7 +2082,7 @@
         var shockBadge = group === '미배정' ? '<span class="badge gray">그룹 미배정</span>' : '<span class="badge gray">그룹 기본</span>';
         var tr = document.createElement('tr'); tr.dataset.vin = vin;
         tr.dataset.dealerStaffScope = dealerOwned && dealerSequence % 2 === 0 ? '1' : '0';
-        MIQCommon.view.set(tr,"innerHTML",'<td>' + (dealerOwned ? '밥캣코리아 중부딜러' : '대영중기(주)') + '</td><td>(주)세종물류중부지점</td><td>' + group + '</td><td>' + nickname + '</td><td>' + model[0] + '</td><td><span class="cls-badge ' + model[2] + '">' + model[1] + '</span></td><td class="c">202' + (1 + n % 6) + '</td><td class="strong">' + vin + '</td><td>22426' + String(1000 + n).slice(-4) + '</td><td>' + operatorName + '</td><td class="c">' + shockBadge + '</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="' + vin + '" data-model="' + model[0] + '" data-cls="' + model[1] + '" data-year="202' + (1 + n % 6) + '" data-tid="22426' + String(1000 + n).slice(-4) + '" data-group="' + group + '" data-nick="' + nickname + '" data-override="n">수정</button></td>');
+        MIQCommon.view.set(tr,"innerHTML",'<td>' + (dealerOwned ? '밥캣코리아 중부딜러' : '대영중기(주)') + '</td><td>(주)세종물류중부지점</td><td>' + group + '</td><td>' + nickname + '</td><td>' + model[0] + '</td><td><span class="cls-badge ' + model[2] + '">' + model[1] + '</span></td><td class="c">202' + (1 + n % 6) + '</td><td class="strong">' + esc(formatSerial(vin)) + '</td><td>22426' + String(1000 + n).slice(-4) + '</td><td>' + operatorName + '</td><td class="c">' + shockBadge + '</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="' + vin + '" data-model="' + model[0] + '" data-cls="' + model[1] + '" data-year="202' + (1 + n % 6) + '" data-tid="22426' + String(1000 + n).slice(-4) + '" data-group="' + group + '" data-nick="' + nickname + '" data-override="n">수정</button></td>');
         tbody.appendChild(tr);
       }
       generated += amount;
@@ -2124,7 +2125,7 @@
         { id:'VR-20260513-01', vin:'FBA20_000203', terminal:'224250203', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-05-13 10:05', processed:'2026-05-14 16:30', status:'APRV', processorName:'박민아', processorRole:'딜러 대표', reason:'', model:'B20S-7', type:'리튬', year:'2025' },
         { id:'VR-20260428-01', vin:'FBD18_000156', terminal:'113920156', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-04-28 15:40', processed:'2026-04-29 09:18', status:'APRV', processorName:'박민아', processorRole:'딜러 대표', reason:'', model:'D18S-9', type:'엔진', year:'2023' },
         { id:'VR-20260414-01', vin:'FBA16_000311', terminal:'224250311', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-04-14 15:03', processed:'2026-04-16 10:11', status:'RJCT', processorName:'박민아', processorRole:'딜러 대표', reason:'동일 단말기 ID가 다른 차량에 연결되어 있습니다.', model:'B16S-7', type:'납산', year:'2022' },
-        { id:'VR-20260401-01', vin:'FBD25_000901', terminal:'113920901', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-04-01 17:22', processed:'2026-04-02 11:26', status:'RJCT', processorName:'박민아', processorRole:'딜러 대표', reason:'차대번호와 등록 장비 정보가 일치하지 않습니다.', model:'D25S-9', type:'엔진', year:'2022' }
+        { id:'VR-20260401-01', vin:'FBD25_000901', terminal:'113920901', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-04-01 17:22', processed:'2026-04-02 11:26', status:'RJCT', processorName:'박민아', processorRole:'딜러 대표', reason:'일련번호와 등록 장비 정보가 일치하지 않습니다.', model:'D25S-9', type:'엔진', year:'2022' }
       ].map(function (record) {
         record.companyId = CURRENT_COMPANY_ID;
         record.dealerCompanyId = CURRENT_DEALER_ID;
@@ -2224,7 +2225,7 @@
       tr.dataset.dealerStaffScope = '0';
       MIQCommon.view.set(tr,"innerHTML",'<td>' + esc(record.dealer) + '</td><td>' + esc(record.company) + '</td><td>' + esc(linkedGroup) + '</td><td>' + esc(linkedNickname) + '</td>' +
         '<td>' + esc(record.model) + '</td><td>' + classBadge(record.type) + '</td><td class="c">' + esc(record.year) + '</td>' +
-        '<td class="strong">' + esc(record.vin) + '</td><td>' + esc(record.terminal) + '</td><td class="mute">-</td>' +
+        '<td class="strong">' + esc(formatSerial(record.vin)) + '</td><td>' + esc(record.terminal) + '</td><td class="mute">-</td>' +
         '<td class="c">' + linkedBadge + '</td><td class="c"><button class="btn btn--sm btn--pri" type="button" data-modal-open="vehModal" data-vin="' + esc(record.vin) + '" data-model="' + esc(record.model) + '" data-cls="' + esc(record.type) + '" data-year="' + esc(record.year) + '" data-tid="' + esc(record.terminal) + '" data-group="' + esc(linkedGroup) + '" data-nick="' + esc(linkedNickname) + '" data-override="' + (linkedOverride ? 'y' : 'n') + '"' + linkedShock + '>수정</button></td>');
       tbody.insertBefore(tr, tbody.firstChild);
       tr.classList.add('vin-focus');
@@ -2263,7 +2264,7 @@
         return Number(record.companyId) === CURRENT_COMPANY_ID && (record.requesterId ? record.requesterId === requesterId : record.requesterName === requester);
       }).sort(function (a, b) { return b.registered.localeCompare(a.registered); });
       MIQCommon.view.set(myRequestBody,"innerHTML",myRequestPager.slice(mine).map(function (record) {
-        return '<tr data-request-id="' + esc(record.id) + '"><td class="strong">' + esc(record.vin) + '</td><td>' + esc(record.terminal) + '</td><td>' + esc(record.dealer) + '</td><td>' + esc(record.registered) + '</td><td class="c">' + requestStatusBadge(record) + '</td><td class="' + (record.processed ? '' : 'mute') + '">' + esc(record.processed || '-') + '</td><td class="c"><button class="btn btn--sm" type="button" data-request-detail="' + esc(record.id) + '">상세</button></td></tr>';
+        return '<tr data-request-id="' + esc(record.id) + '"><td class="strong">' + esc(formatSerial(record.vin)) + '</td><td>' + esc(record.terminal) + '</td><td>' + esc(record.dealer) + '</td><td>' + esc(record.registered) + '</td><td class="c">' + requestStatusBadge(record) + '</td><td class="' + (record.processed ? '' : 'mute') + '">' + esc(record.processed || '-') + '</td><td class="c"><button class="btn btn--sm" type="button" data-request-detail="' + esc(record.id) + '">상세</button></td></tr>';
       }).join(''));
       if (!mine.length) MIQCommon.view.set(myRequestBody,"innerHTML",'<tr class="mm-empty"><td colspan="7">등록한 차량신청이 없습니다.</td></tr>');
       var pending = mine.filter(function (record) { return record.status === 'REQ'; }).length;
@@ -2286,7 +2287,7 @@
         ['승인', approved.length + '건', '미배정 차량 연결 완료'],
         ['반려', rejected.length + '건', '사유 확인 가능'],
         ['평균 처리시간', average ? window.MIQCommon.numbers.integer(average) + '시간' : '-', '승인·반려 완료 기준'],
-        ['최장 대기', oldest ? waitingDays(oldest) + '일' : '-', oldest ? oldest.vin : '대기 없음']
+        ['최장 대기', oldest ? waitingDays(oldest) + '일' : '-', oldest ? formatSerial(oldest.vin) : '대기 없음']
       ].map(function (item) {
         return '<div class="mm-request-kpi"><span class="mm-request-kpi__label">' + item[0] + '</span><strong class="mm-request-kpi__value' + (item[3] ? ' is-pending' : '') + '">' + esc(item[1]) + '</strong><span class="mm-request-kpi__sub">' + esc(item[2]) + '</span></div>';
       }).join(''));
@@ -2301,7 +2302,7 @@
       var from = appliedRequestFilters.from;
       var to = appliedRequestFilters.to;
       return dealerRequests().filter(function (record) {
-        var haystack = norm([record.vin, record.terminal, record.company, record.requesterName].join(' '));
+        var haystack = norm([record.vin, formatSerial(record.vin), record.terminal, record.company, record.requesterName].join(' '));
         var day = requestDay(record.registered);
         return (!text || haystack.indexOf(text) > -1) && (!status || record.status === status) && (!from || day >= from) && (!to || day <= to);
       });
@@ -2325,7 +2326,7 @@
     }
     function requestCheckbox(record) {
       if (record.status !== 'REQ') return '<span class="mute">-</span>';
-      return '<input type="checkbox" data-request-select="' + esc(record.id) + '" aria-label="' + esc(record.vin) + ' 선택"' + (selectedRequests[record.id] ? ' checked' : '') + '/>';
+      return '<input type="checkbox" data-request-select="' + esc(record.id) + '" aria-label="' + esc(formatSerial(record.vin)) + ' 선택"' + (selectedRequests[record.id] ? ' checked' : '') + '/>';
     }
     function visiblePendingRecords(filtered) {
       return filtered.filter(function (record) { return record.status === 'REQ'; }).sort(function (a, b) { return a.registered.localeCompare(b.registered); });
@@ -2338,11 +2339,11 @@
       pending.forEach(function (record) { availableIds[record.id] = true; });
       Object.keys(selectedRequests).forEach(function (id) { if (!availableIds[id]) delete selectedRequests[id]; });
       MIQCommon.view.set(requestAllBody,"innerHTML",requestAllPager.slice(filtered).map(function (record) {
-        return '<tr data-request-id="' + esc(record.id) + '"><td class="c">' + requestCheckbox(record) + '</td><td class="strong">' + esc(record.vin) + '</td><td class="c">' + requestStatusBadge(record) + '</td><td>' + esc(record.terminal) + '</td><td>' + esc(record.company) + '</td><td>' + requestPerson(record.requesterName, record.requesterRole) + '</td><td>' + esc(record.registered) + '</td><td class="' + (record.processed ? '' : 'mute') + '">' + esc(record.processed || '-') + '</td><td>' + requestPerson(record.processorName, record.processorRole) + '</td><td class="c">' + requestAdminAction(record) + '</td></tr>';
+        return '<tr data-request-id="' + esc(record.id) + '"><td class="c">' + requestCheckbox(record) + '</td><td class="strong">' + esc(formatSerial(record.vin)) + '</td><td class="c">' + requestStatusBadge(record) + '</td><td>' + esc(record.terminal) + '</td><td>' + esc(record.company) + '</td><td>' + requestPerson(record.requesterName, record.requesterRole) + '</td><td>' + esc(record.registered) + '</td><td class="' + (record.processed ? '' : 'mute') + '">' + esc(record.processed || '-') + '</td><td>' + requestPerson(record.processorName, record.processorRole) + '</td><td class="c">' + requestAdminAction(record) + '</td></tr>';
       }).join(''));
       if (!filtered.length) MIQCommon.view.set(requestAllBody,"innerHTML",'<tr class="mm-empty"><td colspan="10">조회 조건에 해당하는 신청이 없습니다.</td></tr>');
       MIQCommon.view.set(requestPendingBody,"innerHTML",requestPendingPager.slice(pending).map(function (record) {
-        return '<tr data-request-id="' + esc(record.id) + '"><td class="c">' + requestCheckbox(record) + '</td><td class="strong">' + esc(record.vin) + '</td><td class="c">' + requestStatusBadge(record) + '</td><td>' + esc(record.terminal) + '</td><td>' + esc(record.company) + '</td><td>' + requestPerson(record.requesterName, record.requesterRole) + '</td><td>' + esc(record.registered) + '</td><td class="c mm-request-wait">' + waitingDays(record) + '일</td><td class="c">' + requestAdminAction(record) + '</td></tr>';
+        return '<tr data-request-id="' + esc(record.id) + '"><td class="c">' + requestCheckbox(record) + '</td><td class="strong">' + esc(formatSerial(record.vin)) + '</td><td class="c">' + requestStatusBadge(record) + '</td><td>' + esc(record.terminal) + '</td><td>' + esc(record.company) + '</td><td>' + requestPerson(record.requesterName, record.requesterRole) + '</td><td>' + esc(record.registered) + '</td><td class="c mm-request-wait">' + waitingDays(record) + '일</td><td class="c">' + requestAdminAction(record) + '</td></tr>';
       }).join(''));
       if (!pending.length) MIQCommon.view.set(requestPendingBody,"innerHTML",'<tr class="mm-empty"><td colspan="9">신청 중인 신청이 없습니다.</td></tr>');
       var shown = activeRequestView === 'pending' ? pending.length : filtered.length;
@@ -2461,7 +2462,7 @@
     function validateRequestRecord(record) {
       var checks = [
         { label:'이미 처리된 신청입니다.', ok:!!record && record.status === 'REQ' },
-        { label:'차대번호 또는 단말기 ID가 누락되었습니다.', ok:!!record && !!record.vin && !!record.terminal },
+        { label:'일련번호 또는 단말기 ID가 누락되었습니다.', ok:!!record && !!record.vin && !!record.terminal },
         { label:'담당 딜러가 아닌 신청입니다.', ok:!!record && Number(record.dealerCompanyId) === CURRENT_DEALER_ID && record.dealer === CURRENT_DEALER },
         { label:'요청 업체 연결 정보를 확인해 주세요.', ok:!!record && Number(record.companyId) === CURRENT_COMPANY_ID && record.company === CURRENT_COMPANY },
         { label:'이미 등록되었거나 승인된 차량입니다.', ok:!!record && !approvedVehicleConflict(record) }
@@ -2495,8 +2496,8 @@
       var isOwnRequest = hasCapability('requestVehicle') && record.company === CURRENT_COMPANY && record.requesterName === operator;
       if (role !== 'dealer_owner' && !isOwnRequest) return;
       currentRequest = record;
-      MIQCommon.view.set(document.getElementById('apVinTitle'),"textContent",record.vin);
-      MIQCommon.view.set(document.getElementById('apVin'),"textContent",record.vin);
+      MIQCommon.view.set(document.getElementById('apVinTitle'),"textContent",formatSerial(record.vin));
+      MIQCommon.view.set(document.getElementById('apVin'),"textContent",formatSerial(record.vin));
       MIQCommon.view.set(document.getElementById('apTid'),"textContent",record.terminal);
       MIQCommon.view.set(document.getElementById('apRequester'),"textContent",record.requesterName + ' · ' + record.requesterRole);
       MIQCommon.view.set(document.getElementById('apRegistered'),"textContent",record.registered);
@@ -2518,7 +2519,7 @@
         MIQCommon.view.set(document.getElementById('apCompletedStatus'),"innerHTML",requestStatusBadge(record));
         MIQCommon.view.set(document.getElementById('apProcessed'),"textContent",record.processed || '-');
         MIQCommon.view.set(document.getElementById('apProcessor'),"textContent",record.processorName ? record.processorName + ' · ' + record.processorRole : '-');
-        MIQCommon.view.set(document.getElementById('apCompletedReason'),"textContent",record.reason || '-');
+        MIQCommon.view.set(document.getElementById('apCompletedReason'),"textContent",(record.reason === '차대번호와 등록 장비 정보가 일치하지 않습니다.' ? '일련번호와 등록 장비 정보가 일치하지 않습니다.' : record.reason) || '-');
       }
       approvalModal.classList.add('open');
       focusManagedModal(approvalModal);
@@ -2575,7 +2576,7 @@
       }
       approvalModal.classList.remove('open');
       restoreManagedModalFocus();
-      toast(currentRequest.vin + (modeValue === 'rjct' ? ' 신청을 반려했습니다.' : ' 차량을 승인하고 미배정 상태로 연결했습니다.'), modeValue === 'rjct' ? 'danger' : 'success');
+      toast(formatSerial(currentRequest.vin) + (modeValue === 'rjct' ? ' 신청을 반려했습니다.' : ' 차량을 승인하고 미배정 상태로 연결했습니다.'), modeValue === 'rjct' ? 'danger' : 'success');
       currentRequest = null;
     });
 
@@ -2591,7 +2592,7 @@
       MIQCommon.view.set(document.getElementById('requestBulkSummary'),"textContent",'선택한 ' + records.length + '건을 ' + (modeValue === 'rjct' ? '반려' : '승인하고 업체 미배정 차량으로 연결') + '합니다.');
       MIQCommon.view.set(document.getElementById('requestBulkTargets'),"innerHTML",'<ul>' + validations.map(function (item) {
         var valid = modeValue === 'rjct' ? item.validation.canProcess : item.validation.ok;
-        return '<li><span class="badge ' + (valid ? 'ok' : 'bad') + '">' + (valid ? '확인' : '차단') + '</span><b>' + esc(item.record.vin) + '</b><span>' + esc(item.record.company) + '</span></li>';
+        return '<li><span class="badge ' + (valid ? 'ok' : 'bad') + '">' + (valid ? '확인' : '차단') + '</span><b>' + esc(formatSerial(item.record.vin)) + '</b><span>' + esc(item.record.company) + '</span></li>';
       }).join('') + '</ul>');
       MIQCommon.view.set(document.getElementById('requestBulkImpact'),"textContent",modeValue === 'rjct'
         ? '공통 반려 사유가 선택한 신청에 기록됩니다.'
@@ -2660,9 +2661,9 @@
       if (!hasCapability('approveVehicleRequest')) { toast('딜러 대표만 신청 목록을 내보낼 수 있습니다.', 'danger'); return; }
       var filtered = filteredDealerRequests();
       var rows = activeRequestView === 'pending' ? visiblePendingRecords(filtered) : filtered;
-      var values = [['차대번호','처리상태','단말기 ID','업체명','신청자','신청일시','처리일시','처리 담당자','반려 사유']].concat(rows.map(function (record) {
+      var values = [['일련번호','처리상태','단말기 ID','업체명','신청자','신청일시','처리일시','처리 담당자','반려 사유']].concat(rows.map(function (record) {
         var status = REQUEST_STATUS[record.status] || { label:'확인 필요' };
-        return [record.vin, status.label, record.terminal, record.company, record.requesterName + ' · ' + record.requesterRole, record.registered, record.processed || '', record.processorName ? record.processorName + ' · ' + record.processorRole : '', record.reason || ''];
+        return [formatSerial(record.vin), status.label, record.terminal, record.company, record.requesterName + ' · ' + record.requesterRole, record.registered, record.processed || '', record.processorName ? record.processorName + ' · ' + record.processorRole : '', record.reason || ''];
       }));
       var csv = '\ufeff' + values.map(function (row) { return row.map(function (value) { return '"' + String(value).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
       var url = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
@@ -2682,10 +2683,9 @@
       applyFilter();
     });
 
-    /* Customer registration: direct identifiers, lookup, then confirmation. */
+    /* Customer registration: serial-only lookup, then confirmation. */
     var reqModal = document.getElementById('reqModal');
     var requestSerial = document.getElementById('reqSerial');
-    var requestTerminal = document.getElementById('reqTerminal');
     var requestPreview = document.getElementById('requestPreview');
     var requestStatus = document.getElementById('requestLookupStatus');
     var requestSubmit = document.getElementById('requestSubmit');
@@ -2693,7 +2693,7 @@
       return allRows().map(function (row) { return { vin:row.dataset.vin, terminal:row.children[8] ? MIQCommon.view.get(row.children[8],"textContent").trim() : '' }; });
     });
     function clearRequestPreview(message) {
-      MIQCommon.view.set(requestPreview,"innerHTML",'<td colspan="4" class="mute">' + esc(message || '차량 시리얼번호와 터미널 ID를 입력한 후 조회해 주세요.') + '</td>');
+      MIQCommon.view.set(requestPreview,"innerHTML",'<td colspan="3" class="mute">' + esc(message || '차량 일련번호를 입력한 후 조회해 주세요.') + '</td>');
       requestSubmit.disabled = true;
     }
     function setLookupStatus(message, error) {
@@ -2705,40 +2705,36 @@
       requestLookup.invalidate();
       clearRequestPreview();
       requestSerial.removeAttribute('aria-invalid');
-      requestTerminal.removeAttribute('aria-invalid');
       setLookupStatus(hadResult ? '입력 정보가 변경되었습니다. 다시 조회해 주세요.' : '', false);
     }
     function resetRequestLookup() {
       requestSerial.value = '';
-      requestTerminal.value = '';
       invalidateRequestLookup();
       setLookupStatus('', false);
     }
     function showLookupFailure(result) {
       clearRequestPreview('조회된 차량 정보가 없습니다.');
       setLookupStatus(result.message, true);
-      var field = result.field === 'terminal' ? requestTerminal : requestSerial;
+      var field = requestSerial;
       if (result.field) MIQCommon.view.call(field,"setAttribute",['aria-invalid','true']);
       field.focus();
     }
     requestSerial.addEventListener('input', invalidateRequestLookup);
-    requestTerminal.addEventListener('input', invalidateRequestLookup);
     document.getElementById('btnReq').addEventListener('click', resetRequestLookup);
     document.getElementById('requestLookupForm').addEventListener('submit', function (event) {
       event.preventDefault();
       if (!hasCapability('requestVehicle')) return;
       requestSerial.removeAttribute('aria-invalid');
-      requestTerminal.removeAttribute('aria-invalid');
-      var result = requestLookup.search(requestSerial.value, requestTerminal.value);
+      var result = requestLookup.search(requestSerial.value);
       if (!result.ok) { showLookupFailure(result); return; }
       var item = result.item;
-      MIQCommon.view.set(requestPreview,"innerHTML",'<td>' + esc(item.model) + '</td><td class="strong">' + esc(item.vin) + '</td><td>' + esc(item.terminal) + '</td><td>' + esc(item.dealer) + '</td>');
+      MIQCommon.view.set(requestPreview,"innerHTML",'<td>' + esc(item.model) + '</td><td class="strong">' + esc(formatSerial(item.vin)) + '</td><td>' + esc(item.dealer) + '</td>');
       setLookupStatus(result.message, false);
       requestSubmit.disabled = false;
     });
     requestSubmit.addEventListener('click', function () {
       if (!hasCapability('requestVehicle')) { toast('차량 신청 권한이 있는 고객 계정만 신청할 수 있습니다.', 'danger'); return; }
-      var result = requestLookup.confirm(requestSerial.value, requestTerminal.value);
+      var result = requestLookup.confirm(requestSerial.value);
       if (!result.ok) { showLookupFailure(result); return; }
       var item = result.item;
       requestSubmit.disabled = true;
@@ -2757,7 +2753,7 @@
       document.dispatchEvent(new CustomEvent('miq:modal-closed'));
       document.getElementById('tabBtnReq').click();
       document.getElementById('tabBtnReq').focus();
-      toast(item.vin + ' 차량 등록을 신청했습니다.', 'success');
+      toast(formatSerial(item.vin) + ' 차량 등록을 신청했습니다.', 'success');
     });
 
 

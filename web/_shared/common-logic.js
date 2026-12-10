@@ -173,6 +173,8 @@
     destination.searchParams.set('role', resolveRole(role));
     return destination.href;
   }
+  function serial(value) { return String(value == null ? '' : value).replace(/_/g, '-'); }
+
   function createSearch(initial) {
     var applied = String(initial == null ? '' : initial).trim();
     return {
@@ -234,6 +236,7 @@
   }
 
   return {
+    vehicle: { serial: serial },
     privacy: { maskPersonName: maskPersonName, maskPhoneNumber: maskPhoneNumber },
     numbers: { integer: integer },
     roles: {

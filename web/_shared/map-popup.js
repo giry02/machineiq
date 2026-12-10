@@ -82,7 +82,7 @@
 
     var title = element('div', 'map-pop__t');
     title.appendChild(doc.createTextNode(text(row.model) + ' '));
-    var vin = element('span', '', text(row.vin));
+    var vin = element('span', '', MIQCommon.vehicle.serial(text(row.vin)));
     vin.style.fontWeight = '400';
     vin.style.color = '#aaa';
     vin.style.fontSize = '11px';
@@ -137,7 +137,7 @@
     options = options || {};
     var marker = element('div', 'marker');
     marker.dataset.vin = text(row.vin, '');
-    marker.title = text(row.model) + ' · ' + text(row.vin);
+    marker.title = text(row.model) + ' · ' + MIQCommon.vehicle.serial(text(row.vin));
     MIQCommon.view.call(marker,"setAttribute",['role','button']);
     MIQCommon.view.call(marker,"setAttribute",['aria-label',marker.title + ' 위치 정보 보기']);
     marker.tabIndex = 0;

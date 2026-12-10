@@ -23,11 +23,11 @@
     MIQCommon.view.set(document.getElementById('favoriteSourceLabel'),"textContent",sourceLabel);
     MIQCommon.view.call(source.closest('section'),"setAttribute",['aria-label',sourceLabel]);
     MIQCommon.view.call(leftSearch,"setAttribute",['aria-label',sourceLabel+' 검색']);
-    leftSearch.placeholder=rightSearch.placeholder='그룹 · 기종 · 차대번호';
+    leftSearch.placeholder=rightSearch.placeholder='그룹 · 기종 · 일련번호';
     MIQCommon.view.call(company,"setAttribute",['aria-label','그룹']);company.hidden=role==='customer_staff';
   }
   function member(vin){return draft.members.find(function(item){return item.vin===vin;});}
-  function filtered(side){var q=(side==='source'?leftSearch:rightSearch).value.trim().toLowerCase();return pool.filter(function(v){var found=member(v.vin);return (side==='target'?found&&found.categoryId===category.value:!found)&&(!q||(v[scopeField]+' '+v.model+' '+v.vin+' '+v.type).toLowerCase().indexOf(q)>=0)&&(side==='target'||!company.value||company.value===v[scopeField]);});}
+  function filtered(side){var q=(side==='source'?leftSearch:rightSearch).value.trim().toLowerCase();return pool.filter(function(v){var found=member(v.vin);return (side==='target'?found&&found.categoryId===category.value:!found)&&(!q||(v[scopeField]+' '+v.model+' '+v.vin+' '+MIQCommon.vehicle.serial(v.vin)+' '+v.type).toLowerCase().indexOf(q)>=0)&&(side==='target'||!company.value||company.value===v[scopeField]);});}
   function changed(){return JSON.stringify(draft)!==JSON.stringify(stored);}
   function render(){
     var selected=category.value,moveTo=move.value;
@@ -35,7 +35,7 @@
     MIQCommon.view.set(move,"innerHTML",'<option value="">이동할 구분 선택</option>'+draft.categories.filter(function(item){return item.id!==selected;}).map(function(item){return '<option value="'+ui.esc(item.id)+'">'+ui.esc(item.name)+'</option>';}).join(''));move.value=moveTo===selected?'':moveTo;
     ['source','target'].forEach(function(side){var rows=filtered(side),host=side==='source'?source:target;
       var allowed=new Set(rows.map(function(v){return v.vin;}));selections[side].forEach(function(vin){if(!allowed.has(vin))selections[side].delete(vin);});
-      MIQCommon.view.set(host,"innerHTML",pagers[side].slice(rows).map(function(v){return '<label class="xfer__it"><input type="checkbox" value="'+ui.esc(v.vin)+'"'+(selections[side].has(v.vin)?' checked':'')+' aria-label="'+ui.esc(v.vin)+' 선택"/>'+MIQVehicleTransfer.icon(v.type)+MIQVehicleTransfer.identity(v.vin,v.model,v[scopeField]+' · '+v.type)+'</label>';}).join('')||'<p class="favorite-empty">'+(side==='target'?'이 구분에 담은 차량이 없습니다.':customer?'조건에 해당하는 차량이 없습니다.':'조건에 해당하는 고객 차량이 없습니다.')+'</p>');
+      MIQCommon.view.set(host,"innerHTML",pagers[side].slice(rows).map(function(v){return '<label class="xfer__it"><input type="checkbox" value="'+ui.esc(v.vin)+'"'+(selections[side].has(v.vin)?' checked':'')+' aria-label="'+ui.esc(MIQCommon.vehicle.serial(v.vin))+' 선택"/>'+MIQVehicleTransfer.icon(v.type)+MIQVehicleTransfer.identity(v.vin,v.model,v[scopeField]+' · '+v.type)+'</label>';}).join('')||'<p class="favorite-empty">'+(side==='target'?'이 구분에 담은 차량이 없습니다.':customer?'조건에 해당하는 차량이 없습니다.':'조건에 해당하는 고객 차량이 없습니다.')+'</p>');
       MIQCommon.view.set(document.getElementById(side==='source'?'favoriteSourceCount':'favoriteTargetCount'),"textContent",rows.length+'대');
     });
     var added=draft.members.filter(function(item){return !stored.members.some(function(old){return old.vin===item.vin;});}).length;

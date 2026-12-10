@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"/>
-<script src="../_shared/common-logic.js?v=c8dd45b77a3a&amp;rev=c8dd45b77a3a"></script>
+<script src="../_shared/common-logic.js?v=0841fd3d4345&amp;rev=0841fd3d4345"></script>
 <link rel="stylesheet" href="../_shared/korean-layout.css?v=9e980f3cddea&amp;rev=495db444ef75"/>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -97,8 +97,8 @@
 <script defer blocking="render" src="../_shared/list-pagination.js?v=4b500130528b&amp;rev=4b500130528b"></script>
 <script defer blocking="render" src="../_shared/fleet.js?v=b0f68e558a52&amp;rev=b0f68e558a52"></script>
 <script src="../_shared/admin-context.js?v=eee7a768cc58"></script>
-<script defer blocking="render" src="../_shared/nav.js?v=375932de6d1a"></script>
-<script defer blocking="render" src="../_shared/lnb-tree.js?v=92f5ceffdd3b&amp;rev=92f5ceffdd3b"></script>
+<script defer blocking="render" src="../_shared/nav.js?v=4a212affa9f9"></script>
+<script defer blocking="render" src="../_shared/lnb-tree.js?v=8d2ee7d078db&amp;rev=8d2ee7d078db"></script>
 <script defer blocking="render" src="../_shared/lithium-list-model.js?v=ad33389c02d5&amp;rev=ad33389c02d5"></script>
 <script type="module" blocking="render">
 /* ══════════════════════════════════════════════════════════════
@@ -425,7 +425,7 @@
   /* 제목 옆 표기 = 모델 · 차대번호 */
   function syncTitle() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-lnb-label]'), function (el) {
-      MIQCommon.view.set(el,"textContent",'- ' + cur.model + ' · ' + cur.vin);
+      MIQCommon.view.set(el,"textContent",'- ' + cur.model + ' · ' + MIQCommon.vehicle.serial(cur.vin));
     });
   }
 
@@ -453,7 +453,7 @@
   /* ══ 차량별 select ══ */
   var sel = document.getElementById('vehSel');
   MIQCommon.view.set(sel,"innerHTML",LI.map(function (v) {
-    return "<option value='" + v.vin + "'>" + v.model + ' · ' + v.vin + "</option>";
+    return "<option value='" + v.vin + "'>" + v.model + ' · ' + MIQCommon.vehicle.serial(v.vin) + "</option>";
   }).join(''));
   sel.addEventListener('change', function () {
     tree.set({ vin: sel.value });          /* LNB 선택과 동기화 → onChange 에서 렌더 */

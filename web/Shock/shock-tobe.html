@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"/>
-<script src="../_shared/common-logic.js?v=c8dd45b77a3a&amp;rev=c8dd45b77a3a"></script>
+<script src="../_shared/common-logic.js?v=0841fd3d4345&amp;rev=0841fd3d4345"></script>
 <script>
 if (!MIQCommon.roles.canShowOperationsShock()) {
   const target = new URL('../Vehicle%20Summary/vehicle-summary-tobe-3.html', location.href);
@@ -72,8 +72,8 @@ if (!MIQCommon.roles.canShowOperationsShock()) {
 <script defer blocking="render" src="../_shared/list-pagination.js?v=4b500130528b&amp;rev=4b500130528b"></script>
 <script defer blocking="render" src="../_shared/fleet.js?v=b0f68e558a52&amp;rev=b0f68e558a52"></script>
 <script src="../_shared/admin-context.js?v=eee7a768cc58"></script>
-<script defer blocking="render" src="../_shared/nav.js?v=375932de6d1a"></script>
-<script defer blocking="render" src="../_shared/lnb-tree.js?v=92f5ceffdd3b&amp;rev=92f5ceffdd3b"></script>
+<script defer blocking="render" src="../_shared/nav.js?v=4a212affa9f9"></script>
+<script defer blocking="render" src="../_shared/lnb-tree.js?v=8d2ee7d078db&amp;rev=8d2ee7d078db"></script>
 <script type="module" blocking="render">
 /* ══════════════════════════════════════════════════════════════
    충격 Mock-up 인터랙션
@@ -147,7 +147,7 @@ if (!MIQCommon.roles.canShowOperationsShock()) {
   var state = {
     period: initialPeriod,
     rows: initialVehicle ? [initialVehicle] : initialRows,
-    label: initialVehicle ? initialVehicle.model + ' · ' + initialVehicle.vin : ([initialGroup, initialType].filter(Boolean).join(' · ') || '전체차량'),
+    label: initialVehicle ? initialVehicle.model + ' · ' + MIQCommon.vehicle.serial(initialVehicle.vin) : ([initialGroup, initialType].filter(Boolean).join(' · ') || '전체차량'),
     show: { s3: true, s4: true, s5: true }
   };
 
@@ -236,7 +236,7 @@ if (!MIQCommon.roles.canShowOperationsShock()) {
     var ol = document.getElementById('top5List');
     MIQCommon.view.set(ol,"innerHTML",d.top.length
       ? d.top.map(function (v) {
-          return "<li><span class='row'>" + v.vin + "<span class='n' data-i18n-key='count.shocks' data-count='" + v.total.toLocaleString() + "'>" + v.total.toLocaleString() + "건</span></span></li>";
+          return "<li><span class='row'>" + MIQCommon.vehicle.serial(v.vin) + "<span class='n' data-i18n-key='count.shocks' data-count='" + v.total.toLocaleString() + "'>" + v.total.toLocaleString() + "건</span></span></li>";
         }).join('')
       : "<li class='top5__empty'>조회 결과 없음</li>");
   }
@@ -272,7 +272,7 @@ if (!MIQCommon.roles.canShowOperationsShock()) {
       state.rows = sel.vehicles.filter(function (vehicle) {
         return currentCompanyId === 'all' || String(vehicle.companyId || '1933') === String(currentCompanyId);
       });
-      state.label = sel.vehicle ? sel.vehicle.model + ' · ' + sel.vehicle.vin
+      state.label = sel.vehicle ? sel.vehicle.model + ' · ' + MIQCommon.vehicle.serial(sel.vehicle.vin)
         : (sel.label === '전체' ? '전체차량' : sel.label);
       render();
     }

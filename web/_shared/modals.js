@@ -129,7 +129,7 @@
         body:
           '<div class="miq-grid">' +
             fld('소모품', c.name || '엔진오일', { ro: true }) +
-            fld('차량 (차대번호)', c.vin || 'FBA32_224250271', { ro: true }) +
+            fld('일련번호', MIQCommon.vehicle.serial(c.vin || 'FBA32_224250271'), { ro: true }) +
             fld('교환주기 (H)', cycle, { req: true }) +
             fld('교체 후 사용시간 (H)', used, { ro: true }) +
             fld('마지막 교체일시', c.lastDate || '2026-03-18 10:20') +

@@ -5,7 +5,7 @@
   function sampleDocumentLink(item){
     var base=root.document&&root.document.body?root.document.body.getAttribute('data-base')||'../':'../';
     // Prototype-only user-provided sample. Live development resolves documents from the DB.
-    return '<a class="pdf" data-error-pdf data-prototype-sample="P02E0.pdf" href="'+esc(base+'_shared/sample-documents/P02E0.pdf')+'" download="P02E0.pdf" aria-label="'+esc(item.vin+' '+item.code+' PDF · sample P02E0.pdf')+'">PDF</a>';
+    return '<a class="pdf" data-error-pdf data-prototype-sample="P02E0.pdf" href="'+esc(base+'_shared/sample-documents/P02E0.pdf')+'" download="P02E0.pdf" aria-label="'+esc(MIQCommon.vehicle.serial(item.vin)+' '+item.code+' PDF · sample P02E0.pdf')+'">PDF</a>';
   }
   function cells(item){
     return [

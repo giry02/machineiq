@@ -34,7 +34,7 @@
   function minimum(label) {
     label = String(label || '').replace(/[↕↑↓▲▼]/g, '').trim();
     if (/이메일|대표자\s*ID|등록자\s*ID|사용자\s*ID/i.test(label)) return 250;
-    if (/차대번호|차량\s*ID|호기/.test(label)) return 190;
+    if (label === '일련번호' || /차대번호|차량\s*ID|호기/.test(label)) return 190;
     if (/단말/.test(label)) return 130;
     if (/일시|수집일|확인일|게시 시작|게시 종료|Data Time|위치 기준 시간/i.test(label)) return 174;
     if (/등록일|수정일|적용일/.test(label)) return 144;

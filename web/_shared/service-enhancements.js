@@ -142,6 +142,7 @@
       info.date = c[6] ? dateOnly(MIQCommon.view.get(c[6],"textContent")) : '';
       info.errorState = c[2] && normalize(MIQCommon.view.get(c[2],"textContent")).indexOf(normalize('현재')) > -1 ? 'current' : 'past';
     }
+    info.vin = row.dataset.vin || info.vin;
     var catalogVehicle = catalogVehicleForVin(info.vin);
     info.companyId = row.dataset.companyId || (catalogVehicle && catalogVehicle.companyId)
       || (normalize(info.company).indexOf('세종물류') > -1 ? '1933' : '');
@@ -172,11 +173,12 @@
       if (page === 'all' && existing.indexOf(normalize(item.vin)) > -1) return;
       var row = template.cloneNode(true), c = row.cells;
       row.hidden = false;
+      row.dataset.vin = item.vin;
       row.dataset.companyId = item.companyId;
       row.dataset.vehicleType = item.type;
       row.dataset.serviceDemo = 'true';
       if (page === 'all' || page === 'maintenance') {
-        [item.company, item.group, item.model, item.vin].forEach(function (value, index) { MIQCommon.view.set(c[index],"textContent",value); });
+        [item.company, item.group, item.model, MIQCommon.vehicle.serial(item.vin)].forEach(function (value, index) { MIQCommon.view.set(c[index],"textContent",value); });
         if (page === 'all') {
           [4, 5, 6, 7].forEach(function (index) { MIQCommon.view.set(c[index],"textContent",'0'); });
         } else {
@@ -186,7 +188,7 @@
       } else if (page === 'error') {
         MIQCommon.view.set(c[0].querySelector('strong'),"textContent",item.company);
         MIQCommon.view.set(c[0].querySelector('span'),"textContent",item.group);
-        MIQCommon.view.set(c[1].querySelector('strong'),"textContent",item.vin);
+        MIQCommon.view.set(c[1].querySelector('strong'),"textContent",MIQCommon.vehicle.serial(item.vin));
         MIQCommon.view.set(c[1].querySelector('span'),"textContent",item.model);
         MIQServiceErrors.cells(item).forEach(function(html,index){MIQCommon.view.set(c[index+2],"innerHTML",html);});
       }
@@ -324,9 +326,10 @@
   function makeVinLink(cell, info, inner) {
     if (!cell || !info || !info.vin) return;
     var target = inner || cell;
+    var serial = MIQCommon.vehicle.serial(info.vin);
     var href = vehicleDetailUrl(info);
     if (!href) {
-      MIQCommon.view.set(target,"textContent",info.vin);
+      MIQCommon.view.set(target,"textContent",serial);
       target.classList.remove('text-link');
       MIQCommon.view.call(cell,"setAttribute",['data-service-vin-unmapped','true']);
       return;
@@ -340,12 +343,12 @@
     var link = document.createElement('a');
     link.className = 'service-vin-link';
     link.href = href;
-    MIQCommon.view.set(link,"textContent",info.vin);
+    MIQCommon.view.set(link,"textContent",serial);
     link.addEventListener('click', function (event) {
       var nextHref = vehicleDetailUrl(info);
       if (!nextHref) {
         event.preventDefault();
-        link.replaceWith(document.createTextNode(info.vin));
+        link.replaceWith(document.createTextNode(serial));
         MIQCommon.view.call(cell,"setAttribute",['data-service-vin-unmapped','true']);
         return;
       }
@@ -409,7 +412,7 @@
       link = document.createElement('a');
       link.className = 'service-count-link';
       MIQCommon.view.set(link,"textContent",value);
-      MIQCommon.view.call(link,"setAttribute",['aria-label',info.vin + ' ' + label + ' ' + value + '건 보기']);
+      MIQCommon.view.call(link,"setAttribute",['aria-label',MIQCommon.vehicle.serial(info.vin) + ' ' + label + ' ' + value + '건 보기']);
       link.addEventListener('click', function () { link.href = serviceItemUrl(info, sub); });
       link.addEventListener('auxclick', function () { link.href = serviceItemUrl(info, sub); });
       MIQCommon.view.set(cell,"textContent",'');
@@ -481,7 +484,7 @@
       row.dataset.used = item.supplyUsed;
       delete row.dataset.lastDate;
       delete row.dataset.lastCum;
-      [item.company, item.group, item.model, item.vin, item.supplyName, item.date].forEach(function (value, index) {
+      [item.company, item.group, item.model, MIQCommon.vehicle.serial(item.vin), item.supplyName, item.date].forEach(function (value, index) {
         MIQCommon.view.set(row.cells[index + 1],"textContent",value);
       });
       var check = row.querySelector('.item-check');
@@ -796,7 +799,7 @@
     var selected = selectedSupplyRows();
     if (!selected.length) return;
     var names = selected.map(function (row) {
-      return row.dataset.name + ' · ' + rowInfo(row).vin;
+      return row.dataset.name + ' · ' + MIQCommon.vehicle.serial(rowInfo(row).vin);
     });
     openDialog({
       title: '선택 항목 교체 완료',

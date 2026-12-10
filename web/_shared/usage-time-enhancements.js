@@ -268,7 +268,7 @@
     MIQCommon.view.set(document.getElementById('usageDayMeta'),"textContent",state.rows.length + '대 중 운영 ' + aggregate.operating + '대 · 작업시간 내림차순');
     MIQCommon.view.set(document.getElementById('usageDayRows'),"innerHTML",dayPager.slice(aggregate.rows.slice().sort(function (left, right) { return right.work - left.work; }),String(day)).map(function (row) {
       var operating = row.work >= MIN_OPERATING_MINUTES;
-      return '<tr><td class="strong"><a class="metrics-vehicle-link" href="' + escapeHtml(vehicleDetailHref(row.vehicle, day)) + '">' + escapeHtml(row.vehicle.vin)
+      return '<tr><td class="strong"><a class="metrics-vehicle-link" href="' + escapeHtml(vehicleDetailHref(row.vehicle, day)) + '">' + escapeHtml(MIQCommon.vehicle.serial(row.vehicle.vin))
         + ' <span class="mute">' + escapeHtml(row.vehicle.model) + '</span></a></td><td>' + escapeHtml(row.vehicle.type) + '</td><td class="mute">' + escapeHtml(row.vehicle.group) + '</td>'
         + '<td class="r ' + (operating ? 'strong' : 'mute') + '">' + formatMinutesText(row.work) + '</td><td class="r ' + (operating ? '' : 'mute') + '">' + formatDistanceText(row.distance) + '</td>'
         + '<td class="c"><span class="usage-status' + (operating ? ' is-operating' : '') + '">' + (operating ? '운영' : '미운영') + '</span></td></tr>';

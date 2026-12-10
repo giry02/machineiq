@@ -24,13 +24,13 @@ let drawerReturnFocus=null;
 
 function search(type, q) {
   q = q.trim().toUpperCase();
-  if(!q){$('searchInput').focus();toast('단말기 일련번호 또는 차대번호를 입력하세요.');return;}
+  if(!q){$('searchInput').focus();toast('단말기 일련번호 또는 일련번호를 입력하세요.');return;}
   closeManual(false);closeDrawer(false);
   const v = M.findVehicle(type,q);
   filterIface = ''; failOnly = false; manualOnly = false;historyPage=1;
   cur = v || null;
   if (!v) {
-    $('result').innerHTML = `<div class="card empty">‘${esc(q)}’에 해당하는 ${type === 'equnr' ? '차대번호' : '단말기'}가 없습니다.<br><small>차대번호는 고객 동의(동의 EAI 성공) 이후에만 조회됩니다.</small></div>`;
+    $('result').innerHTML = `<div class="card empty">‘${esc(q)}’에 해당하는 ${type === 'equnr' ? '일련번호' : '단말기'}가 없습니다.<br><small>일련번호는 고객 동의(동의 EAI 성공) 이후에만 조회됩니다.</small></div>`;
     return;
   }
   render();
@@ -222,7 +222,7 @@ function openManual(key) {
     nonagree: cur.alert
       ? `자동 재시도는 ${MAX_RETRY}회 초과로 중단된 상태입니다. 수동 호출은 재시도 횟수에 포함되지 않습니다.`
       : '자동 배치와 별개로 지금 즉시 ERP를 조회합니다. 수동 호출은 재시도 횟수에 포함되지 않습니다.',
-    agree: '고객 동의 정보로 ERP를 다시 조회합니다. 응답에 차대번호·고객사 등 개인정보가 포함됩니다.',
+    agree: '고객 동의 정보로 ERP를 다시 조회합니다. 응답에 일련번호·고객사 등 개인정보가 포함됩니다.',
   };
   $('mNotice').innerHTML = `<div class="notice ${key === 'agree' || cur.alert ? 'warn' : 'info'}">${notes[key]}</div><div class="notice info">이 화면의 수동 호출은 로컬 시연이며 실제 인터페이스로 전송하지 않습니다.</div>`;
   $('mParams').innerHTML = fieldTable(manualParams(cur, key)).replace(/^<table class="ftable">|<\/table>$/g, '');

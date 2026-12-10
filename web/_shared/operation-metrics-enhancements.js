@@ -313,7 +313,7 @@
       MIQCommon.view.set(document.getElementById('efficiencyTotal'),"innerHTML",total ? hours(total) + '<small>평균 가동</small>' : '-');
       MIQCommon.view.set(document.getElementById('top5List'),"innerHTML",data.top.length ? data.top.map(function (item) {
         var vehicle = item.vehicle;
-        return '<li><span class="row"><a href="' + escapeHtml(detailHref(vehicle)) + '">' + escapeHtml(vehicle.vin) + '</a><span class="n">' + round1(item.work) + 'H</span></span></li>';
+        return '<li><span class="row"><a href="' + escapeHtml(detailHref(vehicle)) + '">' + escapeHtml(MIQCommon.vehicle.serial(vehicle.vin)) + '</a><span class="n">' + round1(item.work) + 'H</span></span></li>';
       }).join('') : '<li>조회 조건에 해당하는 차량이 없습니다.</li>');
     }
 
@@ -760,7 +760,7 @@
       MIQCommon.view.set(document.getElementById('usageBasisBadge'),"textContent",state.selection && state.selection.vehicle ? '해당 차량' : '대당 평균');
       document.getElementById('dayModal').dataset.day = String(record.day);
       MIQCommon.view.set(document.querySelector('#dayModal .modal__body .sub-head .tail'),"textContent",state.rows.length + '대 중 상위 ' + Math.min(6, state.rows.length) + '대');
-      MIQCommon.view.call(document.getElementById('usageBasisBadge'),"setAttribute",['title',state.selection && state.selection.vehicle ? state.selection.vehicle.vin : '선택 범위의 대당 평균']);
+      MIQCommon.view.call(document.getElementById('usageBasisBadge'),"setAttribute",['title',state.selection && state.selection.vehicle ? MIQCommon.vehicle.serial(state.selection.vehicle.vin) : '선택 범위의 대당 평균']);
       document.getElementById('dayModal').querySelector('.modal__foot .btn--pri').href = contextualHref('../Operational%20Efficiency/operational-efficiency-tobe-option-b.html', { period: 'd', from: isoDate(date), to: isoDate(date) });
       var modalRows = state.rows.slice(0, 6);
       var shockTotal = shockMatch ? Number(shockMatch[1]) : 0;
@@ -771,7 +771,7 @@
         var off = Math.max(0, 480 - work - idle);
         var rate = (work + idle) / 480 * 100;
         var shock = shockTotal && index < shockTotal ? 1 : 0;
-        return '<tr><td class="strong"><a class="metrics-vehicle-link" href="' + escapeHtml(detailHref(vehicle)) + '">' + escapeHtml(vehicle.model) + ' <span class="mute">' + escapeHtml(vehicle.vin) + '</span></a></td>'
+        return '<tr><td class="strong"><a class="metrics-vehicle-link" href="' + escapeHtml(detailHref(vehicle)) + '">' + escapeHtml(vehicle.model) + ' <span class="mute">' + escapeHtml(MIQCommon.vehicle.serial(vehicle.vin)) + '</span></a></td>'
           + '<td>' + escapeHtml(vehicle.type) + '</td><td class="r">' + formatMinutes(work) + '</td><td class="r">' + formatMinutes(idle) + '</td>'
           + '<td class="r">' + formatMinutes(off) + '</td><td class="r strong">' + window.MIQCommon.numbers.integer(rate) + '%</td><td class="c' + (shock ? ' strong' : ' mute') + '">' + shock + '</td></tr>';
       }).join('') : '<tr><td colspan="7">선택한 조건에 해당하는 차량이 없습니다.</td></tr>');
@@ -813,7 +813,7 @@
       renderSummary();
       renderTable();
       var selected = state.selection && state.selection.vehicle;
-      var label = selected ? selected.model + ' · ' + selected.vin : (state.selection && state.selection.label && state.selection.label !== '전체' ? state.selection.label : '전체차량');
+      var label = selected ? selected.model + ' · ' + MIQCommon.vehicle.serial(selected.vin) : (state.selection && state.selection.label && state.selection.label !== '전체' ? state.selection.label : '전체차량');
       Array.prototype.forEach.call(document.querySelectorAll('[data-lnb-label]'), function (element) { MIQCommon.view.set(element,"textContent",'- ' + label); });
       context.period = state.period;
       setQuery({ companyId: context.companyId, group: context.group, type: context.type, veh: context.veh, period: state.period, from: state.period === 'c' ? fromInput.value : null, to: state.period === 'c' ? toInput.value : null });
@@ -859,7 +859,7 @@
       var vehicle = vehicleByVin(vin);
       if (!identity || !vehicle) return;
       var modelText = identity.childNodes[0] ? identity.childNodes[0].nodeValue.trim() : vehicle.model;
-      MIQCommon.view.set(identity,"innerHTML",'<a class="metrics-vehicle-link" href="' + escapeHtml(detailHref(vehicle)) + '">' + escapeHtml(modelText || vehicle.model) + ' <span class="mute">' + escapeHtml(vehicle.vin) + '</span></a>');
+      MIQCommon.view.set(identity,"innerHTML",'<a class="metrics-vehicle-link" href="' + escapeHtml(detailHref(vehicle)) + '">' + escapeHtml(modelText || vehicle.model) + ' <span class="mute">' + escapeHtml(MIQCommon.vehicle.serial(vehicle.vin)) + '</span></a>');
     });
 
     document.getElementById('usageViewTabs').addEventListener('click', function (event) {

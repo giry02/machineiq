@@ -243,7 +243,7 @@
   function sortValue(vehicle,key){
     var value=periodValue(vehicle);
     switch(key){
-      case'vin':return vehicle.vin;
+      case'vin':return MIQCommon.vehicle.serial(vehicle.vin);
       case'group':return vehicle.group;
       case'type':return vehicle.type;
       case'cumKm':return vehicle.cumKm;
@@ -369,7 +369,7 @@
           + '<title>관심차량</title><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'
         : '';
       return '<tr class="vehicle-row" data-vin="'+escapeAttr(vehicle.vin)+'" style="--row-delay:'+(index*16)+'ms">'
-        +'<td><div class="vehicle-identity"><button type="button" class="row-expand" data-expand-vin="'+escapeAttr(vehicle.vin)+'" aria-expanded="'+(expanded?'true':'false')+'" aria-controls="'+detailId+'" aria-label="'+escapeAttr(vehicle.vin)+' 상세 '+(expanded?'접기':'펼치기')+'">'+(expanded?'−':'+')+'</button><span class="vehicle-identity__text"><a href="'+detailHref(vehicle)+'">'+connectionDot(vehicle)+'<span class="vehicle-vin">'+vehicle.vin+'</span>'+favoriteStar+'</a><span class="vehicle-model">'+vehicle.model+'</span></span></div></td>'
+        +'<td><div class="vehicle-identity"><button type="button" class="row-expand" data-expand-vin="'+escapeAttr(vehicle.vin)+'" aria-expanded="'+(expanded?'true':'false')+'" aria-controls="'+detailId+'" aria-label="'+escapeAttr(MIQCommon.vehicle.serial(vehicle.vin))+' 상세 '+(expanded?'접기':'펼치기')+'">'+(expanded?'−':'+')+'</button><span class="vehicle-identity__text"><a href="'+detailHref(vehicle)+'">'+connectionDot(vehicle)+'<span class="vehicle-vin">'+escapeAttr(MIQCommon.vehicle.serial(vehicle.vin))+'</span>'+favoriteStar+'</a><span class="vehicle-model">'+vehicle.model+'</span></span></div></td>'
         +'<td><span class="affiliation"><strong>'+vehicle.group+'</strong><span class="vehicle-type">'+vehicle.type+(vehicle.type==='리튬'?socHtml(vehicle):'')+'</span></span></td>'
         +'<td><span class="metric-pair"><span>거리 <strong>'+valueOrDash(vehicle.cumKm,' Km')+'</strong></span><span>시간 <strong>'+valueOrDash(vehicle.cumH,' H')+'</strong></span></span></td>'
         +'<td><span class="metric-pair"><span>거리 <strong>'+num(value.km,value.km<10?1:0)+' Km</strong></span><span>시간 <strong>'+hm(value.min)+'</strong></span></span></td>'
@@ -406,7 +406,7 @@
       var status=health(vehicle,value);
       return '<article class="priority-card" data-vin="'+escapeAttr(vehicle.vin)+'" style="--row-delay:'+(index*16)+'ms">'
         +'<div class="priority-card__head">'
-        +'<div class="priority-card__identity"><a href="'+detailHref(vehicle)+'">'+vehicle.vin+'</a><span class="model">'+vehicle.model+'</span><span class="type-badge">'+vehicle.type+'</span></div>'
+        +'<div class="priority-card__identity"><a href="'+detailHref(vehicle)+'">'+escapeAttr(MIQCommon.vehicle.serial(vehicle.vin))+'</a><span class="model">'+vehicle.model+'</span><span class="type-badge">'+vehicle.type+'</span></div>'
         +'<div class="priority-card__states"><span class="health-badge '+status.cls+'">'+status.text+'</span>'+connectionHtml(vehicle)+'<span class="priority-card__energy">잔여 에너지 <strong>'+energyText(vehicle)+'</strong></span></div>'
         +'</div>'
         +'<div class="priority-card__info">'
@@ -437,7 +437,7 @@
       {key:'company',label:currentCompanyId==='all'?'전체 업체':companyVehicle&&companyVehicle.companyName||'선택 업체'},
       {key:'group',label:state.sel&&state.sel.group||'전체 그룹'},
       {key:'type',label:state.sel&&state.sel.type||'전체 분류'},
-      {key:'vehicle',label:vehicle?vehicle.vin+' · '+vehicle.model:'전체 차량'}
+      {key:'vehicle',label:vehicle?MIQCommon.vehicle.serial(vehicle.vin)+' · '+vehicle.model:'전체 차량'}
     ];
     return{
       companyId:currentCompanyId,

@@ -14,7 +14,7 @@
   }
   function identity(vin, model, context) {
     // Keep .vin and b available to the existing transfer confirmation logic.
-    return '<span class="xfer__vehicle"><span class="vin">' + esc(vin) + '</span><small><b>' + esc(model) + '</b><span>' + esc(context) + '</span></small></span>';
+    return '<span class="xfer__vehicle"><span class="vin">' + esc(MIQCommon.vehicle.serial(vin)) + '</span><small><b>' + esc(model) + '</b><span>' + esc(context) + '</span></small></span>';
   }
   function enhanceGroup() {
     var host = document.getElementById('tabAssign'); if (!host) return;

@@ -40,11 +40,11 @@
     },
     vehicle: {
       title: '차량', titleEn: 'Vehicle',
-      searchPlaceholder: '차대번호 · 닉네임 · 그룹명 검색', searchFieldKo: '통합 검색어', searchFieldEn: 'query',
+      searchPlaceholder: '일련번호 · 닉네임 · 그룹명 검색', searchFieldKo: '통합 검색어', searchFieldEn: 'query',
       searchPlaceholderByRole: {
-        internal: '차대번호 · 기종 · 분류 검색',
-        dealer_owner: '차대번호 · 기종 · 분류 검색',
-        dealer_staff: '차대번호 · 기종 · 분류 검색'
+        internal: '일련번호 · 기종 · 분류 검색',
+        dealer_owner: '일련번호 · 기종 · 분류 검색',
+        dealer_staff: '일련번호 · 기종 · 분류 검색'
       },
       filters: [
         { key: 'vehicleGroup', label: '그룹', fieldKo: '그룹명', fieldEn: 'groupName', width: 150,

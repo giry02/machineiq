@@ -33,7 +33,7 @@
     var target=Object.assign({},scopeContext,{companyId:state.companyId,group:state.group,equipmentId:state.veh,type:''});
     if(!target.scopeSegments||!target.scopeSegments.length){
       var company=fleet.find(function(vehicle){return String(vehicle.companyId||'1933')===state.companyId;});
-      target.scopeSegments=[{key:'company',label:company&&company.companyName||state.companyId},{key:'group',label:state.group},{key:'vehicle',label:state.veh}];
+      target.scopeSegments=[{key:'company',label:company&&company.companyName||state.companyId},{key:'group',label:state.group},{key:'vehicle',label:MIQCommon.vehicle.serial(state.veh)}];
     }
     MIQ.renderScopeSummary(document.getElementById('lithiumListScope'),target,{countLabel:'차량',count:count,countUnit:'대',includeVehicle:true});
   }
@@ -54,9 +54,9 @@
     rows=pager.slice(rows);
     MIQCommon.view.set(tbody,"innerHTML",rows.length?rows.map(function(vehicle){
       var info=model.snapshot(vehicle),color=info.soc>=60?'#37b24d':info.soc>=30?'#f59f00':'#e03131';
-      var soc=info.soc===null?'<span class="li-list-unknown">수집 전</span>':'<div class="battery-graph mode-list" '+MIQCharts.tipAttrs(vehicle.vin+'\n배터리 잔량 (SOC) '+info.soc+'%')+'><div class="battery-graph__image"><div class="battery-graph__progress"><span class="battery-graph__bar" style="width:'+Math.max(0,Math.min(100,info.soc))+'%;background:'+color+'"></span></div></div><span class="battery-graph__text">'+info.soc+'%</span></div>';
+      var soc=info.soc===null?'<span class="li-list-unknown">수집 전</span>':'<div class="battery-graph mode-list" '+MIQCharts.tipAttrs(MIQCommon.vehicle.serial(vehicle.vin)+'\n배터리 잔량 (SOC) '+info.soc+'%')+'><div class="battery-graph__image"><div class="battery-graph__progress"><span class="battery-graph__bar" style="width:'+Math.max(0,Math.min(100,info.soc))+'%;background:'+color+'"></span></div></div><span class="battery-graph__text">'+info.soc+'%</span></div>';
       var status=[['온도',info.temperature],['충전',info.charge],['배터리',info.battery]].map(function(item){return '<div class="battery-status__item"><span class="battery-status__text">'+item[0]+'</span><strong class="battery-status__value '+(item[1]==='수집 전'?'is-unknown':item[1]!=='정상'?'is-warning':'')+'">'+item[1]+'</strong></div>';}).join('');
-      return '<tr data-vin="'+esc(vehicle.vin)+'"><td><a class="equipment-link" href="'+esc(detailHref(vehicle,params))+'">'+esc(vehicle.vin)+'</a><span class="li-list-model">'+esc(vehicle.model)+'</span></td><td class="c">'+soc+'</td><td class="c">'+(info.soh===null?'수집 전':info.soh+'%')+'</td><td class="c">'+hm(info.workMinutes)+'</td><td class="c">'+hm(info.chargeMinutes)+'</td><td class="c">'+smart(vehicle,info.known)+'</td><td><div class="battery-status mode-list"><div class="battery-status__group">'+status+'</div></div></td></tr>';
+      return '<tr data-vin="'+esc(vehicle.vin)+'"><td><a class="equipment-link" href="'+esc(detailHref(vehicle,params))+'">'+esc(MIQCommon.vehicle.serial(vehicle.vin))+'</a><span class="li-list-model">'+esc(vehicle.model)+'</span></td><td class="c">'+soc+'</td><td class="c">'+(info.soh===null?'수집 전':info.soh+'%')+'</td><td class="c">'+hm(info.workMinutes)+'</td><td class="c">'+hm(info.chargeMinutes)+'</td><td class="c">'+smart(vehicle,info.known)+'</td><td><div class="battery-status mode-list"><div class="battery-status__group">'+status+'</div></div></td></tr>';
     }).join(''):'<tr><td colspan="7" class="li-list-empty">조회 조건에 해당하는 리튬 차량이 없습니다.</td></tr>');
   }
   MIQCharts.bind(tbody);

@@ -36,7 +36,7 @@
       var vin = row && MIQCommon.view.call(row,"getAttribute",['data-vin']);
       var top = progress.querySelector('.progress__top');
       var values = top ? Array.prototype.map.call(top.children, text).join(' · ') : '';
-      set(gauge, [title, vin, values, text(progress.querySelector('.progress__context'))].filter(Boolean).join('\n'));
+      set(gauge, [title, MIQCommon.vehicle.serial(vin), values, text(progress.querySelector('.progress__context'))].filter(Boolean).join('\n'));
     });
   }
   enhance();

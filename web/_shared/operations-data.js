@@ -12,13 +12,14 @@
   var FUELS = ['LI', 'LA', 'LM'];
   var BASE_CODES = [ ['FBA32', 'B30S-7', 'MOTOR', 'LI'], ['FBA18', 'B18S-7', 'MOTOR', 'LA'], ['FDB30', 'D30S-9', 'ENGINE', 'LM'] ];
   function e(value) { return O.esc(value == null ? '' : String(value)); }
+  function vehicleSerial(row) { return MIQCommon.vehicle.serial(row.vin || '미등록'); }
   function pad(value) { return String(value).padStart(2, '0'); }
   function today() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
   function stamp() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 19).replace('T', ' '); }
   function dayOffset(day, count) { return new Date(Date.parse(day + 'T00:00:00Z') + count * 86400000).toISOString().slice(0, 10); }
   function uid(prefix) { serial += 1; return prefix + '-' + Date.now() + '-' + serial; }
   function same(a, b) { return String(a || '').trim().toUpperCase() === String(b || '').trim().toUpperCase(); }
-  function search(row, value, keys) { var q = value.trim().toLocaleLowerCase(); return !q || keys.some(function (key) { return String(row[key] || '').toLocaleLowerCase().indexOf(q) >= 0; }); }
+  function search(row, value, keys) { var q = value.trim().toLocaleLowerCase(); return !q || keys.some(function (key) { return (key === 'vin' ? vehicleSerial(row).toLocaleLowerCase().includes(MIQCommon.vehicle.serial(q)) : String(row[key] || '').toLocaleLowerCase().includes(q)); }); }
   function options(items, value, all) { return (all !== undefined ? '<option value="">' + e(all) + '</option>' : '') + items.map(function (item) { var key = Array.isArray(item) ? item[0] : item; var label = Array.isArray(item) ? item[1] : item; return '<option value="' + e(key) + '"' + (String(key) === String(value) ? ' selected' : '') + '>' + e(label) + '</option>'; }).join(''); }
   function field(label, input, full) { return '<label class="ops-field' + (full ? ' ops-field--full col-2' : '') + '"><span>' + e(label) + '</span>' + input + '</label>'; }
   function input(name, value, attributes) { return '<input class="inp" name="' + e(name) + '" value="' + e(value) + '" ' + (attributes || '') + '>'; }
@@ -78,7 +79,7 @@
       area.querySelector('form').addEventListener('submit', function (event) { event.preventDefault(); var form = event.currentTarget; Object.keys(filters).forEach(function (key) { filters[key] = formValue(form, key); }); renderTerminals(); });
       var clear = area.querySelector('[data-ops-bulk-clear]'); if (clear) clear.addEventListener('click', function () { bulkIds = null; renderTerminals(); });
       var rows = filtered().map(function (row) { return Object.assign({}, row, { company: row.company || '미배정', group: row.group || '미배정', status: tab === 'terminal' ? (row.registered ? '등록' : '미등록') : health(row), working: row.last.working || '—', gps: row.last.gps || '—', lithium: row.last.lithium || '—', lastError: row.last.error || '—', lithiumError: row.last.lithiumError || '—', mesStatus: row.mesReady ? '정상' : '확인 필요' }); });
-      var columns = [ { key: 'company', label: '업체' }, { key: 'group', label: '그룹' }, { key: 'terminalId', label: '단말 ID', render: function (row) { return '<button type="button" class="mm-cell-link ops-text-button" data-action="detail">' + e(row.terminalId) + '</button>'; } }, { key: 'vin', label: '차량 ID', render: function (row) { return e(row.vin || '미등록'); } }, { key: 'fuel', label: '연료' } ];
+      var columns = [ { key: 'company', label: '업체' }, { key: 'group', label: '그룹' }, { key: 'terminalId', label: '단말 ID', render: function (row) { return '<button type="button" class="mm-cell-link ops-text-button" data-action="detail">' + e(row.terminalId) + '</button>'; } }, { key: 'vin', label: '차량 ID', render: function (row) { return e(vehicleSerial(row)); }, exportValue: vehicleSerial }, { key: 'fuel', label: '연료' } ];
       if (tab === 'latest') columns = columns.concat([ { key: 'status', label: '운행 수집 상태' }, { key: 'working', label: '운행 수집일시' }, { key: 'gps', label: 'GPS 수집일시' }, { key: 'lithium', label: '리튬 수집일시' }, { key: 'lastError', label: '차량 에러 수집일시' }, { key: 'lithiumError', label: '리튬 에러 수집일시' }, { key: 'eaiAt', label: 'EAI 확인일시', render: function (row) { return e(row.eaiAt || '—'); } } ]);
       else columns = columns.concat([ { key: 'status', label: '등록 상태' }, { key: 'mesStatus', label: 'MES 상태' }, { key: 'eaiAt', label: 'EAI 확인일시', render: function (row) { return e(row.eaiAt || '—'); } }, { key: 'manage', label: '관리', className: 'c', sortable: false, export: false, render: function () { return button('detail', '상세 / MES 조회'); } } ]);
       var host = ctx.el.querySelector('[data-ops-table]');
@@ -108,7 +109,7 @@
     function terminalModal(recordId) {
       var row = terminals().filter(function (item) { return item.id === recordId; })[0]; if (!row) return;
       var id = uid('opsTerminal'), checked = false, canRegister = false;
-      var body = '<div id="' + id + '">' + dl([ ['단말 ID', row.terminalId], ['차량 ID', row.vin || '미등록'], ['업체 / 그룹', (row.company || '미배정') + ' / ' + (row.group || '미배정')], ['장비코드 / 차종', row.equipmentCode + ' / ' + row.model], ['등록 상태', row.registered ? '등록' : '미등록'] ]) + '<div class="ops-inline-actions">' + button('mes', 'MES 조회', true, 'data-ops-mes') + '</div><p class="ops-inline-message" data-ops-mes-result role="status">MES 조회 후 등록 가능 여부를 확인해 주세요.</p>' + dl(TYPES.map(function (type) { return [type[1] + ' 최종 수집', row.last[type[0]]]; })) + (row.registered ? '' : '<div class="form-grid ops-form-grid">' + field('등록 업체', select('company', COMPANIES, COMPANIES[0])) + field('등록 그룹', select('group', GROUPS, GROUPS[0])) + '</div>') + '</div>';
+      var body = '<div id="' + id + '">' + dl([ ['단말 ID', row.terminalId], ['차량 ID', vehicleSerial(row)], ['업체 / 그룹', (row.company || '미배정') + ' / ' + (row.group || '미배정')], ['장비코드 / 차종', row.equipmentCode + ' / ' + row.model], ['등록 상태', row.registered ? '등록' : '미등록'] ]) + '<div class="ops-inline-actions">' + button('mes', 'MES 조회', true, 'data-ops-mes') + '</div><p class="ops-inline-message" data-ops-mes-result role="status">MES 조회 후 등록 가능 여부를 확인해 주세요.</p>' + dl(TYPES.map(function (type) { return [type[1] + ' 최종 수집', row.last[type[0]]]; })) + (row.registered ? '' : '<div class="form-grid ops-form-grid">' + field('등록 업체', select('company', COMPANIES, COMPANIES[0])) + field('등록 그룹', select('group', GROUPS, GROUPS[0])) + '</div>') + '</div>';
       O.modal({ title: '단말 상세', body: body, wide: true, submitLabel: row.registered ? '닫기' : '장비 등록', onSubmit: function (form, close) {
         if (row.registered) { close(); return; }
         if (!checked || !canRegister) { O.notify(checked ? 'MES 상태와 장비코드를 확인한 뒤 등록해 주세요.' : 'MES 조회를 먼저 진행해 주세요.'); return; }
@@ -159,7 +160,7 @@
       columns = columns.concat(extra.map(function (item) { return { key: item[0], label: item[1] }; }), [{ key: 'detail', label: '상세', className: 'c', sortable: false, export: false, render: function () { return button('raw-detail', '보기'); } }]);
       O.grid(ctx.el.querySelector('[data-ops-table]'), { rows: rawRows(), columns: columns, pageSize: 15, defaultSort: { key: 'time', dir: 'desc' }, emptyText: '선택한 단말·데이터 종류·기간에 수집된 기록이 없습니다.', onAction: function (action, row) {
         if (action !== 'raw-detail' || !row) return;
-        O.modal({ title: '수집 데이터 상세', body: dl([['데이터 종류', row.kindName]].concat(columns.filter(function (col) { return col.key !== 'detail'; }).map(function (col) { return [col.label, row[col.key]]; }))), submitLabel: '닫기', onSubmit: function (form, close) { close(); } });
+        O.modal({ title: '수집 데이터 상세', body: dl([['데이터 종류', row.kindName]].concat(columns.filter(function (col) { return col.key !== 'detail'; }).map(function (col) { return [col.label, col.key === 'vin' ? vehicleSerial(row) : row[col.key]]; }))), submitLabel: '닫기', onSubmit: function (form, close) { close(); } });
       } });
     }
     render();

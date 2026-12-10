@@ -549,6 +549,11 @@
   /* ── 요구사항 반영 공통 조회 대상 ──
      운영 화면에서 사용 중인 GNB 바로 아래의 업체/차량 선택 구조를 재사용한다.
      로그인 이전 화면에는 표시하지 않으며, 상세검색은 명시적으로 펼쳤을 때만 노출한다. */
+  function matchesVehicleSearch(serial, suffix, query) {
+    return (serial + suffix).toLowerCase().indexOf(query) > -1 ||
+      (MIQCommon.vehicle.serial(serial) + suffix).toLowerCase().indexOf(MIQCommon.vehicle.serial(query)) > -1;
+  }
+
   function renderLegacyTargetSelector() {
     if (!document.querySelector('.gnb')) return;
     if (MIQCommon.view.call(body,"getAttribute",['data-target-selector']) === 'none') return;
@@ -614,9 +619,9 @@
       if (!vehicles.some(function (item) { return item[0] === scopedVehicle; })) scopedVehicle = scopedVehicleByPage[ACTSUB];
     }
 
-    function options(items, selected) {
+    function options(items, selected, serialLabels) {
       return items.map(function (item) {
-        return '<option value="' + item[0] + '"' + (item[0] === selected ? ' selected' : '') + '>' + item[1] + '</option>';
+        return '<option value="' + item[0] + '"' + (item[0] === selected ? ' selected' : '') + '>' + (serialLabels ? MIQCommon.vehicle.serial(item[0]) + item[1].slice(item[0].length) : item[1]) + '</option>';
       }).join('');
     }
 
@@ -636,7 +641,7 @@
     MIQCommon.view.set(wrap,"innerHTML",'<div class="miq-target-selector__row">' +
         '<strong>조회 대상</strong>' +
         '<label>업체 <select data-target-company>' + options(companies, queryCompany) + '</select></label>' +
-        '<label>차량 <select data-target-vehicle>' + (isVehicleScoped ? '' : '<option value="">차량을 선택하세요</option>') + options(vehicles, scopedVehicle) + '</select></label>' +
+        '<label>차량 <select data-target-vehicle>' + (isVehicleScoped ? '' : '<option value="">차량을 선택하세요</option>') + options(vehicles, scopedVehicle, true) + '</select></label>' +
         '<span class="miq-target-selector__current" data-target-current></span>' +
         '<button type="button" class="miq-target-selector__detail" data-target-detail aria-expanded="false">' +
           '<svg class="miq-target-selector__detail-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>' +
@@ -692,13 +697,13 @@
         MIQCommon.view.set(results,"innerHTML",'<p class="miq-target-selector__result-guide">차량번호를 5자 이상 입력해 주세요.</p>');
         return;
       }
-      var found = vehicles.filter(function (item) { return item[1].toLowerCase().indexOf(q) > -1; });
+      var found = vehicles.filter(function (item) { return matchesVehicleSearch(item[0], item[1].slice(item[0].length), q); });
       MIQCommon.view.set(resultCount,"textContent",'검색 결과 ' + found.length + '대');
       MIQCommon.view.set(results,"innerHTML",found.length ? found.map(function (item) {
         var parts = item[1].split(' · ');
         var model = parts[1] || '-';
         var power = /^B/i.test(model) ? '리튬' : (/^D/i.test(model) ? '엔진' : '-');
-        return '<button type="button" data-result-vehicle="' + item[0] + '"><strong>' + item[0] + '</strong><span>(주)세종물류중부지점 · ' + model + ' · ' + power + '</span></button>';
+        return '<button type="button" data-result-vehicle="' + item[0] + '"><strong>' + MIQCommon.vehicle.serial(item[0]) + '</strong><span>(주)세종물류중부지점 · ' + model + ' · ' + power + '</span></button>';
       }).join('') : '<p class="miq-target-selector__result-guide">일치하는 차량이 없습니다.</p>');
     }
 
@@ -1047,7 +1052,7 @@
         var requiredVehicles = rowsFor(state.companyId, roleTargetPolicy.hideGroup ? '' : state.group, state.type, vehiclePool);
         if (!vehicleByVin(state.vin, requiredVehicles)) state.vin = requiredVehicles.length ? requiredVehicles[0].vin : '';
         setOptions(vehicle, requiredVehicles.map(function (item) {
-          return { value: item.vin, label: item.vin + ' · ' + item.model, rawLabel: item.vin };
+          return { value: item.vin, label: MIQCommon.vehicle.serial(item.vin) + ' · ' + item.model, rawLabel: MIQCommon.vehicle.serial(item.vin) };
         }), state.vin);
 
         var requiredVehicle = vehicleByVin(state.vin, requiredVehicles);
@@ -1091,9 +1096,9 @@
       var availableVehicles = profile === 'vehicle' ? vehiclePool : rowsFor(state.companyId, state.group, state.type, fleet);
       var vehicleOptions = profile === 'vehicle' ? [] : [{ value: '', label: countLabel('전체 차량', availableVehicles.length), rawLabel: '전체 차량' }];
       vehicleOptions = vehicleOptions.concat(availableVehicles.map(function (item) {
-        return { value: item.vin, label: item.vin + ' · ' + item.model, rawLabel: item.vin };
+        return { value: item.vin, label: MIQCommon.vehicle.serial(item.vin) + ' · ' + item.model, rawLabel: MIQCommon.vehicle.serial(item.vin) };
       }));
-      if (hasServiceHistoryVin()) vehicleOptions.push({ value: state.vin, label: state.vin, rawLabel: state.vin });
+      if (hasServiceHistoryVin()) vehicleOptions.push({ value: state.vin, label: MIQCommon.vehicle.serial(state.vin), rawLabel: MIQCommon.vehicle.serial(state.vin) });
       setOptions(vehicle, vehicleOptions, state.vin);
     }
 
@@ -1105,7 +1110,7 @@
         : (selectedCompany && selectedCompany.name) || (selectedVehicle && selectedVehicle.companyName) || '선택 업체';
       var groupName = roleTargetPolicy.group || (roleTargetPolicy.hideGroup ? '' : (state.group || '전체 그룹'));
       var typeName = state.type || '전체 분류';
-      var vehicleName = selectedVehicle ? selectedVehicle.vin + ' · ' + selectedVehicle.model : hasServiceHistoryVin() ? state.vin : '전체 차량';
+      var vehicleName = selectedVehicle ? MIQCommon.vehicle.serial(selectedVehicle.vin) + ' · ' + selectedVehicle.model : hasServiceHistoryVin() ? MIQCommon.vehicle.serial(state.vin) : '전체 차량';
       var scopeSegments = [];
       if (!roleTargetPolicy.hideCompany) scopeSegments.push({ key: 'company', label: companyName });
       if (!roleTargetPolicy.hideGroup) scopeSegments.push({ key: 'group', label: groupName });
@@ -1234,7 +1239,7 @@
         return;
       }
       var searchPool = profile === 'vehicle' ? vehiclePool : fleet;
-      var found = searchPool.filter(function (item) { return (item.vin + ' ' + item.model).toLowerCase().indexOf(q) > -1; });
+      var found = searchPool.filter(function (item) { return matchesVehicleSearch(item.vin, ' ' + item.model, q); });
       MIQCommon.view.set(resultCount,"textContent",'검색 결과 ' + found.length + '대');
       MIQCommon.view.set(results,"textContent",'');
       if (!found.length) {
@@ -1251,7 +1256,7 @@
         var meta = document.createElement('span');
         button.type = 'button';
         MIQCommon.view.call(button,"setAttribute",['data-result-vehicle',item.vin]);
-        MIQCommon.view.set(vin,"textContent",item.vin);
+        MIQCommon.view.set(vin,"textContent",MIQCommon.vehicle.serial(item.vin));
         MIQCommon.view.set(meta,"textContent",(companyMeta ? companyMeta.name : item.companyName) + ' · ' + item.model + ' · ' + item.type);
         button.appendChild(vin);
         button.appendChild(meta);
