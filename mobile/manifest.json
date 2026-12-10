@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-10-mobile-serial-display",
+  "revision": "2026-12-11-mobile-registration-auto-hyphen",
   "entry": "login.html",
   "includeArchives": false,
   "mapMode": "embedded-google",
@@ -7,7 +7,7 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "158bd210b8230c6a5f66953175474cc515e87a0892e6b31232f8ab6df1d77169"
+      "sha256": "e94d4d882ee07ee11f48201cf61be638d0ab43eb05e86363e03a2ebace6578f8"
     },
     {
       "path": "customer.js",
@@ -15,7 +15,7 @@
     },
     {
       "path": "customer.css",
-      "sha256": "da4600a9a734d0c8e47a3dc5c495b3470df0f9bf3651ee924ab4b1f06c5b0cc2"
+      "sha256": "6ac101da7aae600518e2cb6116eb647f86a2747590d2ca11a475469977072437"
     },
     {
       "path": "auth-common.js",
@@ -43,7 +43,7 @@
     },
     {
       "path": "login.html",
-      "sha256": "24b8939952024b3bf46c8f9224b025372e66c97178c8ee96273c2de14d98a336"
+      "sha256": "4f8b63dd5a31c76538d44e153ffe9e3292c3b3fa44b2b262fb80b110d9d9f65d"
     },
     {
       "path": "mobile-legal.css",
@@ -63,7 +63,7 @@
     },
     {
       "path": "signup.html",
-      "sha256": "4f8f5536b5210a0eb45b10a66dde6154c3b05908642e1c7a9042288288744c0e"
+      "sha256": "5dc7e8ec34264a9133629f8b9b20b27fbd3a08256771e92ec45684d30f75d80b"
     },
     {
       "path": "signup.js",
@@ -99,11 +99,11 @@
     },
     {
       "path": "vehicle-registration.js",
-      "sha256": "24a0bed30f9771c241737d6006a13dad59d0bc0f10db4fb3887b684898adfeb3"
+      "sha256": "020be7a9e8fd8e1c118ebcfbb4a7fb20d30d20b66bcdb782c6030dbf208f376e"
     },
     {
       "path": "onboarding.js",
-      "sha256": "c66fbf8f39b7db959f49efa6c4b7f868362fdec9cf6d23ce3d62510e9871f8c8"
+      "sha256": "12bf8d5e5d21728d653fe07fc6ee59be9a47cf05dbee77736a0b8b2d568e7890"
     },
     {
       "path": "location-map.js",
@@ -160,6 +160,10 @@
     {
       "path": "assets/favicon.ico",
       "sha256": "7ee3a7570075c8f3ec718a0a8a361e9f88af2942bb652de4aa980b7e746770c3"
+    },
+    {
+      "path": "assets/vehicle-registration-nameplate.png",
+      "sha256": "9b88c8972b0179b8bdc96d93b5cd0c778ad162b796f3d7b0ea9ea20a09c2d700"
     },
     {
       "path": "assets/local-fonts.css",

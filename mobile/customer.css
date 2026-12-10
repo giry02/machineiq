@@ -586,6 +586,13 @@ body.customer-prototype:has(.location-dialog[open]) { overflow:hidden; }
 .customer-prototype .registration-input-row { display:flex; align-items:stretch; gap:8px; }
 .customer-prototype .registration-input-row input { min-width:0; width:100%; flex:1; height:44px; padding:0 10px; border:1px solid var(--linq-color-border); border-radius:var(--linq-radius-control); background:var(--linq-color-surface); color:var(--linq-color-text); font:inherit; font-size:14px; }
 .customer-prototype .registration-input-row .registration-scan-button { display:flex; align-items:center; justify-content:center; gap:4px; flex:0 0 92px; min-height:44px; padding:0 8px; white-space:nowrap; }
+.customer-prototype .registration-nameplate { margin:10px 0 0; }
+.customer-prototype .registration-nameplate-image {
+  width:100%; max-width:498px; aspect-ratio:498 / 83;
+  /* Shared 510×101 source: show only the 498×83 plate at (5, 6). */
+  background:url('./assets/vehicle-registration-nameplate.png') 41.666667% 33.333333% / 102.409639% 121.686747% no-repeat;
+}
+.customer-prototype .registration-nameplate figcaption { margin:6px 0 0; }
 .customer-prototype .registration-scan-button svg { width:18px; height:18px; }
 .customer-prototype .registration-result .detail-definition dd { overflow-wrap:anywhere; }
 .customer-prototype .vehicle-registration form > .report-primary-action { margin:16px 0 0; }

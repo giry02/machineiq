@@ -25,11 +25,12 @@
         const data=read();
         if(!data?.active||data.profile.role!=='customer_owner'||!record||typeof record!=='object'||Array.isArray(record)||typeof record.vehicle!=='string')return false;
         const vehicle=serial(record.vehicle),requests=Array.isArray(data.requests)?data.requests:[];
+        const equipmentNumber=typeof record.equipmentNumber==='string'?record.equipmentNumber.trim():'';
         // Keep legacy records intact. All retained statuses block the same serial;
         // rejection/reapplication policy and concurrent requests remain server work.
-        if(!vehicle||requests.some(item=>serial(item?.vehicle)===vehicle))return false;
+        if(!vehicle||requests.some(item=>serial(item?.vehicle)===vehicle||serial(item?.equipmentNumber||item?.vehicle)===serial(equipmentNumber||vehicle)))return false;
         const request={
-          id:String(record.id??''),vehicle,model:String(record.model??''),dealer:String(record.dealer??''),
+          id:String(record.id??''),vehicle,...(equipmentNumber?{equipmentNumber}:{}),model:String(record.model??''),dealer:String(record.dealer??''),
           ...(record.dealerId===undefined?{}:{dealerId:String(record.dealerId??'')}),
           role:data.profile.role,status:'REQ',requestedBy:data.profile.name,requestedById:data.profile.userId,
           registeredAt:String(record.registeredAt??''),processedAt:'',processedBy:'',
