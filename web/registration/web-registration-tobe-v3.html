@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script src="../_shared/common-logic.js?v=0841fd3d4345"></script>
-<script src="../_shared/i18n/messages-en.js?v=fcdaf114f9bb"></script>
+<script src="../_shared/i18n/messages-en.js?v=4cdf12c61f10"></script>
 <script src="../_shared/i18n/runtime.js?v=ab757e536340"></script>
 <link rel="stylesheet" href="../_shared/i18n/layout.css?v=9e980f3cddea"/>
 
@@ -31,10 +31,8 @@
   #registrationIdentityDialog::backdrop { background: rgba(0, 0, 0, 0.45); }
   #registrationIdentityDialog .aae-card__head { margin-bottom: 12px; }
   #registrationIdentityDescription { margin: 0; line-height: 1.6; }
-  #registrationIdentityDialog .aae-check,
   #registrationIdentityDialog .aae-alert,
   #registrationIdentityDialog .aae-actions { margin-top: 16px; }
-  #registrationIdentityConsent { flex: none; }
 </style>
 </head>
 <body data-shell="none" data-variant="tobe" data-base="../" data-auth-page="registration" data-registration-mode="web">
@@ -190,17 +188,13 @@
         </form>
         <dialog class="aae-card aae-card__body" id="registrationIdentityDialog" aria-labelledby="registrationIdentityTitle" aria-describedby="registrationIdentityDescription">
           <div class="aae-card__head">
-            <h2 class="aae-card__title" id="registrationIdentityTitle">본인인증</h2>
+            <h2 class="aae-card__title" id="registrationIdentityTitle" data-i18n-key="signup.identityNotice">본인인증 안내</h2>
           </div>
-          <p id="registrationIdentityDescription" data-i18n-key="signup.identityRequired">만 14세 이상만 회원가입이 가능합니다. 본인인증으로 가입 가능 연령을 확인합니다.</p>
-          <label class="aae-check">
-            <input id="registrationIdentityConsent" type="checkbox" autofocus/>
-            <span data-i18n-key="signup.identityConsent">안내 내용을 확인했으며, 본인인증에 동의합니다.</span>
-          </label>
+          <p id="registrationIdentityDescription" data-i18n-key="signup.identityRequired">대한민국 「개인정보 보호법」에 의거하여 아동의 개인정보를 보호하고 있으며, 본 서비스는 만 14세 이상만 회원가입할 수 있습니다. 번거로우시겠지만, 가입 가능 연령을 확인하기 위해 본인인증을 진행해 주세요.</p>
           <div class="aae-alert" id="registrationIdentityStatus" role="status" aria-live="polite" hidden></div>
           <div class="aae-actions">
             <button class="aae-button" id="registrationIdentityCancel" type="button">취소</button>
-            <button class="aae-button aae-button--primary" id="registrationIdentityConfirm" type="button" disabled>확인</button>
+            <button class="aae-button aae-button--primary" id="registrationIdentityConfirm" type="button" autofocus>확인</button>
           </div>
         </dialog>
       </section>
@@ -210,6 +204,6 @@
 <script src="../_shared/prelogin-shell.js?v=6953254cd6f4"></script>
 <script src="../_shared/registration-terms-data.js?v=635b9de6a32a"></script>
 <script src="../_shared/registration-terms.js?v=6dc6f339a0df"></script>
-<script src="../_shared/auth-account-enhancements.js?v=8c2a53137211"></script>
+<script src="../_shared/auth-account-enhancements.js?v=cefbc6716e58"></script>
 </body>
 </html>
