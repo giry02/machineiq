@@ -1,7 +1,7 @@
 // Local registration preview. No API request, fleet mutation, or persistent storage.
 (function(root){
   'use strict';
-  const fields={vehicle:'차량 시리얼번호'};
+  const fields={vehicle:'차량 일련번호'};
   const catalog=Object.freeze({
     vehicles:[{serial:'FBA32_LOCAL_001',model:'B30S-7',dealerId:'local-a'},{serial:'FBA32_LOCAL_002',model:'B30S-7',dealerId:'local-b'},{serial:'FBA32_LOCAL_USED',model:'B30S-7',dealerId:'local-a',registered:true}],
     dealers:{'local-a':'로컬 확인 딜러 A','local-b':'로컬 확인 딜러 B'}
@@ -13,9 +13,9 @@
   const duplicate=(vehicle,records)=>Array.isArray(records)&&records.some(item=>normalize(item?.vehicle)===normalize(vehicle));
   function lookup(vehicle,records=[]){
     vehicle=normalize(vehicle);
-    if(!valid(vehicle))return {error:'차량 시리얼번호를 확인해 주세요. 영문·숫자·밑줄·하이픈 3~64자로 입력합니다.'};
+    if(!valid(vehicle))return {error:'차량 일련번호를 확인해 주세요. 영문·숫자·밑줄·하이픈 3~64자로 입력합니다.'};
     const v=catalog.vehicles.find(item=>item.serial===vehicle);
-    if(!v)return {error:'차량 정보를 찾을 수 없습니다. 시리얼번호를 확인해 주세요.'};
+    if(!v)return {error:'차량 정보를 찾을 수 없습니다. 일련번호를 확인해 주세요.'};
     if(v.registered)return {error:'이미 등록된 차량입니다. 기존 등록 정보를 확인해 주세요.'};
     if(duplicate(vehicle,records))return {error:'이미 신청한 차량입니다. 기존 신청 정보를 확인해 주세요.'};
     return {vehicle,model:v.model,dealer:catalog.dealers[v.dealerId],dealerId:v.dealerId};
@@ -24,7 +24,7 @@
   // values remain examples; retained requests and registered fixtures still block.
   function preview(vehicle,records=[]){
     vehicle=String(vehicle??'').trim();
-    if(!vehicle)return {error:'차량 시리얼번호를 입력해 주세요.',field:'vehicle'};
+    if(!vehicle)return {error:'차량 일련번호를 입력해 주세요.',field:'vehicle'};
     if(duplicate(vehicle,records))return {error:'이미 신청한 차량입니다. 기존 신청 정보를 확인해 주세요.',field:'vehicle'};
     const v=catalog.vehicles.find(item=>item.serial===normalize(vehicle));
     if(v?.registered)return {error:'이미 등록된 차량입니다. 기존 등록 정보를 확인해 주세요.',field:'vehicle'};
@@ -46,7 +46,7 @@
   const records=()=>root.CustomerOnboarding?.current()?(root.CustomerOnboarding.requests?.()||[]):previewRequests;
   const active=()=>!!$('#vehicle-registration-form');
   const definition=rows=>'<dl class="detail-definition">'+rows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value||'—')}</dd></div>`).join('')+'</dl>';
-  const details=r=>definition([['차량 시리얼번호',r.vehicle],['기종',r.model],['담당 딜러',r.dealer]]);
+  const details=r=>definition([['차량 일련번호',r.vehicle],['기종',r.model],['담당 딜러',r.dealer]]);
   function enter(context){
     role=context.role;
     const key=identity();
@@ -74,7 +74,7 @@
     enter(context);
     if(!canRequest())return '<div class="vehicle-registration" data-screen-id="LQ-MGT-008"><div class="snapshot"><h1>차량 등록</h1></div><section class="detail-card"><h2>차량 등록 신청은 고객 대표만 가능합니다.</h2><p class="source-note">소속 업체 대표에게 차량 등록을 요청해 주세요.</p></section></div>';
     const input=(key)=>`<label class="registration-field" for="registration-${key}"><strong>${fields[key]} <span aria-hidden="true">*</span></strong><span class="registration-input-row"><input id="registration-${key}" name="${key}" type="text" value="${esc(draft[key])}" placeholder="${fields[key]} 입력" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${fields[key]}" aria-required="true">${root.CustomerRegistrationScanner?.button(key)||`<button type="button" class="detail-secondary-button registration-scan-button" data-registration-scan="${key}" aria-label="${fields[key]} QR 촬영"><i data-lucide="scan-line" aria-hidden="true"></i>QR 촬영</button>`}</span></label>`;
-    return `<div class="vehicle-registration" data-screen-id="LQ-MGT-008"><div class="snapshot"><h1>차량 등록</h1></div><form id="vehicle-registration-form" class="detail-card" novalidate><h2>차량 정보</h2><p class="source-note">차량 시리얼번호를 입력하고 조회해 주세요.</p>${input('vehicle')}<button type="submit" class="report-primary-action" data-registration-lookup>조회</button></form><div id="vehicle-registration-result" aria-live="polite">${resultMarkup()}</div></div>`;
+    return `<div class="vehicle-registration" data-screen-id="LQ-MGT-008"><div class="snapshot"><h1>차량 등록</h1></div><form id="vehicle-registration-form" class="detail-card" novalidate><h2>차량 정보</h2><p class="source-note">차량 일련번호를 입력하고 조회해 주세요.</p>${input('vehicle')}<button type="submit" class="report-primary-action" data-registration-lookup>조회</button></form><div id="vehicle-registration-result" aria-live="polite">${resultMarkup()}</div></div>`;
   }
   doc.addEventListener('input',e=>{if(e.isComposing)return;const key=e.target.name;if(e.target.form?.id==='vehicle-registration-form'&&Object.hasOwn(fields,key))set(key,e.target.value);});
   doc.addEventListener('compositionend',e=>{if(e.target.form?.id==='vehicle-registration-form')set(e.target.name,e.target.value);});

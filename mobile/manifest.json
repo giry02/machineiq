@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-10-mobile-pass-step2",
+  "revision": "2026-12-10-mobile-registration-number-copy",
   "entry": "login.html",
   "includeArchives": false,
   "mapMode": "embedded-google",
@@ -7,11 +7,11 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "9f488939afc8a24d56eec413e50743cb4281733994c50ec8ef5255ef5f1aaf63"
+      "sha256": "2a6dbd781276b6ca4b5fe56c7cd04aa21cd655cfbd274c31443598d56e97deb2"
     },
     {
       "path": "customer.js",
-      "sha256": "dfef818dd9af58b2c0e48f4fc93a6edfb9b9ff9c3f6158969756c70e3566a034"
+      "sha256": "8a97d96994daad9e69bbf4c8c3f8b5a8023a5c267c51f62e7a777632b6b2d926"
     },
     {
       "path": "customer.css",
@@ -99,7 +99,7 @@
     },
     {
       "path": "vehicle-registration.js",
-      "sha256": "ddd951c76f49b9904e645dc27a7d4bbf45211c34b99ff2955320995ec8cf995d"
+      "sha256": "4bb8c442d6098b93deafad3e43411bd77b5592e218dc611ef7e3161f7fde3573"
     },
     {
       "path": "onboarding.js",
@@ -947,7 +947,7 @@
     },
     {
       "path": "tests/settings-preview.cjs",
-      "sha256": "aa5c591000545a066a9440315cde85a55c624add6fc4d9df5d95d1cd04c5291e"
+      "sha256": "7268310cee8bdfda944f45f748e8e26df7d79d04f6508b4efcfdf28ad07c8561"
     },
     {
       "path": "tests/signup-phone-layout.cjs",

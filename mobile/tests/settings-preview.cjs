@@ -42,6 +42,8 @@ function noMutation(h,url){
 let cases=0;
 for(const role of ['customer_owner','customer_staff'])for(const route of ['settings','account']){
   const h=harness('#'+route+'?role='+role),html=h.html(),label=role==='customer_owner'?'고객사 전체 탈퇴':'직원 탈퇴';
+  assert.equal(html.includes('<small>차량 일련번호로 조회·신청</small>'),role==='customer_owner');
+  assert.doesNotMatch(html,/시리얼\s*번호/);
   const account=html.match(/<section class="detail-card" data-screen-id="LQ-ACC-001">[\s\S]*?<\/section>/)?.[0];
   assert(account&&account.includes('<h2>내 정보</h2>'));
   assert.doesNotMatch(account,/<button|내 정보 수정/,'Keep the existing definition-only account card');
