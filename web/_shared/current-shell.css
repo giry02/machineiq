@@ -1060,7 +1060,7 @@ body.miq-current-shell .miq-page-foot__links,
 body.miq-current-shell .miq-page-foot__help { display: flex; align-items: center; }
 body.miq-current-shell .miq-page-foot__brand img { width: 128px; height: 34px; object-fit: contain; object-position: left center; }
 body.miq-current-shell .miq-page-foot__links { flex-wrap: wrap; gap: 10px 18px; font-size: 13px; }
-body.miq-current-shell .miq-page-foot__links > button { appearance: none; background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; font-weight: 700; line-height: inherit; text-align: start; cursor: pointer; }
+body.miq-current-shell .miq-page-foot__links > button { appearance: none; background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; font-weight: 700; line-height: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 body.miq-current-shell .miq-page-foot__links > button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 body.miq-current-shell .miq-page-foot__links small { flex-basis: 100%; margin-top: 5px; }
 body.miq-current-shell .miq-page-foot__help { align-items: flex-start; flex-direction: column; padding-left: 50px; font-size: 13px; }
