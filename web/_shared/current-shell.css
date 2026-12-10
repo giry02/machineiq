@@ -86,6 +86,21 @@ body.miq-current-shell .gnb__item > a {
 }
 body.miq-current-shell .gnb__item.active > a { color: #fff; }
 body.miq-current-shell .gnb__item.active > a::after { display: none; }
+.gnb__pending-count {
+  flex: none;
+  box-sizing: border-box;
+  min-width: 18px;
+  margin-inline-start: 4px;
+  padding-inline: 3px;
+  border-radius: 999px;
+  background: #fff;
+  color: #a62500;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 body.miq-current-shell .gnb__sub { display: none !important; }
 body.miq-current-shell .gnb__mega {
   position: absolute;

@@ -18,19 +18,6 @@
   }
   var common = window.MIQCommon;
   var norm = common.search.normalize;
-  function currentDemoRequests(legacy, ageDays) {
-    return legacy.map(function (record, index) {
-      var date = common.dates.addDays(common.dates.today(), -ageDays[index]);
-      var registered = common.dates.format(date) + record.registered.slice(10);
-      var processed = '';
-      if (record.processed) {
-        var elapsed = Date.parse(record.processed.replace(' ', 'T')) - Date.parse(record.registered.replace(' ', 'T'));
-        var completed = new Date(Date.parse(registered.replace(' ', 'T')) + elapsed);
-        processed = common.dates.format(completed) + ' ' + String(completed.getHours()).padStart(2, '0') + ':' + String(completed.getMinutes()).padStart(2, '0');
-      }
-      return Object.assign({}, record, { registered: registered, processed: processed, demoDateRevision: '20260915-current' });
-    });
-  }
   function initRequestPeriod(onChange) {
     var control = document.querySelector('[data-request-period-control]');
     control.addEventListener('click', function (event) {
@@ -663,10 +650,8 @@
       location.href = managementHeader.withRole('../Mgmt%20Vehicle/mgmt-vehicle-tobe.html', values);
     });
     var explicitCompany = query.get('company') || '';
-    var principals = {
-      dealer_owner: 'dealer.park@sejonglog.co.kr', dealer_staff: 'staff.jung@sejonglog.co.kr',
-      customer_owner: 'leader.yoon@customer.co.kr', customer_staff: 'user.oh@customer.co.kr'
-    };
+    var requestStore = window.MIQManagementRequests;
+    var principals = requestStore.principals;
     var scopeLabels = {
       internal: '전체 업체', dealer_owner: '관리 고객사', dealer_staff: '담당 고객사',
       customer_owner: '', customer_staff: ''
@@ -756,50 +741,16 @@
     var modalUserRequests = [];
     var modalUserDecision = 'APRV';
     var userRequestModalTrigger = null;
-    var USER_REQUEST_STORAGE_KEY = 'linq.management.userRequests.v2';
     var USER_REQUEST_REFERENCE = nowText();
     var USER_REQUEST_STATUS = {
       REQ: { label: '신청', cls: 'warn' },
       APRV: { label: '승인', cls: 'ok' },
       RJCT: { label: '반려', cls: 'bad' }
     };
-    function seedUserRequests() {
-      return [
-        { id:'UR-20260706-01', email:'kim.jh@sejong.co.kr', name:'김지훈', role:'고객 직원', company:'(주)세종물류중부지점', phone:'010-****-4821', registered:'2026-07-06 09:41', processed:'', status:'REQ', processor:'', processorRole:'', reason:'', approverId:principals.customer_owner, group:'' },
-        { id:'UR-20260705-01', email:'park.sy@sejong.co.kr', name:'박서연', role:'딜러 직원', company:'세종모터스', phone:'010-****-5720', registered:'2026-07-05 16:22', processed:'', status:'REQ', processor:'', processorRole:'', reason:'', approverId:principals.dealer_owner, group:'전체' },
-        { id:'UR-20260703-01', email:'ceo@daeyoung-eng.co.kr', name:'정대영', role:'딜러 대표', company:'대영엔지니어링(주)', phone:'010-****-3301', registered:'2026-07-03 11:08', processed:'', status:'REQ', processor:'', processorRole:'', reason:'', approverId:'internal', group:'전체' },
-        { id:'UR-20260702-01', email:'lee.ms@minsoo-log.kr', name:'이민수', role:'고객 대표', company:'민수물류', phone:'010-****-6244', registered:'2026-07-02 14:55', processed:'', status:'REQ', processor:'', processorRole:'', reason:'', approverId:principals.dealer_owner, group:'전체' },
-        { id:'UR-20260621-01', email:'cho.hj@sejong.co.kr', name:'조현지', role:'고객 직원', company:'(주)세종물류중부지점', phone:'010-****-9018', registered:'2026-06-21 13:20', processed:'2026-06-22 10:14', status:'APRV', processor:'윤태호', processorRole:'고객 대표', reason:'', approverId:principals.customer_owner, group:'테스트그룹' },
-        { id:'UR-20260612-01', email:'leader.han@hanbit.co.kr', name:'한지민', role:'고객 대표', company:'한빛산업', phone:'010-****-1184', registered:'2026-06-12 08:44', processed:'2026-06-13 11:08', status:'APRV', processor:'박민아', processorRole:'딜러 대표', reason:'', approverId:principals.dealer_owner, group:'전체' },
-        { id:'UR-20260530-01', email:'dealer.temp@sejonglog.co.kr', name:'강도윤', role:'딜러 직원', company:'세종모터스', phone:'010-****-7732', registered:'2026-05-30 16:12', processed:'2026-06-01 09:21', status:'RJCT', processor:'박민아', processorRole:'딜러 대표', reason:'재직 확인 서류가 첨부되지 않았습니다.', approverId:principals.dealer_owner, group:'전체' }
-      ];
-    }
-    function loadUserRequests() {
-      var legacy = seedUserRequests();
-      var current = currentDemoRequests(legacy, [1, 2, 3, 4, 10, 16, 22]);
-      try {
-        var saved = JSON.parse(sessionStorage.getItem(USER_REQUEST_STORAGE_KEY) || 'null');
-        if (Array.isArray(saved)) {
-          var migrated = saved.map(function (record) {
-            var index = legacy.findIndex(function (seed) { return seed.id === record.id; });
-            var seed = legacy[index];
-            if (!seed || record.demoDateRevision || record.registered !== seed.registered || record.processed !== seed.processed || record.status !== seed.status) return record;
-            return Object.assign({}, record, { registered: current[index].registered, processed: current[index].processed, demoDateRevision: current[index].demoDateRevision });
-          });
-          try { sessionStorage.setItem(USER_REQUEST_STORAGE_KEY, JSON.stringify(migrated)); } catch (ignoreWrite) {}
-          return migrated;
-        }
-      } catch (error) {}
-      return current;
-    }
-    var userRequests = loadUserRequests();
-    function saveUserRequests() {
-      try { sessionStorage.setItem(USER_REQUEST_STORAGE_KEY, JSON.stringify(userRequests)); } catch (error) {}
-    }
+    var userRequests = requestStore.loadUserRequests();
     function userApproverId() { return principals[currentRole] || ''; }
     function userRequestInScope(record) {
-      return !!record && hasCapability('approveUserRequest') && record.approverId === userApproverId() &&
-        (currentRole !== 'dealer_owner' || record.role === '딜러 직원');
+      return hasCapability('approveUserRequest') && requestStore.isUserInScope(record, currentRole);
     }
     function userRequestsInScope() { return userRequests.filter(userRequestInScope); }
     function userRequestById(id) {
@@ -1016,7 +967,7 @@
         if (modalUserDecision === 'APRV') { record.addedToUsers = true; addApprovedUser(record); }
         delete selectedUserRequests[record.id];
       });
-      saveUserRequests(); closeUserRequestModal(); applyPermission(); applyFilters(); renderUserRequests();
+      requestStore.saveUserRequests(userRequests); closeUserRequestModal(); applyPermission(); applyFilters(); renderUserRequests();
       toast(targets.length + '건의 계정 신청을 ' + (modalUserDecision === 'APRV' ? '승인했습니다.' : '반려했습니다.'), modalUserDecision === 'APRV' ? 'success' : 'danger');
     });
     document.addEventListener('click', function (event) {
@@ -2091,16 +2042,14 @@
 
     /* Vehicle request workflow: one state powers customer history, dealer approval,
        status summaries, filters, bulk actions, and newly approved vehicle rows. */
-    var CURRENT_DEALER = '밥캣코리아 중부딜러';
-    var CURRENT_COMPANY = onboarding ? onboarding.company : '(주)세종물류중부지점';
-    var CURRENT_DEALER_ID = 151;
-    var CURRENT_COMPANY_ID = onboarding ? onboarding.companyId : 33767;
+    var requestStore = window.MIQManagementRequests;
+    var requestScope = requestStore.vehicleScope(onboarding);
+    var CURRENT_DEALER = requestScope.dealer;
+    var CURRENT_COMPANY = requestScope.company;
+    var CURRENT_DEALER_ID = requestScope.dealerCompanyId;
+    var CURRENT_COMPANY_ID = requestScope.companyId;
     var FIXTURE_REFERENCE = common.dates.format(common.dates.today()) + ' 00:00';
-    var REQUEST_STORAGE_KEY = 'linq.management.vehicleRequests.v5:' + CURRENT_COMPANY_ID + ':' + CURRENT_DEALER_ID;
-    var REQUESTER_IDS = {
-      customer_owner: 'CUS-OWNER-' + CURRENT_COMPANY_ID,
-      customer_staff: 'CUS-STAFF-' + CURRENT_COMPANY_ID + '-01'
-    };
+    var REQUESTER_IDS = requestScope.requesterIds;
     var REQUEST_STATUS = {
       REQ: { label: '신청', cls: 'warn' },
       APRV: { label: '승인', cls: 'ok' },
@@ -2113,55 +2062,8 @@
       { dealer:'대영중기(주)', dealerCompanyId:152, type:'엔진', model:'D25S-9', vin:'FBD25_113920244', terminal:'113920244', year:'2025' },
       { dealer:'대영중기(주)', dealerCompanyId:152, type:'엔진', model:'D30S-9', vin:'FBD30_113920245', terminal:'113920245', year:'2025' }
     ];
-    function requestSeed() {
-      if (onboarding) return [];
-      return [
-        { id:'VR-20260706-01', vin:'FBH28_331470041', terminal:'331470041', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-07-06 10:05', processed:'', status:'REQ', processorName:'', processorRole:'', reason:'', model:'B28S-7', type:'리튬', year:'2026' },
-        { id:'VR-20260704-01', vin:'FBD22_113920233', terminal:'113920233', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-07-04 14:26', processed:'', status:'REQ', processorName:'', processorRole:'', reason:'', model:'D22S-9', type:'엔진', year:'2025' },
-        { id:'VR-20260703-01', vin:'FBA28_224250512', terminal:'224250512', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-07-03 09:12', processed:'', status:'REQ', processorName:'', processorRole:'', reason:'', model:'B28S-7', type:'리튬', year:'2026' },
-        { id:'VR-20260616-01', vin:'FBA35_000427', terminal:'224250427', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-06-16 11:40', processed:'2026-06-18 09:22', status:'APRV', processorName:'박민아', processorRole:'딜러 대표', reason:'', model:'B35S-7', type:'리튬', year:'2024' },
-        { id:'VR-20260610-01', vin:'FBH30_331470028', terminal:'331470028', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-06-10 09:30', processed:'2026-06-11 15:08', status:'APRV', processorName:'박민아', processorRole:'딜러 대표', reason:'', model:'B30S-7', type:'리튬', year:'2025' },
-        { id:'VR-20260527-01', vin:'FBA22_000388', terminal:'224250388', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-05-27 13:12', processed:'2026-05-28 10:44', status:'APRV', processorName:'박민아', processorRole:'딜러 대표', reason:'', model:'B22S-7', type:'납산', year:'2021' },
-        { id:'VR-20260513-01', vin:'FBA20_000203', terminal:'224250203', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-05-13 10:05', processed:'2026-05-14 16:30', status:'APRV', processorName:'박민아', processorRole:'딜러 대표', reason:'', model:'B20S-7', type:'리튬', year:'2025' },
-        { id:'VR-20260428-01', vin:'FBD18_000156', terminal:'113920156', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-04-28 15:40', processed:'2026-04-29 09:18', status:'APRV', processorName:'박민아', processorRole:'딜러 대표', reason:'', model:'D18S-9', type:'엔진', year:'2023' },
-        { id:'VR-20260414-01', vin:'FBA16_000311', terminal:'224250311', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-04-14 15:03', processed:'2026-04-16 10:11', status:'RJCT', processorName:'박민아', processorRole:'딜러 대표', reason:'동일 단말기 ID가 다른 차량에 연결되어 있습니다.', model:'B16S-7', type:'납산', year:'2022' },
-        { id:'VR-20260401-01', vin:'FBD25_000901', terminal:'113920901', dealer:CURRENT_DEALER, company:CURRENT_COMPANY, requesterName:'윤태호', requesterRole:'고객 대표', registered:'2026-04-01 17:22', processed:'2026-04-02 11:26', status:'RJCT', processorName:'박민아', processorRole:'딜러 대표', reason:'일련번호와 등록 장비 정보가 일치하지 않습니다.', model:'D25S-9', type:'엔진', year:'2022' }
-      ].map(function (record) {
-        record.companyId = CURRENT_COMPANY_ID;
-        record.dealerCompanyId = CURRENT_DEALER_ID;
-        record.rentalCompanyId = null;
-        record.rentalCompanyName = '해당 없음';
-        record.groupId = null;
-        record.requesterId = REQUESTER_IDS.customer_owner;
-        return record;
-      });
-    }
-    function currentRequestSeed(legacy) {
-      return currentDemoRequests(legacy, [1, 3, 4, 7, 10, 13, 16, 19, 22, 25]);
-    }
-    function loadRequests() {
-      if (query.get('approvalState') === 'empty') return [];
-      var legacy = requestSeed(), current = currentRequestSeed(legacy);
-      try {
-        var stored = JSON.parse(sessionStorage.getItem(REQUEST_STORAGE_KEY) || 'null');
-        if (Array.isArray(stored)) {
-          var changed = false;
-          var migrated = stored.map(function (record) {
-            var index = legacy.findIndex(function (seed) { return seed.id === record.id; });
-            var seed = legacy[index];
-            // Refresh only untouched old fixtures; keep user-created and processed records.
-            if (!seed || record.demoDateRevision || record.registered !== seed.registered || record.processed !== seed.processed || record.status !== seed.status) return record;
-            changed = true;
-            return Object.assign({}, record, {registered:current[index].registered, processed:current[index].processed, demoDateRevision:current[index].demoDateRevision});
-          });
-          if (changed) { try { sessionStorage.setItem(REQUEST_STORAGE_KEY, JSON.stringify(migrated)); } catch (ignoreWrite) {} }
-          return migrated;
-        }
-      } catch (ignore) {}
-      return current;
-    }
     function saveRequests() {
-      try { sessionStorage.setItem(REQUEST_STORAGE_KEY, JSON.stringify(requests)); return true; } catch (ignore) { return false; }
+      return requestStore.saveVehicleRequests(requestScope, requests);
     }
     function requestDate(value) {
       var parsed = new Date(String(value || '').replace(' ', 'T') + (String(value || '').length === 16 ? ':00' : ''));
@@ -2203,7 +2105,7 @@
     }
     function dealerRequests() {
       return requests.filter(function (record) {
-        return record.dealerCompanyId != null ? Number(record.dealerCompanyId) === CURRENT_DEALER_ID : record.dealer === CURRENT_DEALER;
+        return requestStore.isDealerVehicle(record, requestScope);
       });
     }
     function classBadge(type) {
@@ -2232,7 +2134,7 @@
       window.setTimeout(function () { tr.classList.remove('vin-focus'); }, 1800);
     }
 
-    var requests = loadRequests();
+    var requests = requestStore.loadVehicleRequests(requestScope, query.get('approvalState') === 'empty');
     requests.forEach(appendApprovedVehicle);
     var selectedRequests = {};
     var activeRequestView = 'all';

@@ -419,6 +419,43 @@
     return;
   }
 
+  function bindDealerPendingCount(link) {
+    function bind(store) {
+      var badge;
+      function update() {
+        var count = store.dealerPendingCount(INITIAL_QUERY.get('approvalState') === 'empty');
+        if (count === 0) {
+          if (badge) badge.remove();
+          badge = null;
+          return;
+        }
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'gnb__pending-count';
+          badge.setAttribute('role', 'img');
+          link.appendChild(badge);
+        }
+        if (badge.textContent === String(count)) return;
+        badge.textContent = count;
+        var label = count + '건 승인 대기';
+        badge.setAttribute('aria-label', window.MIQI18n ? MIQI18n.t(label) : label);
+      }
+      update();
+      window.addEventListener(store.changeEvent, update);
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) update();
+      });
+    }
+    if (window.MIQManagementRequests) {
+      bind(window.MIQManagementRequests);
+      return;
+    }
+    var script = document.createElement('script');
+    script.src = BASE + '_shared/management-requests.js?v=7e8ad3ff713a';
+    script.addEventListener('load', function () { bind(window.MIQManagementRequests); }, { once: true });
+    document.head.appendChild(script);
+  }
+
   /* ── GNB 렌더 ── */
   var mount = document.getElementById('gnb');
   if (mount) {
@@ -439,8 +476,9 @@
       var landingHref = href(m, landing);
       if (VARIANT === 'tobe') landingHref += '?role=' + encodeURIComponent(MANAGEMENT_ROLE);
       if (ADMIN_ACTIVE) landingHref = adminContext.href(href(m, landing), location.href);
+      var pendingCount = m.key === 'mgmt' && VARIANT === 'tobe' && !ADMIN_ACTIVE && MANAGEMENT_ROLE === 'dealer_owner';
       html += '<div class="gnb__item' + (m.key === ACT ? ' active' : '') + '">' +
-        '<a href="' + landingHref + '">' + m.label + '</a></div>';
+        '<a href="' + landingHref + '"' + (pendingCount ? ' data-dealer-approval-menu' : '') + '>' + m.label + '</a></div>';
     });
 
     /* 우측: 마이페이지 + 사이트맵 + 로그아웃
@@ -468,6 +506,8 @@
       '<a class="home gnb__logout" href="' + BASE + enc('Login') + '/login-' + VARIANT + '.html' + (ADMIN_ACTIVE ? '?portal=admin' : '') + '">로그아웃</a></div></div>';
 
     MIQCommon.view.set(mount,"outerHTML",html);
+    var approvalMenu = document.querySelector('.gnb__menu [data-dealer-approval-menu]');
+    if (approvalMenu) bindDealerPendingCount(approvalMenu);
     var accountLink = document.querySelector('.gnb__account[data-account-modal]');
     if (accountLink) {
       var accountModalLoading = false;
