@@ -423,7 +423,6 @@
     var dealer = one('#registrationDealer');
     var prefix = one('#registrationTelPrefix');
     var phone = one('#registrationPhone');
-    var emailVerification = one('[data-registration-email-verification]', formStep);
     var identityDialog = one('#registrationIdentityDialog');
     var identityConsent = one('#registrationIdentityConsent');
     var identityConfirm = one('#registrationIdentityConfirm');
@@ -465,8 +464,6 @@
       var selected = countryData[webCountry];
       prefix.hidden = !selected;
       MIQCommon.view.set(prefix,"textContent",selected ? selected.code : '');
-      emailVerification.hidden = domestic;
-      sendEmail.hidden = domestic;
       errorFor(phone, '');
       errorFor(country, '');
       resetDealers();
@@ -692,7 +689,7 @@
         errorFor(userId, '사용자 ID 중복확인을 완료해 주세요.'); valid = false;
       }
       if (!EMAIL_RULE.test(email.value.trim())) { errorFor(email, '이메일 형식을 확인해 주세요.'); valid = false; }
-      else if ((isApp || !domestic) && email.dataset.verifiedValue !== email.value.trim()) { errorFor(email, '이메일 인증을 완료해 주세요.'); valid = false; }
+      else if (email.dataset.verifiedValue !== email.value.trim()) { errorFor(email, '이메일 인증을 완료해 주세요.'); valid = false; }
       var password = one('#registrationPassword');
       var confirm = one('#registrationPasswordConfirm');
       if (!PASSWORD_RULE.test(password.value)) { errorFor(password, '12자 이상이며 영문·숫자·특수문자를 모두 포함해야 합니다.'); valid = false; }

@@ -21,13 +21,13 @@
   [data-registration-terms-confirmation] + #agreementStatus {
     margin-block-start: 8px;
   }
-  .aae-tel__prefix[hidden], #registrationSendEmail[hidden], [data-registration-email-verification][hidden] {
+  .aae-tel__prefix[hidden] {
     display: none;
   }
   .aae-tel__prefix[hidden] + .aae-control {
     border-radius: 4px;
   }
-  #registrationIdentityDialog { width: min(100% - 32px, 460px); color: inherit; }
+  #registrationIdentityDialog { width: min(100% - 32px, 460px); margin: auto; color: inherit; }
   #registrationIdentityDialog::backdrop { background: rgba(0, 0, 0, 0.45); }
   #registrationIdentityDialog .aae-card__head { margin-bottom: 12px; }
   #registrationIdentityDescription { margin: 0; line-height: 1.6; }
@@ -90,14 +90,14 @@
                 <span class="aae-error" data-error-for="registrationName"></span>
               </div>
               <div class="aae-field">
-                <label class="aae-label" for="registrationEmail">이메일 <span class="aae-required">*</span></label>
+                <label class="aae-label" for="registrationEmail">인증 이메일 <span class="aae-required">*</span></label>
                 <div class="aae-control-row">
                   <input class="aae-control" id="registrationEmail" name="email" type="email" autocomplete="email" data-required="true"/>
                   <button class="aae-button" id="registrationSendEmail" type="button">코드 발송</button>
                 </div>
                 <span class="aae-error" data-error-for="registrationEmail"></span>
               </div>
-              <div class="aae-field" data-registration-email-verification>
+              <div class="aae-field">
                 <label class="aae-label" for="registrationEmailCode">인증 코드 <span class="aae-required">*</span></label>
                 <div class="aae-control-row">
                   <input class="aae-control" id="registrationEmailCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" disabled/>
@@ -210,6 +210,6 @@
 <script src="../_shared/prelogin-shell.js?v=6953254cd6f4"></script>
 <script src="../_shared/registration-terms-data.js?v=635b9de6a32a"></script>
 <script src="../_shared/registration-terms.js?v=6dc6f339a0df"></script>
-<script src="../_shared/auth-account-enhancements.js?v=d86a9b3c505f"></script>
+<script src="../_shared/auth-account-enhancements.js?v=dda02e4dbbc4"></script>
 </body>
 </html>
