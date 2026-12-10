@@ -340,9 +340,8 @@
     ALAO: ['두산밥캣코리아 서울남', '두산밥캣코리아 경기', 'Bobcat of Los Angeles', 'Bobcat of New York', 'Bobcat China - Beijing', 'Bobcat Japan - Tokyo', 'Bobcat Australia - Sydney'],
     EMEA: ['Bobcat Germany - Munich', 'Bobcat Germany - Berlin', 'Bobcat UK - London', 'Bobcat UK - Manchester', 'Bobcat France - Paris', 'Bobcat France - Lyon']
   };
-  // Reuse the Korean demo dealer entries; real IDs/list come from /common/dealer.
-  dealerData.KOREA = dealerData.ALAO.slice(0, 2);
-  var overseasDealers = dealerData.ALAO.slice(2).concat(dealerData.EMEA);
+  // Reuse the signup preview catalog; real dealer IDs come from /common/dealer.
+  var countryDealerIndexes = { KR:[0,1], US:[2,3], CN:[4], JP:[5], AU:[6], DE:[0,1], GB:[2,3], FR:[4,5] };
   var companyData = [
     '대한물류 주식회사', '대한건설기계', '한국지게차렌탈', '서울종합물류', '경기중공업',
     '부산항만물류', '인천국제물류센터', '삼성SDS 물류', 'CJ대한통운', '한진물류',
@@ -419,19 +418,24 @@
       });
     });
 
-    var country = isApp ? one('#registrationCountry') : null;
+    var country = one('#registrationCountry');
     var region = one('#registrationRegion');
     var dealer = one('#registrationDealer');
     var prefix = one('#registrationTelPrefix');
     var phone = one('#registrationPhone');
-    var birthdate = one('[data-registration-birthdate]', formStep);
-    var birthdateInputs = birthdate ? all('input, select', birthdate) : [];
-    var birthdateError = one('#registrationBirthdateError', formStep);
+    var mobile = one('#registrationMobilePhone');
+    var mobilePrefix = one('#registrationMobileTelPrefix');
+    var identityHelp = one('#registrationIdentityHelp');
+    var emailVerification = one('[data-registration-email-verification]', formStep);
     var identityAction = one('[data-registration-identity-action]', formStep);
     var domestic;
+    var webCountry;
+    var overseasMobile = '';
     function permittedDealers(regionValue) {
       if (isApp) return dealerData[regionValue] || [];
-      return domestic ? dealerData.KOREA : overseasDealers;
+      var selected = countryData[country.value];
+      var names = selected ? dealerData[selected.region] : [];
+      return (countryDealerIndexes[country.value] || []).map(function (index) { return names[index]; });
     }
     function populateDealers(regionValue) {
       MIQCommon.view.set(dealer,"innerHTML",'<option value="">딜러를 선택하세요</option>');
@@ -447,7 +451,7 @@
     }
     function resetDealers() {
       var selectedCountry = country && countryData[country.value];
-      region.value = isApp ? (selectedCountry ? selectedCountry.region : '') : (domestic ? 'KOREA' : '');
+      region.value = selectedCountry ? (domestic ? 'KOREA' : selectedCountry.region) : '';
       populateDealers(region.value);
     }
     function applyAppCountry() {
@@ -457,56 +461,46 @@
     }
     function syncWebRegistrationMode() {
       var korean = (doc.documentElement.lang || 'ko').toLowerCase().split('-')[0] === 'ko';
-      if (korean === domestic) return;
-      domestic = korean;
-      birthdate.hidden = domestic;
-      birthdate.disabled = domestic;
-      if (domestic) birthdateInputs.forEach(function (input) { input.value = ''; });
-      setBirthdateError(null, '');
-      identityAction.hidden = !domestic;
-      prefix.hidden = !domestic;
-      MIQCommon.view.set(phone,"placeholder",domestic ? '국가번호 제외 숫자' : '국가번호 포함');
-      errorFor(phone, '');
-      resetDealers();
-    }
-    function setBirthdateError(invalidInput, message) {
-      birthdateInputs.forEach(function (input) {
-        input.setAttribute('aria-invalid', input === invalidInput ? 'true' : 'false');
+      if (korean) country.value = 'KR';
+      country.disabled = korean;
+      if (webCountry === country.value) return;
+      webCountry = country.value;
+      var wasDomestic = domestic;
+      domestic = webCountry === 'KR';
+      var selected = countryData[webCountry];
+      [prefix, mobilePrefix].forEach(function (control) {
+        control.hidden = !selected;
+        MIQCommon.view.set(control,"textContent",selected ? selected.code : '');
       });
-      MIQCommon.view.set(birthdateError,"textContent",message);
-      return !message;
-    }
-    function checkBirthdate(showMissing) {
-      var missing = birthdateInputs.find(function (input) { return !input.value.trim(); });
-      if (missing) return setBirthdateError(showMissing ? missing : null, showMissing ? '생년월일을 모두 입력해 주세요.' : '');
-      var year = birthdateInputs[0].value.trim();
-      var monthDay = birthdateInputs.slice(1).map(function (input) { return input.value.padStart(2, '0'); }).join('-');
-      var date = MIQCommon.dates.parse(year + '-' + monthDay);
-      if (!date) return setBirthdateError(/^\d{4}$/.test(year) ? birthdateInputs[2] : birthdateInputs[0], '올바른 생년월일을 입력해 주세요.');
-      var today = MIQCommon.dates.today();
-      if (date > today) return setBirthdateError(birthdateInputs[0], '미래 날짜는 생년월일로 입력할 수 없습니다.');
-      var todayMonthDay = MIQCommon.dates.format(today).slice(5);
-      var age = today.getFullYear() - date.getFullYear() - (todayMonthDay < monthDay ? 1 : 0);
-      return age < 14 ? setBirthdateError(birthdateInputs[0], '만 14세 미만은 회원가입이 불가합니다.') : setBirthdateError(null, '');
+      if (domestic && !wasDomestic) {
+        overseasMobile = mobile.value;
+        mobile.value = '';
+      } else if (!domestic && wasDomestic) {
+        mobile.value = overseasMobile;
+      }
+      mobile.readOnly = domestic;
+      if (domestic) {
+        mobile.removeAttribute('placeholder');
+        mobile.setAttribute('aria-describedby', 'registrationIdentityHelp');
+      } else {
+        MIQCommon.view.set(mobile,"placeholder",'국가번호 제외 숫자');
+        mobile.removeAttribute('aria-describedby');
+      }
+      identityAction.hidden = !domestic;
+      identityHelp.hidden = !domestic;
+      emailVerification.hidden = domestic;
+      sendEmail.hidden = domestic;
+      errorFor(phone, '');
+      errorFor(mobile, '');
+      errorFor(country, '');
+      resetDealers();
     }
     if (isApp) {
       country.addEventListener('change', applyAppCountry);
       region.addEventListener('change', function () { populateDealers(region.value); });
     } else {
       doc.addEventListener('miq:languagechange', syncWebRegistrationMode);
-      [12, 31].forEach(function (count, index) {
-        var select = birthdateInputs[index + 1];
-        for (var value = 1; value <= count; value += 1) {
-          var option = doc.createElement('option');
-          option.value = String(value);
-          option.textContent = option.value;
-          select.appendChild(option);
-        }
-      });
-      birthdate.addEventListener('change', function () { checkBirthdate(false); });
-      dealer.addEventListener('change', function () {
-        region.value = domestic ? 'KOREA' : !dealer.value ? '' : dealerData.EMEA.indexOf(dealer.value) >= 0 ? 'EMEA' : 'ALAO';
-      });
+      country.addEventListener('change', syncWebRegistrationMode);
     }
 
     var companyInput = one('#registrationCompany');
@@ -703,6 +697,7 @@
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       if (!isApp && (currentStep !== 'details' || !requiredTermsAccepted())) return;
+      if (!isApp) syncWebRegistrationMode();
       clearErrors(form);
       var valid = true;
       all('[data-required="true"]', form).forEach(function (control) {
@@ -713,17 +708,21 @@
         errorFor(userId, '사용자 ID 중복확인을 완료해 주세요.'); valid = false;
       }
       if (!EMAIL_RULE.test(email.value.trim())) { errorFor(email, '이메일 형식을 확인해 주세요.'); valid = false; }
-      else if (email.dataset.verifiedValue !== email.value.trim()) { errorFor(email, '이메일 인증을 완료해 주세요.'); valid = false; }
+      else if ((isApp || !domestic) && email.dataset.verifiedValue !== email.value.trim()) { errorFor(email, '이메일 인증을 완료해 주세요.'); valid = false; }
       var password = one('#registrationPassword');
       var confirm = one('#registrationPasswordConfirm');
       if (!PASSWORD_RULE.test(password.value)) { errorFor(password, '12자 이상이며 영문·숫자·특수문자를 모두 포함해야 합니다.'); valid = false; }
       if (confirm.value !== password.value) { errorFor(confirm, '비밀번호가 일치하지 않습니다.'); valid = false; }
-      if (!isApp && !domestic && !checkBirthdate(true)) valid = false;
-      var phoneNumber = phone.value.replace(/[-\s]/g, '');
-      if (!isApp && !domestic) {
-        if (!/^\+[1-9]\d{5,14}$/.test(phoneNumber)) { errorFor(phone, '국가번호를 포함한 국제 전화번호를 입력해 주세요.'); valid = false; }
-      } else if (!/^\d{6,15}$/.test(phoneNumber)) {
-        errorFor(phone, '국가번호를 제외한 전화번호 숫자 6~15자를 입력해 주세요.'); valid = false;
+      (isApp || domestic ? [phone] : [phone, mobile]).forEach(function (contact) {
+        var number = contact.value.replace(/[-\s]/g, '');
+        if ((contact.value.trim() || isApp) && !/^\d{6,15}$/.test(number)) {
+          errorFor(contact, '국가번호를 제외한 전화번호 숫자 6~15자를 입력해 주세요.');
+          valid = false;
+        }
+      });
+      if (!isApp && domestic) {
+        errorFor(mobile, 'NICE 연동 후 사용할 수 있습니다');
+        valid = false;
       }
       if (roleValue() === 'customer-employee' && selectedCompany !== companyInput.value.trim()) {
         errorFor(companyInput, '등록된 업체 목록에서 소속 업체를 선택해 주세요.'); valid = false;

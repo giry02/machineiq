@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script src="../_shared/common-logic.js?v=0841fd3d4345"></script>
-<script src="../_shared/i18n/messages-en.js?v=ee3018d91d29"></script>
+<script src="../_shared/i18n/messages-en.js?v=06fdca346655"></script>
 <script src="../_shared/i18n/runtime.js?v=ab757e536340"></script>
 <link rel="stylesheet" href="../_shared/i18n/layout.css?v=9e980f3cddea"/>
 
@@ -21,10 +21,10 @@
   [data-registration-terms-confirmation] + #agreementStatus {
     margin-block-start: 8px;
   }
-  #registrationTelPrefix[hidden] {
+  .aae-tel__prefix[hidden], #registrationSendEmail[hidden], [data-registration-email-verification][hidden] {
     display: none;
   }
-  #registrationTelPrefix[hidden] + #registrationPhone {
+  .aae-tel__prefix[hidden] + .aae-control {
     border-radius: 4px;
   }
   .registration-phone-row {
@@ -42,17 +42,6 @@
   #registrationIdentityVerify {
     height: 100%;
     white-space: nowrap;
-  }
-  [data-registration-birthdate] {
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  .registration-birthdate-controls {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
-    gap: 8px;
   }
 </style>
 </head>
@@ -109,14 +98,14 @@
                 <span class="aae-error" data-error-for="registrationName"></span>
               </div>
               <div class="aae-field">
-                <label class="aae-label" for="registrationEmail">인증 이메일 <span class="aae-required">*</span></label>
+                <label class="aae-label" for="registrationEmail">이메일 <span class="aae-required">*</span></label>
                 <div class="aae-control-row">
                   <input class="aae-control" id="registrationEmail" name="email" type="email" autocomplete="email" data-required="true"/>
                   <button class="aae-button" id="registrationSendEmail" type="button">코드 발송</button>
                 </div>
                 <span class="aae-error" data-error-for="registrationEmail"></span>
               </div>
-              <div class="aae-field">
+              <div class="aae-field" data-registration-email-verification>
                 <label class="aae-label" for="registrationEmailCode">인증 코드 <span class="aae-required">*</span></label>
                 <div class="aae-control-row">
                   <input class="aae-control" id="registrationEmailCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" disabled/>
@@ -127,38 +116,36 @@
                 <span class="aae-error" data-error-for="registrationEmailCode"></span>
                 <div class="aae-alert" id="registrationEmailStatus" role="status" aria-live="polite" hidden></div>
               </div>
-              <fieldset class="aae-field" data-registration-birthdate hidden disabled>
-                <legend class="aae-label">생년월일 <span class="aae-required">*</span></legend>
-                <div class="registration-birthdate-controls">
-                  <div>
-                    <label class="aae-sr-only" for="registrationBirthYear">출생 연도</label>
-                    <input class="aae-control" id="registrationBirthYear" type="text" inputmode="numeric" maxlength="4" autocomplete="bday-year" placeholder="연도 (YYYY)" aria-required="true" aria-describedby="registrationBirthdateHelp registrationBirthdateError"/>
-                  </div>
-                  <div>
-                    <label class="aae-sr-only" for="registrationBirthMonth">출생 월</label>
-                    <select class="aae-select" id="registrationBirthMonth" autocomplete="bday-month" aria-required="true" aria-describedby="registrationBirthdateHelp registrationBirthdateError">
-                      <option value="" data-i18n-key="signup.age.month">월</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="aae-sr-only" for="registrationBirthDay">출생 일</label>
-                    <select class="aae-select" id="registrationBirthDay" autocomplete="bday-day" aria-required="true" aria-describedby="registrationBirthdateHelp registrationBirthdateError">
-                      <option value="" data-i18n-key="signup.age.day">일</option>
-                    </select>
-                  </div>
-                </div>
-                <span class="aae-help" id="registrationBirthdateHelp">만 14세 이상만 회원가입이 가능합니다.</span>
-                <span class="aae-error" id="registrationBirthdateError" aria-live="polite"></span>
-              </fieldset>
               <div class="aae-field">
-                <label class="aae-label" for="registrationPhone">전화번호 <span class="aae-required">*</span></label>
+                <label class="aae-label" for="registrationCountry">국가 <span class="aae-required">*</span></label>
+                <select class="aae-select" id="registrationCountry" name="country" data-required="true">
+                  <option value="">국가를 선택하세요</option>
+                  <option value="KR" lang="ko" translate="no">대한민국</option>
+                  <option value="US" lang="en" translate="no">United States</option>
+                  <option value="CN" lang="zh-CN" translate="no">中国</option>
+                  <option value="JP" lang="ja" translate="no">日本</option>
+                  <option value="AU" lang="en" translate="no">Australia</option>
+                  <option value="DE" lang="de" translate="no">Deutschland</option>
+                  <option value="GB" lang="en" translate="no">United Kingdom</option>
+                  <option value="FR" lang="fr" translate="no">France</option>
+                </select>
+                <span class="aae-error" data-error-for="registrationCountry"></span>
+              </div>
+              <div class="aae-field">
+                <label class="aae-label" for="registrationPhone">전화번호</label>
+                <div class="aae-tel"><span class="aae-tel__prefix" id="registrationTelPrefix" hidden></span><input class="aae-control" id="registrationPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="국가번호 제외 숫자"/></div>
+                <span class="aae-error" data-error-for="registrationPhone"></span>
+              </div>
+              <div class="aae-field">
+                <label class="aae-label" for="registrationMobilePhone" data-i18n-key="signup.mobilePhone">휴대전화번호</label>
                 <div class="registration-phone-row">
-                  <div class="aae-tel"><span class="aae-tel__prefix" id="registrationTelPrefix">+82</span><input class="aae-control" id="registrationPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="국가번호 제외 숫자" data-required="true"/></div>
+                  <div class="aae-tel"><span class="aae-tel__prefix" id="registrationMobileTelPrefix" hidden></span><input class="aae-control" id="registrationMobilePhone" name="mobilePhone" type="tel" inputmode="tel" autocomplete="section-mobile tel-national" placeholder="국가번호 제외 숫자"/></div>
                   <div data-registration-identity-action hidden>
                     <button class="aae-button" id="registrationIdentityVerify" type="button" disabled title="NICE 연동 후 사용할 수 있습니다">본인인증</button>
                   </div>
                 </div>
-                <span class="aae-error" data-error-for="registrationPhone"></span>
+                <span class="aae-help" id="registrationIdentityHelp" data-i18n-key="signup.identityRequired" hidden>만 14세 이상인지 확인하기 위해 본인인증이 필요합니다.</span>
+                <span class="aae-error" data-error-for="registrationMobilePhone"></span>
               </div>
               <div class="aae-field">
                 <label class="aae-label" for="registrationPassword">비밀번호 <span class="aae-required">*</span></label>
@@ -227,6 +214,6 @@
 <script src="../_shared/prelogin-shell.js?v=6953254cd6f4"></script>
 <script src="../_shared/registration-terms-data.js?v=635b9de6a32a"></script>
 <script src="../_shared/registration-terms.js?v=6dc6f339a0df"></script>
-<script src="../_shared/auth-account-enhancements.js?v=5404d74e040a"></script>
+<script src="../_shared/auth-account-enhancements.js?v=a6e4fcd93444"></script>
 </body>
 </html>
