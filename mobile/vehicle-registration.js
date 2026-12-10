@@ -46,7 +46,7 @@
   const records=()=>root.CustomerOnboarding?.current()?(root.CustomerOnboarding.requests?.()||[]):previewRequests;
   const active=()=>!!$('#vehicle-registration-form');
   const definition=rows=>'<dl class="detail-definition">'+rows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value||'—')}</dd></div>`).join('')+'</dl>';
-  const details=r=>definition([['차량 일련번호',r.vehicle],['기종',r.model],['담당 딜러',r.dealer]]);
+  const details=r=>definition([['차량 일련번호',root.CustomerPrototype?.vehicleNumberText(r.vehicle)??r.vehicle],['기종',r.model],['담당 딜러',r.dealer]]);
   function enter(context){
     role=context.role;
     const key=identity();

@@ -209,9 +209,11 @@
       ...(maintenance.length?[{kind:'maintenance',key:'maintenance',label:'정비',count:maintenance.length,status:maintenance[0].resolved?'처리완료':'진행중',date:maintenance[0].occurredAt.slice(0,10)}]:[])
     ];
   }
+  // Presentation only: source VINs and equipment IDs remain unchanged.
+  const vehicleNumberText=value=>String(value??'').replaceAll('_','-');
   function listed(rows, state) {
     const q = (state.q || '').toLowerCase().trim();
-    return scope(rows,state).filter(v => !q || `${v.equipmentNumber} ${v.model} ${v.group}`.toLowerCase().includes(q))
+    return scope(rows,state).filter(v => !q || `${v.equipmentNumber} ${v.model} ${v.group}`.toLowerCase().includes(q)||`${vehicleNumberText(v.equipmentNumber)} ${v.model} ${v.group}`.toLowerCase().includes(vehicleNumberText(q)))
       .filter(v => !state.live || (state.live === 'connected' ? v.conn===true : state.live === 'offline' ? v.conn===false : state.live === 'connection_unknown' ? v.conn!==true&&v.conn!==false : state.live === 'operation_unknown' ? v.conn===true&&v.operating===null : state.live === 'running' ? v.conn===true&&v.operating === true : state.live === 'idle' ? v.conn===true&&v.operating === false : state.live === 'error' ? v.activeErrorCount > 0 : state.live === 'due' ? v.supplyDueCount > 0 : state.live === 'soon' ? v.supplySoonCount > 0 : true));
   }
   // Original web error/maintenance records restricted to accessible source VINs.
@@ -306,7 +308,7 @@
       const reason=!approved&&typeof request.reason==='string'&&request.reason.trim();
       byRequest.set(requestId,{
         id:'push-registration-'+requestId,pushType:approved?'vehicle-registration-approved':'vehicle-registration-rejected',
-        message:vehicle.trim()+(request.demo?' (예시)':'')+'\n신청하신 차량등록이 '+(approved?'승인':'반려')+'되었습니다.'+(reason?'\n반려 사유: '+reason:''),
+        message:vehicleNumberText(vehicle.trim())+(request.demo?' (예시)':'')+'\n신청하신 차량등록이 '+(approved?'승인':'반려')+'되었습니다.'+(reason?'\n반려 사유: '+reason:''),
         pushDatetime:processedAt
       });
     }
@@ -349,12 +351,12 @@
       if(!v)return [];
       return [{id:'push-supplies-'+item.vin+'-'+item.itemId+'-'+date,equipmentId:v.equipmentId,pushType:'supplies',
         supplyRecordId:v.equipmentId+'-supply-'+item.itemId,supplyStatus:item.status,
-        message:v.vin+'\n'+item.name+' · '+STATUS[item.status].label+'\n'+(item.status==='due'?'소모품 교체가 필요합니다.':'소모품 교체 시기가 가까워졌습니다.'),pushDatetime:date+' '+item.time}];
+        message:vehicleNumberText(v.vin)+'\n'+item.name+' · '+STATUS[item.status].label+'\n'+(item.status==='due'?'소모품 교체가 필요합니다.':'소모품 교체 시기가 가까워졌습니다.'),pushDatetime:date+' '+item.time}];
     });
   }
   function pushHistory(rows,records) {
     if(!records){
-      const errors=serviceHistory(rows).filter(r=>r.kind==='error').map(r=>({id:'push-'+r.id,equipmentId:r.equipmentId,pushType:'error',message:r.vin+ '\n'+r.code+' · '+r.description,pushDatetime:r.occurredAt,errorRecordId:r.id}));
+      const errors=serviceHistory(rows).filter(r=>r.kind==='error').map(r=>({id:'push-'+r.id,equipmentId:r.equipmentId,pushType:'error',message:vehicleNumberText(r.vin)+'\n'+r.code+' · '+r.description,pushDatetime:r.occurredAt,errorRecordId:r.id}));
       const shocks=SHOW_SHOCK?shockEvents(rows).map(e=>({id:'push-'+e.id,equipmentId:e.equipmentId,pushType:'shock',message:rows.find(v=>v.equipmentId===e.equipmentId).vin+'\n경고 충격 '+e.count+'건이 발생했습니다.',pushDatetime:e.occurredAt,shockEventId:e.id,shockG:e.g})):[];
       const batteries=rows.flatMap(v=>{
         if(v.type!=='리튬'||!v.receivedAt||v.receivedAt>SNAPSHOT)return [];
@@ -362,7 +364,7 @@
         if(!info.known)return [];
         return [['temperature','온도'],['charge','충전'],['battery','배터리']].filter(([key])=>['주의','경고','이상'].includes(info[key])).map(([key,label])=>({
           id:'push-battery-'+v.vin+'-'+TODAY+'-'+key,equipmentId:v.equipmentId,pushType:'battery-li',
-          message:v.vin+'\n'+label+' '+info[key]+' 상태가 확인되었습니다.',pushDatetime:v.receivedAt,batteryStateKey:key,batteryState:info[key]
+          message:vehicleNumberText(v.vin)+'\n'+label+' '+info[key]+' 상태가 확인되었습니다.',pushDatetime:v.receivedAt,batteryStateKey:key,batteryState:info[key]
         }));
       });
       records=errors.concat(shocks,batteries,supplyPushFixtures(rows)).sort((a,b)=>b.pushDatetime.localeCompare(a.pushDatetime));
@@ -471,5 +473,5 @@
   }
     const percent=(part,total)=>total ? Math.round(part/total*1000)/10 : null;
   function performance(rows,from,to,options={}) {return webPerformance(rows,from,to,options);}
-  return {SHOW_SHOCK,SNAPSHOT,TODAY,DATA_START,ENERGY_MONTH,STATUS,DISPLAY,SHOCK_LEVELS,shockLevel,chargeWindow,assignedGroup,reportValues,web:W,createApprovalStore,periodWindow,hourlyWindow,dashboardWindow,dashboardErrors,dashboardCurrentErrors,currentSupplies,supplySummary,fleetState,COMPANY,ROLE_LABELS,buildVehicles,currentVehicle,serviceCenter,scope,listed,attention,counts,dates,calendarDate,demoReferenceHours,efficiencyRange,efficiencyPerformance,efficiencyWindow,efficiencyCalendar,metrics,performance,serviceItems,supplyItems,resetSupplies,undoSupplyReset,serviceHistory,serviceRecords,pushHistory,pushPresentation,REGISTRATION_PREVIEW_APPLICANT,registrationPushExamples,registrationPushHistory,shockEvents,notificationWindow,recentNotifications,unreadPushCount};
+  return {SHOW_SHOCK,SNAPSHOT,TODAY,DATA_START,ENERGY_MONTH,STATUS,DISPLAY,SHOCK_LEVELS,shockLevel,chargeWindow,assignedGroup,reportValues,web:W,createApprovalStore,periodWindow,hourlyWindow,dashboardWindow,dashboardErrors,dashboardCurrentErrors,currentSupplies,supplySummary,fleetState,COMPANY,ROLE_LABELS,buildVehicles,currentVehicle,serviceCenter,scope,vehicleNumberText,listed,attention,counts,dates,calendarDate,demoReferenceHours,efficiencyRange,efficiencyPerformance,efficiencyWindow,efficiencyCalendar,metrics,performance,serviceItems,supplyItems,resetSupplies,undoSupplyReset,serviceHistory,serviceRecords,pushHistory,pushPresentation,REGISTRATION_PREVIEW_APPLICANT,registrationPushExamples,registrationPushHistory,shockEvents,notificationWindow,recentNotifications,unreadPushCount};
 });

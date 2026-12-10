@@ -22,9 +22,10 @@ for(const role of ['customer_owner','customer_staff']){
     assert.equal(screen.html(),beforeHtml,'Summary must not rerender');
     if(v.position){
       assert.equal(screen.node('#location-dialog').open,true);
-      assert.equal(screen.node('#location-dialog-title').textContent,v.equipmentNumber);
+      assert.equal(screen.node('#location-dialog-title').textContent,v.equipmentNumber.replaceAll('_','-'));
       const latest=screen.mapCalls.filter(([kind])=>kind==='open').at(-1)[1];
-      assert.equal(latest.equipmentNumber,v.equipmentNumber);assert.equal(latest.lat,v.position.lat);assert.equal(latest.lng,v.position.lng);
+      assert.equal(latest.equipmentNumber,v.equipmentNumber);assert.equal(latest.equipmentLabel,v.equipmentNumber.replaceAll('_','-'));
+      assert.equal(latest.lat,v.position.lat);assert.equal(latest.lng,v.position.lng);
       screen.click({},'data-close-map');assert.equal(screen.node('#location-dialog').open,false);
     }else {
       assert.equal(screen.node('#location-dialog').open,true);

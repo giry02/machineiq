@@ -58,9 +58,10 @@
     }).catch(error=>{sdkPromise=null;throw error;});
     return sdkPromise;
   }
+  const markerLabel=vehicle=>vehicle.equipmentLabel??vehicle.equipmentNumber;
   function markerContent(vehicle) {
     const content=document.createElement('div');content.className='customer-map-marker';
-    const title=document.createElement('strong');title.textContent=vehicle.equipmentNumber;
+    const title=document.createElement('strong');title.textContent=markerLabel(vehicle);
     const symbol=document.createElement('span');
     const truck=window.lucide?.icons?.Truck;
     if(truck)symbol.appendChild(window.lucide.createElement(truck,{'aria-hidden':'true','stroke-width':2}));
@@ -111,7 +112,7 @@
       markers=vehicles.map(vehicle=>{
         const content=markerContent(vehicle);
         if(fleet){content.classList.add('is-fleet');content.setAttribute('data-map-vehicle-status',vehicle.mapState||'unknown');}
-        const marker=new sdk.AdvancedMarkerElement({map,position:{lat:vehicle.lat,lng:vehicle.lng},title:vehicle.equipmentNumber,content});
+        const marker=new sdk.AdvancedMarkerElement({map,position:{lat:vehicle.lat,lng:vehicle.lng},title:markerLabel(vehicle),content});
         if(fleet)listeners.push(marker.addListener('click',()=>{if(ticket===epoch&&dialog.open)active.onSelect?.(vehicle.equipmentId);}));
         return marker;
       });

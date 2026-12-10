@@ -156,19 +156,19 @@ for(const role of ['customer_owner','customer_staff']){
     assert.match(h.url(),/#notifications\?/,'Approval/rejection are readable before a vehicle is registered');
     assert.equal(Number(h.node('#notification-count').textContent),2);
     assert.match(h.html(),/차량등록 승인/);assert.match(h.html(),/차량등록 반려/);
-    assert.match(h.html(),/TEST_APPROVED/);assert.match(h.html(),/TEST_REJECTED/);
-    for(const hidden of ['TEST_PENDING','TEST_FOREIGN','TEST_UNSTAMPED'])assert(!h.html().includes(hidden));
+    assert.match(h.html(),/TEST-APPROVED/);assert.match(h.html(),/TEST-REJECTED/);
+    assert.doesNotMatch(h.html(),/TEST[-_](PENDING|FOREIGN|UNSTAMPED)/);
     for(const sample of publicFixtures)assert(!h.html().includes(sample.vehicle),'Signed-up owner must not see combined public fixtures');
     applicantId='unrelated-owner';
     h.open('settings?role='+role);
     assert.doesNotMatch(toggleMarkup(h.html(),registrationPushKey),/\bchecked\b/,'Different owner identity must not inherit a prior preference');
     h.open('notifications?notificationCategory=other&role='+role);
     assert.equal(h.node('#notification-count').textContent,'');
-    assert.doesNotMatch(h.html(),/TEST_APPROVED|TEST_REJECTED/);
+    assert.doesNotMatch(h.html(),/TEST[-_](APPROVED|REJECTED)/);
   }else{
     assert.match(h.url(),/#vehicleRequired\?/);
     assert.equal(h.node('#notification-count').textContent,'');
-    assert.doesNotMatch(h.html(),/TEST_APPROVED|TEST_REJECTED/);
+    assert.doesNotMatch(h.html(),/TEST[-_](APPROVED|REJECTED)/);
   }
 }
 new vm.Script(source);

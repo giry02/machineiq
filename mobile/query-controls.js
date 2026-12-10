@@ -42,7 +42,8 @@
   function filterVehicleQuery(vehicles,control) {
     const state=getState();
     const value=state[vehicleSearchKeys[control]]||'',term=value.trim().toLocaleLowerCase(),searching=Array.from(term).length>=3;
-    return vehicles.filter(v=>value?(!searching||[v.equipmentNumber,v.model].some(value=>String(value??'').toLocaleLowerCase().includes(term))):(!state[control]||v.equipmentId===state[control]));
+    const numberTerm=M.vehicleNumberText(term);
+    return vehicles.filter(v=>value?(!searching||M.vehicleNumberText(v.equipmentNumber).toLocaleLowerCase().includes(numberTerm)||String(v.model??'').toLocaleLowerCase().includes(term)):(!state[control]||v.equipmentId===state[control]));
   }
 
   function vehicleControlLabel(control) {
@@ -51,7 +52,7 @@
     if(state[query])return state[query];
     if(!state[control])return '';
     const v=M.scope(rows,state).find(v=>v.equipmentId===state[control]);
-    return v?fieldText(v.equipmentNumber)+' · '+fieldText(v.model):'조회할 수 없는 차량';
+    return v?fieldText(M.vehicleNumberText(v.equipmentNumber))+' · '+fieldText(v.model):'조회할 수 없는 차량';
   }
 
   function vehicleControl(control='reportVehicle') {

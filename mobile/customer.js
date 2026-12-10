@@ -16,6 +16,8 @@
   const esc = x => displayCopy(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fieldText=value=>value==null||String(value).trim()===''?'-':value;
   const escField=value=>esc(fieldText(value));
+  const vehicleNumberText=value=>fieldText(M.vehicleNumberText(value));
+  const escVehicleNumber=value=>esc(vehicleNumberText(value));
   const validPosition=p=>!!p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180;
   const retryData=()=>'<button type="button" class="detail-secondary-button" data-retry-data>다시 불러오기</button>';
   const dataUnavailable=()=>'<section class="detail-card" data-load-state="error" role="alert"><div class="dashboard-panel__head"><h2>데이터를 불러오지 못했습니다.</h2></div><p class="source-note">연결 상태를 확인한 뒤 다시 시도해 주세요.</p>'+retryData()+'</section>';
@@ -29,7 +31,7 @@
   const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
   let serviceCenterTrigger=null;
   function serviceCenterButton(v) {
-    return `<button type="button" class="service-center-button" data-service-center="${esc(v.equipmentId)}" aria-label="${esc(v.equipmentNumber)} 담당 서비스센터" aria-haspopup="dialog" aria-controls="service-center-dialog">서비스센터${icon('chevron-right')}</button>`;
+    return `<button type="button" class="service-center-button" data-service-center="${esc(v.equipmentId)}" aria-label="${escVehicleNumber(v.equipmentNumber)} 담당 서비스센터" aria-haspopup="dialog" aria-controls="service-center-dialog">서비스센터${icon('chevron-right')}</button>`;
   }
   function openServiceCenter(id,trigger) {
     // Only currently visible vehicles in the current permission/query scope.
@@ -37,7 +39,7 @@
     if(!vehicle||vehicle.equipmentId!==id)return;
     const center=M.serviceCenter(vehicle),phone=String(center?.phone||'').trim();
     const dial=/^\+?[\d ()-]+$/.test(phone)?phone.replace(/[ ()-]/g,''):'';
-    $('#service-center-vehicle').textContent=fieldText(vehicle.equipmentNumber);
+    $('#service-center-vehicle').textContent=vehicleNumberText(vehicle.equipmentNumber);
     $('#service-center-info').innerHTML=center?`<h3>${escField(center.name)}</h3><p>${escField(center.address)}</p>${/^\+?\d{7,15}$/.test(dial)?`<a href="tel:${esc(dial)}" aria-label="서비스센터 전화 ${esc(phone)}">${esc(phone)}</a>`:`<p>${escField(phone)}</p>`}`:'<p class="source-note">담당 서비스센터 정보가 없습니다.</p>';
     serviceCenterTrigger=trigger;
     $('#service-center-dialog').showModal();
@@ -200,7 +202,7 @@
       .filter(e=>focus==='unknown'?!e.v.conn:focus==='waiting'?p.waiting.some(x=>x.v.equipmentId===e.v.equipmentId):true)
       .sort((a,b)=>(a.m?0:1)-(b.m?0:1)||((a.m?.work??0)-(b.m?.work??0))*(state.reportSortDirection==='asc'?1:-1)||String(a.v.equipmentNumber??'').localeCompare(String(b.v.equipmentNumber??'')));
     return rowsToShow.slice(0,limit).map(({v,m})=>{
-      return `<button type="button" class="performance-vehicle is-work-time" data-report-vehicle="${esc(v.equipmentId)}" ${today?'data-today="true"':''}><div><strong>${escField(v.equipmentNumber)}</strong><small>${escField(v.model)} · ${esc(v.group)}</small></div><b>${m?'<small>작업시간</small>'+shortHours(m.work):'-'}</b><p>${!v.conn?'통신 미연결 · ':''}${m?'대기 '+shortHours(m.idle)+' · 작업비율 '+rate(m.efficiency):'선택 기간 실적 없음'}</p>${icon('chevron-right')}</button>`;
+      return `<button type="button" class="performance-vehicle is-work-time" data-report-vehicle="${esc(v.equipmentId)}" ${today?'data-today="true"':''}><div><strong>${escVehicleNumber(v.equipmentNumber)}</strong><small>${escField(v.model)} · ${esc(v.group)}</small></div><b>${m?'<small>작업시간</small>'+shortHours(m.work):'-'}</b><p>${!v.conn?'통신 미연결 · ':''}${m?'대기 '+shortHours(m.idle)+' · 작업비율 '+rate(m.efficiency):'선택 기간 실적 없음'}</p>${icon('chevron-right')}</button>`;
     }).join('')||'<p class="empty-state">표시 기준에 해당하는 차량이 없습니다.</p>';
   }
   function status(v) {
@@ -213,8 +215,8 @@
   }
   function vehicleCard(v) {
     const metric=periodMetrics(v);
-    const positioned=validPosition(v.position),mapLabel=fieldText(v.equipmentNumber)+(positioned?' 지도 보기':' 위치 정보 없음');
-return `<article class="vehicle-mobile-row ${M.attention(v)?'is-attention':''}"><div class="vehicle-mobile-row__head"><button type="button" class="vehicle-card-main summary-heading-link" data-vehicle="${esc(v.equipmentId)}"><strong>${escField(v.equipmentNumber)}</strong><small>${escField(v.model)} · ${esc(v.type)} · ${esc(v.group)}</small></button><div class="summary-status-actions"><button type="button" class="summary-map-button" data-map="${esc(v.equipmentId)}" aria-label="${esc(mapLabel)}" title="${positioned?'지도 보기':'위치 정보 없음'}">${icon('map-pin')}</button>${communicationStatus(v)}</div></div><button type="button" class="vehicle-card-main" data-vehicle="${esc(v.equipmentId)}"><div class="vehicle-mobile-row__meta"><span>가동시간<b>${metric?hours(metric.min):'-'}</b></span><span>작업시간<b>${metric?hours(metric.work):'-'}</b></span><span>작업비율<b>${rate(metric?.efficiency)}</b></span><span>운행거리<b>${metric?fmt(metric.km,' km'):'-'}</b></span></div><div class="row-status"><span>${!v.conn?'마지막 수신 '+(v.receivedAt?.slice(5)||'정보 미제공'):'기간 실적 · 현재 상태는 별도'}</span><span>차량 상세 ›</span></div></button>${vehicleActions(v)}</article>`;
+    const positioned=validPosition(v.position),mapLabel=vehicleNumberText(v.equipmentNumber)+(positioned?' 지도 보기':' 위치 정보 없음');
+return `<article class="vehicle-mobile-row ${M.attention(v)?'is-attention':''}"><div class="vehicle-mobile-row__head"><button type="button" class="vehicle-card-main summary-heading-link" data-vehicle="${esc(v.equipmentId)}"><strong>${escVehicleNumber(v.equipmentNumber)}</strong><small>${escField(v.model)} · ${esc(v.type)} · ${esc(v.group)}</small></button><div class="summary-status-actions"><button type="button" class="summary-map-button" data-map="${esc(v.equipmentId)}" aria-label="${esc(mapLabel)}" title="${positioned?'지도 보기':'위치 정보 없음'}">${icon('map-pin')}</button>${communicationStatus(v)}</div></div><button type="button" class="vehicle-card-main" data-vehicle="${esc(v.equipmentId)}"><div class="vehicle-mobile-row__meta"><span>가동시간<b>${metric?hours(metric.min):'-'}</b></span><span>작업시간<b>${metric?hours(metric.work):'-'}</b></span><span>작업비율<b>${rate(metric?.efficiency)}</b></span><span>운행거리<b>${metric?fmt(metric.km,' km'):'-'}</b></span></div><div class="row-status"><span>${!v.conn?'마지막 수신 '+(v.receivedAt?.slice(5)||'정보 미제공'):'기간 실적 · 현재 상태는 별도'}</span><span>차량 상세 ›</span></div></button>${vehicleActions(v)}</article>`;
   }
   let homeSort='running',homeSortDirection='desc';
   function home() {
@@ -259,7 +261,7 @@ return `<article class="vehicle-mobile-row ${M.attention(v)?'is-attention':''}">
     $('[data-clear-vehicle-lookup]').hidden=!state[control]&&!state[query];
     $('[data-toggle-vehicle-lookup]').setAttribute('aria-label',vehicleLookupOpen?'차량 목록 닫기':'차량 목록 열기');
     if(!vehicleLookupOpen)return;
-    $('#vehicle-lookup-options').innerHTML=lookupChoices().map((v,index)=>`<button type="button" role="option" tabindex="-1" id="vehicle-lookup-option-${index}" data-select-vehicle-lookup="${esc(v.equipmentId)}" aria-selected="${!state[query]&&v.equipmentId===state[control]}" class="vehicle-combobox-option${index===vehicleLookupIndex?' is-keyboard-active':''}"><strong>${escField(v.equipmentNumber)}</strong>${v.equipmentId?`<span>${escField(v.model)} · ${escField(v.group)}</span>`:''}</button>`).join('');
+    $('#vehicle-lookup-options').innerHTML=lookupChoices().map((v,index)=>`<button type="button" role="option" tabindex="-1" id="vehicle-lookup-option-${index}" data-select-vehicle-lookup="${esc(v.equipmentId)}" aria-selected="${!state[query]&&v.equipmentId===state[control]}" class="vehicle-combobox-option${index===vehicleLookupIndex?' is-keyboard-active':''}"><strong>${escVehicleNumber(v.equipmentNumber)}</strong>${v.equipmentId?`<span>${escField(v.model)} · ${escField(v.group)}</span>`:''}</button>`).join('');
     if(vehicleLookupIndex>=0){input.setAttribute('aria-activedescendant','vehicle-lookup-option-'+vehicleLookupIndex);$('#vehicle-lookup-option-'+vehicleLookupIndex)?.scrollIntoView?.({block:'nearest'});}
   }
   function openVehicleLookup() {
@@ -323,7 +325,7 @@ return `<article class="vehicle-mobile-row ${M.attention(v)?'is-attention':''}">
 return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summary-title-with-map"><h1>요약정보</h1><button type="button" class="summary-fleet-map-button" data-fleet-map aria-label="전체 차량 지도 보기" title="전체 차량 지도 보기">${icon('map-pin')}지도보기</button></div>${periodCutoff()}</div>${periodControls({group:true,vehicle:'listVehicle'})}${summarySortControls()}${state.live?`<button class="clear-filter" type="button" data-clear-live>${esc(liveLabels[state.live]||state.live)} 차량${icon('x')}</button>`:''}<div class="vehicle-mobile-list">${summaryCards()}</div>${dataNote('작업·대기·거리·작업비율'+(M.SHOW_SHOCK?'·충격':'')+'은 조회 기간 실적입니다. 가동시간 = 작업시간 + 대기시간이며, 작업비율 = 작업시간 ÷ 가동시간 × 100입니다. 가동시간이 0이면 비율은 -로 표시합니다. 통신·가동 상태·잔량·에러·교체 알림은 마지막 수신 기준이며, 미연결 차량의 현재 가동 여부는 확인할 수 없습니다. 미연결이어도 선택 기간에 수집된 실적은 표시합니다. 소모품 숫자는 전체 조회 품목 수입니다. ! 표시는 사용률 90% 이상 교체 필요 품목이 있다는 뜻이며, 80% 이상~90% 미만 교체 임박은 주의 색상으로 구분합니다. 품목별 상태는 소모품에서, 합계와 비교는 업무 현황에서 확인할 수 있습니다.')}</div>`;
   }
   function selected() { return M.scope(rows,{...state,group:'',type:''}).find(v=>v.equipmentId===state.equipmentId); }
-  function vehicleHeader(v,withServiceCenter=false) { return `<section class="detail-hero"><div class="detail-icon">${icon('truck')}</div><div><small>${esc(v.group)} · ${esc(v.type)}</small><h1>${escField(v.equipmentNumber)}</h1><p>${escField(v.model)} · ${escField(v.companyName)}</p></div>${withServiceCenter?serviceCenterButton(v):status(v)}</section>`; }
+  function vehicleHeader(v,withServiceCenter=false) { return `<section class="detail-hero"><div class="detail-icon">${icon('truck')}</div><div><small>${esc(v.group)} · ${esc(v.type)}</small><h1>${escVehicleNumber(v.equipmentNumber)}</h1><p>${escField(v.model)} · ${escField(v.companyName)}</p></div>${withServiceCenter?serviceCenterButton(v):status(v)}</section>`; }
   function shockBreakdown(m,inlineHelp=false) {
     return `<div class="shock-breakdown" aria-label="충격 강도별 건수">${M.SHOCK_LEVELS.map(level=>`<div class="shock-band is-${level.key}"><span>${level.label}</span><strong>${fmt(m?.shockBands?.[level.key],'건')}</strong><small>${level.level} · ${level.min}g 이상</small></div>`).join('')}</div>${inlineHelp?'':criteriaHeading('충격 분류 기준','shock-level-help','h3')}${criteriaPanel('shock-level-help',M.SHOCK_LEVELS.map(level=>`<p class="source-note"><strong>${level.label}</strong> ${level.min}g 이상${level.max?' ~ '+level.max+'g 미만':''} · ${level.description}</p>`).join('')+'<p class="source-note">충격은 가장 높은 해당 단계에 한 번만 집계합니다.</p>')}`;
   }
@@ -397,7 +399,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
       const records=M.serviceHistory([v]);
       const entry=records.find(r=>r.id===state.serviceEntry&&r.kind===kind);
       if(!entry) content='<p class="empty-state">조회할 수 없는 내역입니다.</p>';
-      else content=definition([['그룹',v.group],['기종',v.model],['호기',v.equipmentNumber],...maintenanceFields(entry)]);
+      else content=definition([['그룹',v.group],['기종',v.model],['호기',vehicleNumberText(v.equipmentNumber)],...maintenanceFields(entry)]);
     }
     return `<div data-screen-id="${ids[kind]}">${vehicleHeader(v,kind==='supplies')}<div class="section-heading"><h2>${labels[kind]}</h2>${(kind==='operation'||M.SHOW_SHOCK&&kind==='shock')?periodCutoff():`<small>${kind==='battery'&&!v.conn?'마지막 수신 정보':kind==='error'&&state.serviceEntry?'발생 이력':['battery','supplies','error'].includes(kind)?'현재 수신 상태':kind==='engine'?M.ENERGY_MONTH+' 월간':'기간별 정보'}</small>`}</div>${(kind==='operation'||M.SHOW_SHOCK&&kind==='shock')?periodControls():''}<section class="detail-card">${content}</section>${dataNote('운행'+(M.SHOW_SHOCK?'·충격':'')+'은 선택 기간 기준, 연료·전력소비량은 '+M.ENERGY_MONTH+' 현재 집계 기준입니다. 잔량·점검 알림은 마지막 수신 기준이며 수신되지 않은 숫자는 -로 표시합니다.')}<button class="detail-secondary-button" type="button" data-return>${state.returnView==='notifications'?'알림 목록으로 돌아가기':state.returnView==='summary'?'요약정보로 돌아가기':state.returnView==='services'?'서비스 목록으로 돌아가기':'차량 상세로 돌아가기'}</button></div>`;
   }
@@ -421,7 +423,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
   const resettable=r=>r.percent!=null&&r.usedHours>0;
   function supplyCheckbox(r) {
     const vehicle=rows.find(v=>v.equipmentId===r.equipmentId);
-    return `<label class="supply-item-select"><input type="checkbox" data-supply-select="${esc(r.id)}" aria-label="${esc(r.name+' · '+fieldText(vehicle?.equipmentNumber)+' 선택')}" ${supplySelection.has(r.id)?'checked':''} ${resettable(r)?'':'disabled'}><strong>${esc(r.name)}</strong></label>`;
+    return `<label class="supply-item-select"><input type="checkbox" data-supply-select="${esc(r.id)}" aria-label="${esc(r.name+' · '+vehicleNumberText(vehicle?.equipmentNumber)+' 선택')}" ${supplySelection.has(r.id)?'checked':''} ${resettable(r)?'':'disabled'}><strong>${esc(r.name)}</strong></label>`;
   }
   function supplyToolbar() {
     if(state.role!=='customer_owner')return '';
@@ -442,7 +444,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     supplyPending=visibleSupplies().filter(r=>resettable(r)&&supplySelection.has(r.id)).map(r=>r.id);
     if(state.role!=='customer_owner'||!supplyPending.length)return;
     $('#supply-reset-count').textContent='처리 대상 '+supplyPending.length+'개';
-    $('#supply-reset-items').innerHTML=visibleSupplies().filter(r=>supplyPending.includes(r.id)).map(r=>`<li>${esc(r.name)} · ${esc(rows.find(v=>v.equipmentId===r.equipmentId).equipmentNumber)}</li>`).join('');
+    $('#supply-reset-items').innerHTML=visibleSupplies().filter(r=>supplyPending.includes(r.id)).map(r=>`<li>${esc(r.name)} · ${escVehicleNumber(rows.find(v=>v.equipmentId===r.equipmentId)?.equipmentNumber)}</li>`).join('');
     $('#supply-reset-confirm').textContent=supplyPending.length+'개 항목 처리';
     $('#supply-reset-dialog').showModal();$('[data-close-supply-reset]').focus();
   }
@@ -493,7 +495,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     return `${current?supplyToolbar():''}
       ${['due','soon'].includes(state.serviceFocus)?`<button type="button" class="clear-filter" data-clear-service-focus aria-label="서비스 조회 조건 해제">${esc(liveLabels[state.serviceFocus])}${icon('x')}</button>`:''}
       ${current&&supplyStatus.hasUnknown?supplyNotice(supplyStatus):`<p class="source-note service-scope-note">${current?'현재':activeErrors?'현재 미해제':'기간 내'} ${vehicles.length}대 · ${filtered.reduce((n,r)=>n+r.count,0)}${current?'개':'건'}${state.service==='error'?' · 미해제 '+open+'건':current?' · 교체 필요 '+filtered.filter(r=>r.key==='due').reduce((n,r)=>n+r.count,0)+'개 · 임박 '+filtered.filter(r=>r.key==='soon').reduce((n,r)=>n+r.count,0)+'개':''}</p>`}
-      <div class="vehicle-mobile-list">${vehicles.map(v=>`<article class="service-mobile-row" data-service-card="${esc(v.equipmentId)}"><div class="service-mobile-row__head"><button type="button" class="vehicle-card-main" data-vehicle="${esc(v.equipmentId)}"><strong>${escField(v.equipmentNumber)}</strong><small>${escField(v.model)} · ${esc(v.group)}</small></button>${['supplies','error'].includes(state.service)?serviceCenterButton(v):''}</div>${filtered.filter(r=>r.equipmentId===v.equipmentId).map(itemRow).join('')}</article>`).join('')||'<p class="empty-state">'+(current&&supplyStatus.hasUnknown?'확인 가능한 소모품 항목이 없습니다.':'해당 내역이 없습니다.')+'</p>'}</div>
+      <div class="vehicle-mobile-list">${vehicles.map(v=>`<article class="service-mobile-row" data-service-card="${esc(v.equipmentId)}"><div class="service-mobile-row__head"><button type="button" class="vehicle-card-main" data-vehicle="${esc(v.equipmentId)}"><strong>${escVehicleNumber(v.equipmentNumber)}</strong><small>${escField(v.model)} · ${esc(v.group)}</small></button>${['supplies','error'].includes(state.service)?serviceCenterButton(v):''}</div>${filtered.filter(r=>r.equipmentId===v.equipmentId).map(itemRow).join('')}</article>`).join('')||'<p class="empty-state">'+(current&&supplyStatus.hasUnknown?'확인 가능한 소모품 항목이 없습니다.':'해당 내역이 없습니다.')+'</p>'}</div>
       ${dataNote(note)}`;
   }
   function services() {
@@ -568,9 +570,9 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     const entries=scoped.map(v=>({v,p:M.efficiencyPerformance([v],state.from,state.to,{period:state.period})}));
     return sortedEfficiencyEntries(entries,({p})=>p.known&&p.capacity>0?(state.efficiencySortMetric==='running'?p.work+p.idle:p.work):null).map(({v,p})=>{
       const capacity=p.capacity;
-      const label=`<span class="efficiency-vehicle-label"><span class="efficiency-vehicle-id">${escField(v.equipmentNumber)}</span><small>${escField(v.model)}</small></span>`;
+      const label=`<span class="efficiency-vehicle-label"><span class="efficiency-vehicle-id">${escVehicleNumber(v.equipmentNumber)}</span><small>${escField(v.model)}</small></span>`;
       if(!p.known||!capacity)return `<div class="efficiency-day efficiency-vehicle" data-efficiency-vehicle="${esc(v.equipmentId)}"><div class="efficiency-day-uncollected">${label}<span>미집계</span><strong>-</strong></div></div>`;
-      return `<details class="efficiency-day efficiency-vehicle" data-efficiency-vehicle="${esc(v.equipmentId)}"><summary aria-label="${escField(v.equipmentNumber)} ${efficiencyTimeDescription(p,1,true)}, 상세 펼치기">${label}${efficiencyChart(p,1,true)}</summary><div class="efficiency-day__detail">${efficiencyDetails(p)}</div></details>`;
+      return `<details class="efficiency-day efficiency-vehicle" data-efficiency-vehicle="${esc(v.equipmentId)}"><summary aria-label="${escVehicleNumber(v.equipmentNumber)} ${efficiencyTimeDescription(p,1,true)}, 상세 펼치기">${label}${efficiencyChart(p,1,true)}</summary><div class="efficiency-day__detail">${efficiencyDetails(p)}</div></details>`;
     }).join('');
   }
   function reportNote(today) {return '표시 시간은 분 단위로 반올림합니다.';}
@@ -772,7 +774,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     const m=periodMetrics(v),mapState=M.currentVehicle(v).status;
     const mapLabel=({ok:'정상',bad:'Fault',off:'미연결',unknown:'통신 미수집'})[mapState]||'통신 미수집';
     const mapClass=mapState==='bad'?'is-danger':mapState==='off'?'is-offline':mapState==='ok'?'':'is-unknown';
-    $('#location-info-title').textContent=fleet?fieldText(v.equipmentNumber):'차량 정보';
+    $('#location-info-title').textContent=fleet?vehicleNumberText(v.equipmentNumber):'차량 정보';
     $('#location-dialog-info').innerHTML=cell('기종',v.model)
       +'<div><dt>상태</dt><dd><span class="status-pill '+mapClass+'" data-map-vehicle-status="'+esc(mapState)+'">'+mapLabel+'</span></dd></div>'
       +cell('소속 그룹',v.group)+cell('통신 상태',v.conn===true?'연결':v.conn===false?'미연결':'수집 전')
@@ -808,7 +810,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     $('#location-map').hidden=!positioned.length;$('#location-map-expand').hidden=!positioned.length;
     $('#location-map').setAttribute('aria-label','Google 지도 · 전체 차량 최종 수신 위치');
     $('#location-dialog').showModal();$('#location-dialog-body').scrollTop=0;
-    if(positioned.length)window.CustomerLocationMap.openFleet(positioned.map(v=>({...v.position,equipmentId:v.equipmentId,equipmentNumber:v.equipmentNumber,mapState:M.currentVehicle(v).status})),{onSelect:id=>selectFleetLocation(id)});
+    if(positioned.length)window.CustomerLocationMap.openFleet(positioned.map(v=>({...v.position,equipmentId:v.equipmentId,equipmentNumber:v.equipmentNumber,equipmentLabel:vehicleNumberText(v.equipmentNumber),mapState:M.currentVehicle(v).status})),{onSelect:id=>selectFleetLocation(id)});
     else {
       window.CustomerLocationMap.close();$('#location-map-status').hidden=false;$('#location-map-external').hidden=true;
       $('#location-map-status-text').textContent=locationFleetVehicles.length?'차량의 위치 좌표가 없어 지도에 표시할 수 없습니다.':'등록된 차량이 없습니다.';
@@ -825,7 +827,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     $('#location-dialog').classList.toggle('is-location-missing',!positioned);
     locationMapTrigger=trigger;
     setLocationMapExpanded(false);
-    $('#location-dialog-title').textContent=fieldText(v.equipmentNumber);
+    $('#location-dialog-title').textContent=vehicleNumberText(v.equipmentNumber);
     $('#location-dialog-address').textContent=positioned?(displayCopy(p.address)||'주소 정보 없음'):'위치 정보 없음';
     locationVehicleInfo(v);
     $('#location-map').setAttribute('aria-label','Google 지도 · 차량 최종 수신 위치');
@@ -833,7 +835,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     $('#location-map-expand').hidden=!positioned;
     $('#location-dialog').showModal();
     $('#location-dialog-body').scrollTop=0;
-    if(positioned)window.CustomerLocationMap.open({lat:p.lat,lng:p.lng,equipmentNumber:v.equipmentNumber});
+    if(positioned)window.CustomerLocationMap.open({lat:p.lat,lng:p.lng,equipmentNumber:v.equipmentNumber,equipmentLabel:vehicleNumberText(v.equipmentNumber)});
     else {
       window.CustomerLocationMap.close();
       $('#location-map-status-text').textContent='이 차량의 위치 좌표가 수신되지 않아 지도에 표시할 수 없습니다.';
