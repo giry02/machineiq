@@ -13,7 +13,7 @@
     if (document.querySelector('link[data-miq-account-styles]')) return;
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = base + '_shared/auth-account-enhancements.css?v=8c3a4bba0ae5';
+    link.href = base + '_shared/auth-account-enhancements.css?v=638a755f1a49';
     link.dataset.miqAccountStyles = '';
     document.head.appendChild(link);
   }
@@ -151,7 +151,7 @@
       return;
     }
     var script = document.createElement('script');
-    script.src = base + '_shared/auth-account-enhancements.js?v=ad2ced77169b';
+    script.src = base + '_shared/auth-account-enhancements.js?v=8c2a53137211';
     script.dataset.miqAccountEnhancements = '';
     script.addEventListener('load', initialiseAndOpen, { once: true });
     document.body.appendChild(script);

@@ -536,7 +536,7 @@ body.aae-account-open { overflow: hidden; }
 .aae-channel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .aae-channel-head h3 { margin: 0; }
 .aae-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 3px 8px; border-radius: 999px; background: var(--aae-brand-soft); color: var(--aae-brand-dark); font-size: 11px; font-weight: 700; }
-.aae-channel-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.aae-channel-table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 13px; }
 .aae-channel-table th,
 .aae-channel-table td { height: 40px; padding: 7px 10px; border-bottom: 1px solid var(--aae-line-soft); text-align: center; }
 .aae-channel-table th { color: #666; background: #f7f8f9; font-size: 12px; font-weight: 600; }

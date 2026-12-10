@@ -520,7 +520,7 @@
         if (accountModalLoading) return;
         accountModalLoading = true;
         var component = document.createElement('script');
-        component.src = BASE + '_shared/account-modal-component.js?v=e492f75f11d9';
+        component.src = BASE + '_shared/account-modal-component.js?v=878422aa1d97';
         component.dataset.base = BASE;
         component.addEventListener('load', function () {
           accountModalLoading = false;

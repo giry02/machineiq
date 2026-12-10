@@ -767,6 +767,9 @@
     if (!MIQCommon.roles.isCustomer(role)) return;
     var host = one('.aae-account-form', form);
     if (!host || one('#accountNotificationTitle', host)) return;
+    var roleQuery = new URLSearchParams(location.search);
+    roleQuery.set('role', role);
+    var showShock = MIQCommon.roles.canShowOperationsShock?.(roleQuery) === true;
     MIQCommon.view.call(host, 'insertAdjacentHTML', ['beforeend', `<section class="aae-account-section" aria-labelledby="accountNotificationTitle">
                 <div class="aae-channel-head">
                   <h3 id="accountNotificationTitle">알림 채널</h3>
@@ -775,10 +778,10 @@
                 <table class="aae-channel-table">
                   <thead><tr><th scope="col">알림 항목</th><th scope="col">SMS</th><th scope="col">Email</th></tr></thead>
                   <tbody>
-                    <tr><td>실시간 충격</td><td><input type="checkbox" name="smsRealtimeShock" data-sms-setting aria-label="실시간 충격 SMS"/></td><td class="aae-channel-na">—</td></tr>
+                    ${showShock ? `<tr><td>실시간 충격</td><td><input type="checkbox" name="smsRealtimeShock" data-sms-setting aria-label="실시간 충격 SMS"/></td><td class="aae-channel-na">—</td></tr>` : ''}
                     <tr><td>실시간 차량 에러</td><td><input type="checkbox" name="smsRealtimeVehicleError" data-sms-setting aria-label="실시간 차량 에러 SMS"/></td><td class="aae-channel-na">—</td></tr>
                     <tr><td>실시간 배터리 경고</td><td><input type="checkbox" name="smsRealtimeBattery" data-sms-setting aria-label="실시간 배터리 경고 SMS"/></td><td class="aae-channel-na">—</td></tr>
-                    <tr><td>주간 충격</td><td><input type="checkbox" name="smsWeeklyShock" data-sms-setting aria-label="주간 충격 SMS"/></td><td class="aae-channel-na">—</td></tr>
+                    ${showShock ? `<tr><td>주간 충격</td><td><input type="checkbox" name="smsWeeklyShock" data-sms-setting aria-label="주간 충격 SMS"/></td><td class="aae-channel-na">—</td></tr>` : ''}
                     <tr><td>주간 차량 에러</td><td><input type="checkbox" name="smsWeeklyVehicleError" data-sms-setting aria-label="주간 차량 에러 SMS"/></td><td class="aae-channel-na">—</td></tr>
                     <tr><td>주간 소모품 교체 알림</td><td><input type="checkbox" name="smsWeeklySupply" data-sms-setting aria-label="주간 소모품 교체 SMS"/></td><td class="aae-channel-na">—</td></tr>
 
