@@ -729,7 +729,9 @@
           setAlert(one('#registrationStatus'), error.message, 'danger');
           return;
         }
-        location.href = window.MIQCustomerAccess.url('complete', registeredAccount.role);
+        var completeUrl = new URL(window.MIQCustomerAccess.url('complete', registeredAccount.role));
+        if (window.MIQI18n) completeUrl.searchParams.set('lang', window.MIQI18n.language());
+        location.href = completeUrl.href;
       }, 450);
     });
 

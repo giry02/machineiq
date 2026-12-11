@@ -1,4 +1,4 @@
-/* WEB-only original legal copy. UI translations must never rewrite legal text. */
+/* WEB consent labels are localizable. The expanded agreement bodies use the supplied Korean text. */
 (function (root, doc) {
   'use strict';
   var host = doc.querySelector('[data-registration-terms]');
@@ -33,7 +33,7 @@
     checkbox.type = 'checkbox';
     checkbox.setAttribute('data-term', term.id);
     if (term.required) checkbox.setAttribute('data-term-required', 'true');
-    var title = original(doc.createElement('span'));
+    var title = doc.createElement('span');
     title.textContent = term.title;
     label.append(checkbox, title);
     var button = doc.createElement('button');
