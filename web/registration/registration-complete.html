@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script src="../_shared/common-logic.js?v=0841fd3d4345&amp;rev=0841fd3d4345"></script>
-<script src="../_shared/i18n/messages-en.js?v=31e2061092b3"></script>
+<script src="../_shared/i18n/messages-en.js?v=1964f0faa977"></script>
 <script src="../_shared/i18n/runtime.js?v=ab757e536340"></script>
 <link rel="stylesheet" href="../_shared/i18n/layout.css?v=9e980f3cddea"/>
 
@@ -35,6 +35,26 @@
 <script src="../_shared/prelogin-shell.js?v=92d5b06358b6&amp;rev=1ef2bda7d29f"></script>
 <script>
 (function(){
+  if(new URLSearchParams(location.search).get('preview')==='nice'){
+    var next=document.getElementById('completionNext');
+    function setCopy(node,key,copy){
+      node.dataset.i18nKey=key;
+      MIQCommon.view.set(node,'textContent',copy);
+    }
+    function updateLoginUrl(){
+      var login=new URL('../Login/login-tobe.html',location.href);
+      if(window.MIQI18n) login.searchParams.set('lang',window.MIQI18n.language());
+      next.href=login.href;
+    }
+    setCopy(document.querySelector('title'),'signup.identityPreviewComplete','회원가입 검토 완료');
+    setCopy(document.getElementById('completionTitle'),'signup.identityPreviewComplete','회원가입 검토 완료');
+    setCopy(document.getElementById('completionMessage'),'signup.identityPreviewNoAccount','실제 본인인증과 회원가입은 진행되지 않았습니다.');
+    document.getElementById('completionHelp').hidden=true;
+    setCopy(next,'web.m0036','로그인으로');
+    updateLoginUrl();
+    document.addEventListener('miq:languagechange',updateLoginUrl);
+    return;
+  }
   var access=window.MIQCustomerAccess,customer=access.isCustomer(access.role());
   document.getElementById('completionNext').href=access.url(customer?'vehicle':'dashboard');
   if(access.role()==='customer_staff'){

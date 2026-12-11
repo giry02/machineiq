@@ -425,7 +425,6 @@
     var phone = one('#registrationPhone');
     var identityDialog = one('#registrationIdentityDialog');
     var identityConfirm = one('#registrationIdentityConfirm');
-    var identityStatus = one('#registrationIdentityStatus');
     var domestic;
     var webCountry;
     function permittedDealers(regionValue) {
@@ -474,8 +473,13 @@
       country.addEventListener('change', syncWebRegistrationMode);
       one('#registrationIdentityCancel').addEventListener('click', function () { identityDialog.close(); });
       identityConfirm.addEventListener('click', function () {
-        if (!identityDialog.open || !domestic) return;
-        setAlert(identityStatus, 'NICE 연동 후 사용할 수 있습니다', 'info');
+        if (!identityDialog.open || country.value !== 'KR' || email.dataset.verifiedValue !== email.value.trim()) return;
+        // Static preview only. Do not call the account registration or authentication paths.
+        var previewUrl = new URL('registration-complete.html', location.href);
+        previewUrl.searchParams.set('preview', 'nice');
+        if (window.MIQI18n) previewUrl.searchParams.set('lang', window.MIQI18n.language());
+        identityDialog.close();
+        location.href = previewUrl.href;
       });
     }
 
@@ -706,10 +710,7 @@
         return;
       }
       if (!isApp && domestic) {
-        if (!identityDialog.open) {
-          identityStatus.hidden = true;
-          identityDialog.showModal();
-        }
+        if (!identityDialog.open) identityDialog.showModal();
         return;
       }
       var submit = one('#registrationSubmit');

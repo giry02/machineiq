@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script src="../_shared/common-logic.js?v=0841fd3d4345"></script>
-<script src="../_shared/i18n/messages-en.js?v=31e2061092b3"></script>
+<script src="../_shared/i18n/messages-en.js?v=1964f0faa977"></script>
 <script src="../_shared/i18n/runtime.js?v=ab757e536340"></script>
 <link rel="stylesheet" href="../_shared/i18n/layout.css?v=9e980f3cddea"/>
 
@@ -186,12 +186,12 @@
             <button class="aae-button aae-button--primary" id="registrationSubmit" type="submit">회원가입</button>
           </div>
         </form>
-        <dialog class="aae-card aae-card__body" id="registrationIdentityDialog" aria-labelledby="registrationIdentityTitle" aria-describedby="registrationIdentityDescription">
+        <dialog class="aae-card aae-card__body" id="registrationIdentityDialog" aria-labelledby="registrationIdentityTitle" aria-describedby="registrationIdentityDescription registrationIdentityPreviewNotice">
           <div class="aae-card__head">
             <h2 class="aae-card__title" id="registrationIdentityTitle" data-i18n-key="signup.identityNotice">본인인증 안내</h2>
           </div>
           <p id="registrationIdentityDescription" data-i18n-key="signup.identityRequired">대한민국 「개인정보 보호법」에 의거하여 아동의 개인정보를 보호하고 있으며, 본 서비스는 만 14세 이상만 회원가입할 수 있습니다. 번거로우시겠지만, 가입 가능 연령을 확인하기 위해 본인인증을 진행해 주세요.</p>
-          <div class="aae-alert" id="registrationIdentityStatus" role="status" aria-live="polite" hidden></div>
+          <p class="aae-alert is-info" id="registrationIdentityPreviewNotice" data-i18n-key="signup.identityPreviewNotice">NICE 연동 전에는 확인을 누르면 검토용 완료 화면이 열립니다. 실제 본인인증과 회원가입은 진행되지 않습니다.</p>
           <div class="aae-actions">
             <button class="aae-button" id="registrationIdentityCancel" type="button">취소</button>
             <button class="aae-button aae-button--primary" id="registrationIdentityConfirm" type="button" autofocus>확인</button>
@@ -204,6 +204,6 @@
 <script src="../_shared/prelogin-shell.js?v=6953254cd6f4"></script>
 <script src="../_shared/registration-terms-data.js?v=635b9de6a32a"></script>
 <script src="../_shared/registration-terms.js?v=d72219b51807"></script>
-<script src="../_shared/auth-account-enhancements.js?v=6128901d805a"></script>
+<script src="../_shared/auth-account-enhancements.js?v=d32448c14e02"></script>
 </body>
 </html>
