@@ -16,6 +16,7 @@
 .dr-preview .dc-alert-icon .dr-icon{width:22px;height:22px}
 .dr-preview .dc-company-alert-label .dr-icon{width:14px;height:14px}
 .dr-preview .dc-company-identity>span{display:flex;align-items:center;gap:3px}
+.dr-preview .dc-usage-tile .dc-company-identity{padding-bottom:19px}
 .dr-preview .dc-company-identity>span>.dr-icon,.dr-preview .dc-company-rate>span>.dr-icon,.dr-preview .dc-state-labels .dr-icon{width:12px;height:12px}
 .dr-preview .dc-entity-name{display:flex;align-items:center;gap:5px}
 .dr-preview .dc-entity-name>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
