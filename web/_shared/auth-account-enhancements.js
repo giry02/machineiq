@@ -758,14 +758,46 @@
     showRegistrationStep('agreement');
   }
 
-  function renderAccountNotifications(form) {
-    var role = MIQCommon.roles.resolve(body.dataset.managementRole || new URLSearchParams(location.search).get('role'));
-    if (!MIQCommon.roles.isCustomer(role)) return;
+  function renderAccountRecipients(form, korean) {
+    var grid = one('[aria-labelledby="accountContactTitle"] .aae-account-grid', form);
+    var recipients = [
+      { name: 'reportRecipient', label: '리포트 수신 이메일', type: 'email', source: '#accountEmail', sameKey: 'reportSameAsEmail', sameLabel: '이메일과 동일하게 사용' }
+    ];
+    if (korean) {
+      recipients.unshift({ name: 'smsRecipient', label: 'SMS 수신 연락처', type: 'tel', source: '#accountPhone', sameKey: 'smsSameAsContact', sameLabel: '연락처와 동일하게 사용' });
+    }
+    var fieldClass = korean ? 'aae-field' : 'aae-field aae-span-2';
+    return recipients.map(function (recipient) {
+      var id = 'account-' + recipient.name;
+      MIQCommon.view.call(grid, 'insertAdjacentHTML', ['beforeend', `<div class="${fieldClass}">
+        <label class="aae-label" for="${id}" data-i18n-key="account.${recipient.name}">${recipient.label}</label>
+        <input class="aae-control" id="${id}" name="${recipient.name}" type="${recipient.type}" autocomplete="off" aria-describedby="${id}-error"/>
+        <span class="aae-error" id="${id}-error" data-error-for="${id}"></span>
+        <label class="aae-check aae-recipient-same">
+          <input name="${recipient.sameKey}" type="checkbox" checked/>
+          <span data-i18n-key="account.${recipient.sameKey}">${recipient.sameLabel}</span>
+        </label>
+      </div>`]);
+      return {
+        input: one('#' + id, grid),
+        same: one('[name="' + recipient.sameKey + '"]', grid),
+        source: one(recipient.source, grid)
+      };
+    });
+  }
+
+  function renderAccountNotifications(form, role) {
     var host = one('.aae-account-form', form);
     if (!host || one('#accountNotificationTitle', host)) return;
+    var owner = role === 'customer_owner';
     var roleQuery = new URLSearchParams(location.search);
     roleQuery.set('role', role);
-    var showShock = MIQCommon.roles.canShowOperationsShock?.(roleQuery) === true;
+    var showShock = !owner && MIQCommon.roles.canShowOperationsShock?.(roleQuery) === true;
+    var unavailable = '<td class="aae-channel-na">—</td>';
+    function toggleCell(name, label, channel) {
+      return '<td><input type="checkbox" name="' + name + '" aria-label="' + label + '"' +
+        (channel === 'SMS' ? ' data-sms-setting' : '') + '/></td>';
+    }
     MIQCommon.view.call(host, 'insertAdjacentHTML', ['beforeend', `<section class="aae-account-section" aria-labelledby="accountNotificationTitle">
                 <div class="aae-channel-head">
                   <h3 id="accountNotificationTitle">알림 채널</h3>
@@ -778,10 +810,15 @@
                     <tr><td>실시간 차량 에러</td><td><input type="checkbox" name="smsRealtimeVehicleError" data-sms-setting aria-label="실시간 차량 에러 SMS"/></td><td class="aae-channel-na">—</td></tr>
                     <tr><td>실시간 배터리 경고</td><td><input type="checkbox" name="smsRealtimeBattery" data-sms-setting aria-label="실시간 배터리 경고 SMS"/></td><td class="aae-channel-na">—</td></tr>
                     ${showShock ? `<tr><td>주간 충격</td><td><input type="checkbox" name="smsWeeklyShock" data-sms-setting aria-label="주간 충격 SMS"/></td><td class="aae-channel-na">—</td></tr>` : ''}
-                    <tr><td>주간 차량 에러</td><td><input type="checkbox" name="smsWeeklyVehicleError" data-sms-setting aria-label="주간 차량 에러 SMS"/></td><td class="aae-channel-na">—</td></tr>
-                    <tr><td>주간 소모품 교체 알림</td><td><input type="checkbox" name="smsWeeklySupply" data-sms-setting aria-label="주간 소모품 교체 SMS"/></td><td class="aae-channel-na">—</td></tr>
-
-                    <tr><td>정기 리포트</td><td class="aae-channel-na">—</td><td><input type="checkbox" name="emailReport" aria-label="리포트 수신 동의"/></td></tr>
+                    <tr><td>주간 차량 에러</td>
+                      ${owner ? unavailable : toggleCell('smsWeeklyVehicleError', '주간 차량 에러 SMS', 'SMS')}
+                      ${owner ? toggleCell('emailWeeklyVehicleError', '주간 차량 에러 이메일', 'EMAIL') : unavailable}
+                    </tr>
+                    <tr><td>주간 소모품 교체 알림</td>
+                      ${owner ? unavailable : toggleCell('smsWeeklySupply', '주간 소모품 교체 SMS', 'SMS')}
+                      ${owner ? toggleCell('emailWeeklySupply', '주간 소모품 교체 이메일', 'EMAIL') : unavailable}
+                    </tr>
+                    <tr><td>정기 리포트</td>${unavailable}${owner ? unavailable : toggleCell('emailReport', '리포트 수신 동의', 'EMAIL')}</tr>
                   </tbody>
                 </table>
                 <span class="aae-help">SMS 알림은 한국 사용자에게만 제공됩니다. 지원 대상이 아니면 해당 열이 비활성화됩니다.</span>
@@ -793,7 +830,31 @@
     var form = one('#accountForm');
     if (!modalLayer || !form) return;
     if (modalLayer._miqAccountController) return modalLayer._miqAccountController;
-    renderAccountNotifications(form);
+    var role = MIQCommon.roles.resolve(body.dataset.managementRole || new URLSearchParams(location.search).get('role'));
+    var owner = role === 'customer_owner';
+    var country = (modalLayer.dataset.accountCountry || body.dataset.accountCountry || '').trim().toUpperCase();
+    var korean = country === 'KR';
+    var userId = one('#accountUserId', form);
+    var name = one('#accountName', form);
+    var phone = one('#accountPhone', form);
+    var email = one('#accountEmail', form);
+    var languageField = one('[data-account-language-field]', form);
+    if (owner) {
+      MIQCommon.view.set(one('#accountContactTitle', form), 'textContent', '연락처');
+      languageField?.remove();
+      userId.defaultValue = 'fleet-demo-owner';
+      name.defaultValue = '고객대표';
+      phone.defaultValue = '01000000000';
+      email.defaultValue = 'fleet-owner@example.com';
+      phone.closest('.aae-field').classList.add('aae-span-2');
+      email.readOnly = true;
+      email.required = false;
+      one('label[for="accountEmail"] .aae-required', form)?.remove();
+    } else if (languageField) {
+      languageField.replaceWith(languageField.content);
+    }
+    var recipients = owner ? renderAccountRecipients(form, korean) : [];
+    if (MIQCommon.roles.isCustomer(role)) renderAccountNotifications(form, role);
     var modal = one('[role="dialog"]', modalLayer);
     var saveButton = one('#accountSave');
     var status = one('#accountStatus');
@@ -803,26 +864,55 @@
     var inline = modalLayer.dataset.accountInline === 'true';
     var returnFocus = null;
 
-    function serialise() {
-      return all('input, select', form).filter(function (control) {
+    function syncRecipients() {
+      recipients.forEach(function (recipient) {
+        var input = recipient.input;
+        if (recipient.same.checked) {
+          if (!input.readOnly) input.dataset.customRecipientValue = input.value;
+          input.value = recipient.source.value;
+          errorFor(input, '');
+        } else if (input.readOnly) {
+          input.value = input.dataset.customRecipientValue;
+        }
+        input.readOnly = recipient.same.checked;
+        input.required = !recipient.same.checked;
+      });
+    }
+    function accountControlValue(control) {
+      if (control.type === 'checkbox') return control.checked;
+      return control.readOnly && control.dataset.customRecipientValue !== undefined
+        ? control.dataset.customRecipientValue : control.value;
+    }
+    function profileControls() {
+      return all('input[name], select[name]', form).filter(function (control) {
         return control.type !== 'password' && !control.closest('[data-account-withdrawal-preview]');
-      }).map(function (control) {
-        return control.name + ':' + (control.type === 'checkbox' ? control.checked : control.value);
-      }).join('|');
+      });
+    }
+    function editableControls() {
+      return profileControls().filter(function (control) {
+        return !control.disabled && !(owner && (control === email || control === userId));
+      });
+    }
+    function serialise() {
+      return JSON.stringify(editableControls().map(function (control) {
+        return [control.name, accountControlValue(control)];
+      }));
     }
     function restoreSaved() {
-      var raw = storageGet(localStorage, 'miq-account-settings');
-      if (!raw) return;
+      var saved = {};
       try {
-        var saved = JSON.parse(raw);
-        all('[name]', form).forEach(function (control) {
-          if (!Object.prototype.hasOwnProperty.call(saved, control.name)) return;
-          if (control.type === 'checkbox') control.checked = !!saved[control.name];
-          else if (control.type !== 'password') control.value = saved[control.name];
-        });
+        saved = JSON.parse(storageGet(localStorage, 'miq-account-settings') || '{}') || {};
       } catch (error) { /* ignore malformed prototype data */ }
+      recipients.forEach(function (recipient) { recipient.input.readOnly = false; });
+      profileControls().forEach(function (control) {
+        var persisted = !(owner && control === userId) && Object.prototype.hasOwnProperty.call(saved, control.name);
+        if (control.type === 'checkbox') control.checked = persisted ? !!saved[control.name] : control.defaultChecked;
+        else if (persisted || control.tagName === 'INPUT') control.value = persisted ? saved[control.name] : control.defaultValue;
+      });
+      syncRecipients();
     }
     function setDirtyState() {
+      syncRecipients();
       dirty = serialise() !== initialSnapshot || !!one('#accountPassword').value || !!one('#accountPasswordConfirm').value;
       saveButton.disabled = !dirty;
       if (dirty) setAlert(status, '저장하지 않은 변경사항이 있습니다.', 'warning');
@@ -871,9 +961,7 @@
     function applySmsAvailability() {
       var availability = one('#smsAvailability', form);
       if (!availability) return;
-      var country = (modalLayer.dataset.accountCountry || body.dataset.accountCountry || '').trim().toUpperCase();
-      var korean = country === 'KR';
-      all('[data-sms-setting]').forEach(function (input) { input.disabled = !korean; });
+      all('[data-sms-setting]', form).forEach(function (input) { input.disabled = !korean; });
       MIQCommon.view.set(availability,"textContent",korean ? 'SMS · 한국 사용자' : country ? 'SMS · 지원 국가 아님' : 'SMS · 국가 정보 확인 필요');
     }
 
@@ -915,26 +1003,44 @@
       clearErrors(form);
       var password = one('#accountPassword');
       var confirm = one('#accountPasswordConfirm');
-      var name = one('#accountName');
-      var phone = one('#accountPhone');
-      var email = one('#accountEmail');
       var valid = true;
+      var phoneRule = /^\d{6,15}$/;
       if (!name.value.trim()) { errorFor(name, '이름을 입력해 주세요.'); valid = false; }
-      if (!/^\d{6,15}$/.test(phone.value.replace(/[-\s]/g, ''))) { errorFor(phone, '전화번호 숫자 6~15자를 입력해 주세요.'); valid = false; }
-      if (!EMAIL_RULE.test(email.value.trim())) { errorFor(email, '이메일 형식을 확인해 주세요.'); valid = false; }
+      if (!phoneRule.test(phone.value.replace(/[-\s]/g, ''))) { errorFor(phone, '전화번호 숫자 6~15자를 입력해 주세요.'); valid = false; }
+      if (!owner && !EMAIL_RULE.test(email.value.trim())) { errorFor(email, '이메일 형식을 확인해 주세요.'); valid = false; }
+      recipients.forEach(function (recipient) {
+        if (recipient.same.checked) return;
+        var input = recipient.input;
+        if (input.type === 'tel' && !phoneRule.test(input.value.replace(/[-\s]/g, ''))) {
+          errorFor(input, '전화번호 숫자 6~15자를 입력해 주세요.');
+          valid = false;
+        }
+        if (input.type === 'email' && !EMAIL_RULE.test(input.value.trim())) {
+          errorFor(input, '이메일 형식을 확인해 주세요.');
+          valid = false;
+        }
+      });
       if (password.value || confirm.value) {
         if (!PASSWORD_RULE.test(password.value)) { errorFor(password, '12자 이상이며 영문·숫자·특수문자를 모두 포함해야 합니다.'); valid = false; }
         if (confirm.value !== password.value) { errorFor(confirm, '비밀번호가 일치하지 않습니다.'); valid = false; }
       }
       if (!valid) { setAlert(status, '입력 내용을 확인해 주세요.', 'danger'); focusFirstInvalid(form); return; }
       var saved = {};
-      // Preserve channels absent from this web form, including mobile PUSH.
-      try { var prior = JSON.parse(storageGet(localStorage, 'miq-account-settings') || '{}');
-        ['pushRealtimeShock','pushRealtimeVehicleError','pushRealtimeBattery','pushMarketing','smsRealtimeShock','smsRealtimeVehicleError','smsRealtimeBattery','smsWeeklyShock','smsWeeklyVehicleError','smsWeeklySupply','emailReport'].forEach(function(key){if(!one('[name="'+key+'"]',form)&&Object.prototype.hasOwnProperty.call(prior,key))saved[key]=prior[key];});
+      // Other roles and countries can have settings outside this form.
+      try {
+        var prior = JSON.parse(storageGet(localStorage, 'miq-account-settings') || '{}') || {};
+        [
+          'userId', 'language', 'email', 'pushRealtimeShock', 'pushRealtimeVehicleError', 'pushRealtimeBattery',
+          'pushMarketing', 'smsRealtimeShock', 'smsRealtimeVehicleError', 'smsRealtimeBattery',
+          'smsWeeklyShock', 'smsWeeklyVehicleError', 'smsWeeklySupply', 'emailReport',
+          'emailWeeklyVehicleError', 'emailWeeklySupply', 'smsRecipient', 'smsSameAsContact',
+          'reportRecipient', 'reportSameAsEmail'
+        ].forEach(function (key) {
+          if (Object.prototype.hasOwnProperty.call(prior, key)) saved[key] = prior[key];
+        });
       } catch (error) {}
-      all('[name]', form).forEach(function (control) {
-        if (control.type === 'password') return;
-        saved[control.name] = control.type === 'checkbox' ? control.checked : control.value;
+      editableControls().forEach(function (control) {
+        saved[control.name] = accountControlValue(control);
       });
       storageSet(localStorage, 'miq-account-settings', JSON.stringify(saved));
       password.value = '';
