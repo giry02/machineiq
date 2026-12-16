@@ -342,25 +342,85 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     const key='linq.smartCharge.v1:'+state.role+':'+v.equipmentNumber;
     if(chargeContext!==key){
       let saved=chargeMemory.get(key);
-      if(!saved)try{const value=JSON.parse(localStorage.getItem(key));if(value&&typeof value.on==='boolean'&&M.chargeWindow(value.from,value.to))saved=value;}catch(e){}
-      chargeDraft={...(saved||{on:true,from:22,to:6})};chargeContext=key;chargeMessage='';
+      if(!saved){
+        saved={on:true,from:22,to:6};
+        try{
+          const value=JSON.parse(localStorage.getItem(key));
+          if(value&&typeof value.on==='boolean'&&M.chargeWindow(value.from,value.to)){
+            saved={on:value.on,from:value.from,to:value.to};
+            const pending=value.pendingOff;
+            if(saved.on&&pending?.on===false&&M.chargeWindow(pending.from,pending.to)){
+              saved.pendingOff={on:false,from:pending.from,to:pending.to};
+            }
+          }
+        }catch{}
+        chargeMemory.set(key,saved);
+      }
+      const {on,from,to}=saved.pendingOff||saved;
+      chargeDraft={on,from,to};
+      chargeContext=key;
+      chargeMessage=saved.pendingOff?offChargeAcknowledgement:'';
     }
     return chargeDraft;
   }
+  const offChargeAcknowledgement='장비가 스마트 충전 끄기 요청에 응답했습니다. 실제 적용 상태는 다시 조회해 주세요.';
   function smartCharge(v) {
     if(v.type!=='리튬')return '';
-    const draft=prepareCharge(v),available=chargeAvailable(v),on=available&&draft.on,w=M.chargeWindow(draft.from,draft.to);
-    const field=(name,label,value)=>`<label><span>${label}</span><select data-charge-hour="${name}" aria-label="${label}" ${on?'':'disabled'}>${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===Number(value)?'selected':''}>${String(h).padStart(2,'0')}시</option>`).join('')}</select></label>`;
-    return `<section class="mobile-smart-charge" aria-label="스마트 충전"><label class="setting-row"><span><strong>스마트 충전</strong></span><input type="checkbox" data-charge-enabled aria-label="스마트 충전 사용" ${on?'checked':''} ${available?'':'disabled'}><i aria-hidden="true"></i></label><div class="charge-time-fields">${field('from','충전 시작 시간',draft.from)}${field('to','충전 종료 시간',draft.to)}</div><div class="charge-schedule"><span>${!available?'설정 수집 전':on?w.startLabel+' → '+w.endLabel+' · '+w.duration+'시간':'스마트 충전 꺼짐'}</span><small>차량 시간 · Asia/Seoul</small></div><div class="charge-save-row"><p class="source-note charge-feedback" role="status" aria-live="polite">${esc(chargeMessage||'변경 후 저장해 주세요.')}</p><button type="button" class="detail-secondary-button" data-save-charge ${available?'':'disabled'}>저장</button></div></section>`;
+    const draft=prepareCharge(v),observed=chargeMemory.get(chargeContext),available=chargeAvailable(v);
+    const pending=Boolean(observed.pendingOff),editable=available&&!pending;
+    const on=available&&draft.on,scheduleWindow=M.chargeWindow(draft.from,draft.to);
+    const emptyTime=available?'예약 없음':'수집 전';
+    const canSave=editable&&(on?Boolean(scheduleWindow):observed.on);
+    const field=(name,label,value)=>{
+      const options=on?Array.from({length:24},(_,h)=>`<option value="${h}" ${h===Number(value)?'selected':''}>${String(h).padStart(2,'0')}시</option>`).join(''):`<option value="" selected>${emptyTime}</option>`;
+      return `<label><span>${label}</span><select data-charge-hour="${name}" aria-label="${label}" ${editable&&on?'':'disabled'}>${options}</select></label>`;
+    };
+    let schedule='설정 수집 전';
+    if(available){
+      if(on)schedule=`${scheduleWindow.startLabel} → ${scheduleWindow.endLabel} · ${scheduleWindow.duration}시간`;
+      else if(pending)schedule='끄기 적용 확인 전';
+      else schedule=observed.on?'스마트 충전 끄기 · 저장 전':'스마트 충전 꺼짐';
+    }
+    const readback=pending?`<button type="button" class="detail-secondary-button" data-reload-charge ${available?'':'disabled'}>다시 조회</button>`:'';
+    return `<section class="mobile-smart-charge" aria-label="스마트 충전"><label class="setting-row"><span><strong>스마트 충전</strong></span><input type="checkbox" data-charge-enabled aria-label="스마트 충전 사용" ${on?'checked':''} ${editable?'':'disabled'}><i aria-hidden="true"></i></label><div class="charge-time-fields">${field('from','충전 시작 시간',draft.from)}${field('to','충전 종료 시간',draft.to)}</div><div class="charge-schedule"><span>${schedule}</span><small>차량 시간 · Asia/Seoul</small></div><div class="charge-save-row"><p class="source-note charge-feedback" role="status" aria-live="polite">${esc(chargeMessage||'변경 후 저장해 주세요.')}</p><button type="button" class="detail-secondary-button" data-save-charge ${canSave?'':'disabled'}>저장</button>${readback}</div></section>`;
+  }
+  function storeCharge(setting) {
+    if(typeof localStorage!=='undefined')localStorage.setItem(chargeContext,JSON.stringify(setting));
+    chargeMemory.set(chargeContext,setting);
   }
   function saveCharge() {
     const v=chargeVehicle();if(!v)return;
-    const draft=prepareCharge(v);if(!M.chargeWindow(draft.from,draft.to))return;
+    const draft=prepareCharge(v),observed=chargeMemory.get(chargeContext);
+    if(observed.pendingOff||(draft.on?!M.chargeWindow(draft.from,draft.to):!observed.on))return;
     try{
-      if(typeof localStorage!=='undefined')localStorage.setItem(chargeContext,JSON.stringify(draft));
-      chargeMemory.set(chargeContext,{...draft});chargeMessage=typeof localStorage==='undefined'?'이 화면에서만 저장했습니다.':'저장했습니다.';
-    }catch(e){chargeMessage='저장하지 못했습니다. 다시 시도해 주세요.';}
-    render();$('[data-save-charge]')?.focus();
+      if(draft.on){
+        storeCharge({...draft});
+        chargeMessage=typeof localStorage==='undefined'?'이 화면에서만 저장했습니다.':'저장했습니다.';
+      }else{
+        storeCharge({...observed,pendingOff:{...draft}});
+        chargeMessage=offChargeAcknowledgement;
+      }
+    }catch{chargeMessage='저장하지 못했습니다. 다시 시도해 주세요.';}
+    render();
+    $(chargeMemory.get(chargeContext).pendingOff?'[data-reload-charge]':'[data-save-charge]')?.focus();
+  }
+  function readChargeAgain() {
+    const v=chargeVehicle();if(!v)return;
+    prepareCharge(v);
+    const pendingOff=chargeMemory.get(chargeContext).pendingOff;
+    if(!pendingOff)return;
+    try{
+      const setting=typeof localStorage==='undefined'
+        ?pendingOff
+        :JSON.parse(localStorage.getItem(chargeContext))?.pendingOff;
+      if(setting?.on!==false||!M.chargeWindow(setting.from,setting.to))throw Error('Missing OFF readback');
+      const confirmed={on:false,from:setting.from,to:setting.to};
+      storeCharge(confirmed);
+      chargeDraft={...confirmed};
+      chargeMessage='';
+    }catch{chargeMessage='설정을 다시 조회하지 못했습니다. 다시 시도해 주세요.';}
+    render();
+    $(chargeMemory.get(chargeContext).pendingOff?'[data-reload-charge]':'[data-charge-enabled]')?.focus();
   }
   function periodMaintenance(v) {
     try{
@@ -874,6 +934,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     if(b.hasAttribute('data-close-supply-reset'))return $('#supply-reset-dialog').close();
     if(b.hasAttribute('data-open-supply-reset'))return openSupplyReset();
     if(b.hasAttribute('data-save-charge'))return saveCharge();
+    if(b.hasAttribute('data-reload-charge'))return readChargeAgain();
     if(b.hasAttribute('data-confirm-supply-reset'))return confirmSupplyReset();
     if(b.hasAttribute('data-undo-supply-reset')){
       if(M.undoSupplyReset(rows,state,supplyUndo)){supplyUndo=[];supplyMessage='교체 완료 처리를 취소했습니다.';render();$('[data-open-supply-reset]')?.focus();}return;
@@ -970,6 +1031,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     if(e.target.id==='customer-approval-reason-type'){$('#customer-approval-error').hidden=true;$('#customer-approval-reason').hidden=e.target.value!=='custom';if(e.target.value==='custom')$('#customer-approval-reason').focus();return;}
     if(e.target.hasAttribute?.('data-charge-enabled')||e.target.dataset.chargeHour){
       const v=chargeVehicle();if(!v)return;const draft=prepareCharge(v);
+      if(chargeMemory.get(chargeContext).pendingOff)return;
       if(e.target.hasAttribute?.('data-charge-enabled'))draft.on=Boolean(e.target.checked);
       else {const field=e.target.dataset.chargeHour,value=Number(e.target.value);if(!draft.on||!['from','to'].includes(field)||!Number.isInteger(value)||value<0||value>23)return;draft[field]=value;}
       chargeMessage='변경 후 저장해 주세요.';render();const selector=e.target.dataset.chargeHour?'[data-charge-hour="'+e.target.dataset.chargeHour+'"]':'[data-charge-enabled]';$(selector)?.focus();return;

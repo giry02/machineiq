@@ -60,6 +60,7 @@
 .smart-row select{width:auto;min-width:88px}
 .smart-row .inp,.smart-row .btn{height:40px;min-height:40px;padding-top:0;padding-bottom:0}
 .smart-row .btn{display:inline-flex;align-items:center;justify-content:center}
+.smart-row .btn[hidden]{display:none}
 .smart-row__hint{font-size:11px;color:#999}
 
 /* 차트 공통 */
@@ -354,18 +355,10 @@
     var rnd = seeded(cur.vin + 'stat');
     var soc = cur.soc, soh = 88 + Math.round(rnd() * 11);
     var smartButton = document.getElementById('smartSw');
-    var smartFrom = document.getElementById('smartFrom');
-    var smartTo = document.getElementById('smartTo');
-    if (smartButton) {
-      smartButton.disabled = !!cur.catalogOnly;
-      if (cur.catalogOnly) {
-        smartButton.classList.remove('on');
-        MIQCommon.view.call(smartButton,"setAttribute",['aria-pressed','false']);
-        smartButton.title = '스마트 충전 설정 수집 전';
-      }
-    }
-    if (smartFrom) smartFrom.disabled = !!cur.catalogOnly;
-    if (smartTo) smartTo.disabled = !!cur.catalogOnly;
+    smartButton.dataset.smartVin = cur.vin;
+    smartButton.dataset.smartRole = role;
+    smartButton.dataset.smartAvailable = String(!cur.catalogOnly);
+    document.dispatchEvent(new CustomEvent('miq:lithium-smart-vehicle'));
     if (cur.catalogOnly || !hasNumber(soc)) {
       document.getElementById('socFill').style.width = '0';
       document.getElementById('socFill').style.background = '#d6d9dd';
@@ -495,15 +488,6 @@
     rz = setTimeout(function () { renderSoc(); renderTemp(); }, 150);
   });
 
-  /* ══ 스마트 충전 토글 ══ */
-  var sw = document.getElementById('smartSw');
-  sw.addEventListener('click', function () {
-    var on = sw.classList.toggle('on');
-    MIQCommon.view.call(sw,"setAttribute",['aria-pressed',on ? 'true' : 'false']);
-    document.getElementById('smartFrom').disabled = !on;
-    document.getElementById('smartTo').disabled = !on;
-  });
-
   MIQCharts.observeSize(secs.soc.el.querySelector('[data-svg]'), renderSoc);
   MIQCharts.observeSize(secs.temp.el.querySelector('[data-svg]'), renderTemp);
   renderAll();
@@ -511,7 +495,7 @@
 })();
 </script>
 <script defer blocking="render" src="../_shared/vehicle-child-context.js?v=f943fa9b37d3&amp;rev=f943fa9b37d3"></script>
-<script defer blocking="render" src="../_shared/smart-charge.js?v=259a6b203a13&amp;rev=259a6b203a13"></script>
+<script defer blocking="render" src="../_shared/smart-charge.js?v=d11a813abb46&amp;rev=d11a813abb46"></script>
 <script defer blocking="render" src="../_shared/battery-chart-tooltip.js?v=4d798aff39c4&amp;rev=4d798aff39c4"></script>
 </head>
 <body class="miq-current-shell" data-current-bootstrap="ready" data-period-presets="dwm" data-gnb="anlz" data-sub="lithium" data-variant="tobe" data-base="../">
@@ -597,16 +581,13 @@
     <div class="box">
       <div class="smart-row">
         <span class="smart-row__t">스마트 충전</span>
-        <button class="sw-toggle on" id="smartSw" type="button" aria-pressed="true" aria-label="스마트 충전 사용"></button>
+        <button class="sw-toggle" id="smartSw" type="button" aria-pressed="false" disabled aria-label="스마트 충전 사용"></button>
         <span class="divider"></span>
-        <select class="inp inp--sm" id="smartFrom" aria-label="충전 시작 시간">
-          <option>선택</option><option selected>22시</option><option>23시</option><option>00시</option>
-        </select>
+        <select class="inp inp--sm" id="smartFrom" aria-label="충전 시작 시간" disabled></select>
         <span>~</span>
-        <select class="inp inp--sm" id="smartTo" aria-label="충전 종료 시간">
-          <option>선택</option><option selected>06시</option><option>07시</option><option>08시</option>
-        </select>
-        <button class="btn btn--sm btn--dark" type="button" id="smartSave">저장</button>
+        <select class="inp inp--sm" id="smartTo" aria-label="충전 종료 시간" disabled></select>
+        <button class="btn btn--sm btn--dark" type="button" id="smartSave" disabled>저장</button>
+        <button class="btn btn--sm" type="button" id="smartReadback" hidden>다시 조회</button>
         <div id="smartSchedule" class="smart-schedule"></div><div id="smartFeedback" role="status" aria-live="polite"></div>
       </div>
     </div>

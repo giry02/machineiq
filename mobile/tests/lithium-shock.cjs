@@ -41,15 +41,55 @@ const enabled=on=>h.listeners.change({target:{dataset:{},checked:on,hasAttribute
 hour('from',8);hour('to',18);assert(h.html().includes('금일 08:00 → 금일 18:00 · 10시간'));assert.equal(store.size,0);
 h.click({},'data-save-charge');assert.equal(store.size,1);assert(h.html().includes('저장했습니다.'));
 hour('to',8);assert(h.html().includes('24시간'));h.click({},'data-save-charge');
-enabled(false);assert(h.html().includes('스마트 충전 꺼짐'));h.click({},'data-save-charge');
-const saved=JSON.parse([...store.values()][0]);assert.equal(saved.on,false);
+enabled(false);
+assert.equal((h.html().match(/<option value="" selected>예약 없음<\/option>/g)||[]).length,2);
+assert.equal((h.html().match(/<select data-charge-hour="[^"]+" aria-label="[^"]+" disabled>/g)||[]).length,2);
+assert(!h.html().includes('스마트 충전 꺼짐'),'An off draft has not been read back');
+enabled(true);assert(h.html().includes('24시간'),'Returning to ON restores the current draft hours');
+enabled(false);
+const setItem=h.context.localStorage.setItem,readSetting=()=>JSON.parse([...store.values()][0]);
+h.context.localStorage.setItem=()=>{throw Error('blocked');};
+h.click({},'data-save-charge');
+assert(h.html().includes('저장하지 못했습니다.'));
+assert(!h.html().includes('스마트 충전 꺼짐'));
+assert.equal(readSetting().on,true);
+h.context.localStorage.setItem=setItem;
+h.click({},'data-save-charge');
+const offAck='장비가 스마트 충전 끄기 요청에 응답했습니다. 실제 적용 상태는 다시 조회해 주세요.';
+assert(h.html().includes(offAck));
+assert(h.html().includes('data-reload-charge'));
+assert(!h.html().includes('스마트 충전 꺼짐'),'The simulated acknowledgment cannot establish OFF');
+assert.equal(readSetting().on,true);
+assert.equal(readSetting().pendingOff.on,false);
 h.open('detail?equipmentId=demo-equipment-04');assert(h.html().includes('전일 22:00 → 금일 06:00'));
-h.open('detail?equipmentId=demo-equipment-01');assert(h.html().includes('스마트 충전 꺼짐'),'Saved settings isolated per vehicle');
-enabled(true);h.context.localStorage.setItem=()=>{throw Error('blocked');};h.click({},'data-save-charge');assert(h.html().includes('저장하지 못했습니다.'));
+h.open('battery?equipmentId=demo-equipment-01');assert(h.html().includes(offAck),'Pending response remains isolated to the same vehicle');
+const [storageKey,persisted]=[...store.entries()][0];
+for(const invalid of [null,'{',JSON.stringify({...readSetting(),pendingOff:{on:true,from:8,to:8}})]){
+  if(invalid===null)store.delete(storageKey);else store.set(storageKey,invalid);
+  h.click({},'data-reload-charge');
+  assert(h.html().includes('설정을 다시 조회하지 못했습니다.'));
+  assert(!h.html().includes('스마트 충전 꺼짐'),'Readback cannot confirm a missing or altered persisted OFF request');
+  assert.equal(store.get(storageKey)??null,invalid);
+  store.set(storageKey,persisted);
+}
+h.context.localStorage.setItem=()=>{throw Error('blocked');};
+h.click({},'data-reload-charge');assert(h.html().includes('설정을 다시 조회하지 못했습니다.'));
+assert(!h.html().includes('스마트 충전 꺼짐'),'A failed readback cannot establish OFF');
+h.context.localStorage.setItem=setItem;
+h.click({},'data-reload-charge');assert(h.html().includes('스마트 충전 꺼짐'));
+assert.equal(readSetting().on,false);
+assert.equal(readSetting().pendingOff,undefined);
+h.open('detail?equipmentId=demo-equipment-01');assert(h.html().includes('스마트 충전 꺼짐'));
+enabled(true);assert(h.html().includes('24시간'));h.click({},'data-save-charge');assert(h.html().includes('저장했습니다.'));
+assert.equal(readSetting().on,true);
+const memoryOnly=harness('#detail?equipmentId=demo-equipment-01');
+memoryOnly.listeners.change({target:{dataset:{},checked:false,hasAttribute:k=>k==='data-charge-enabled'}});
+memoryOnly.click({},'data-save-charge');assert(memoryOnly.html().includes(offAck));
+memoryOnly.click({},'data-reload-charge');assert(memoryOnly.html().includes('스마트 충전 꺼짐'),'In-memory readback works when Storage is unavailable');
 for(const id of ['demo-equipment-02','demo-equipment-03','demo-equipment-12']){
   const non=harness('#detail?equipmentId='+id);assert(!non.html().includes('data-save-charge'));assert(!non.html().includes('lithium-state-grid'));non.click({},'data-save-charge');
 }
-for(const soc of [null,NaN,-1,101]){const missing=harness('#detail?equipmentId=demo-equipment-01',{'demo-equipment-01':{soc}});assert(missing.html().includes('lithium-state-item is-unknown'));assert(missing.html().includes('data-save-charge disabled'));}
+for(const soc of [null,NaN,-1,101]){const missing=harness('#detail?equipmentId=demo-equipment-01',{'demo-equipment-01':{soc}});assert(missing.html().includes('lithium-state-item is-unknown'));assert(missing.html().includes('data-save-charge disabled'));assert.match(missing.html(),/<option value="" selected>수집 전<\/option>/);assert(!missing.html().includes('예약 없음'));}
 const chargeFault=harness('#detail?equipmentId=demo-equipment-07');assert(chargeFault.html().includes('이상'));assert(chargeFault.html().includes('주의'));assert(chargeFault.html().includes('마지막 수신'));
 const outside=harness('#detail?equipmentId=demo-equipment-08&role=customer_staff');assert(!outside.html().includes('data-save-charge'));
 const battery=harness('#battery?equipmentId=demo-equipment-01');assert(battery.html().includes('data-save-charge'));assert(battery.html().includes('리튬 배터리 상태'));
@@ -69,7 +109,7 @@ if(M.SHOW_SHOCK){
   const old=harness('#shock?'+new URLSearchParams(range));
   assert.match(old.html(),/data-screen-id="LQ-OPS-002"/);
   assert.doesNotMatch(old.html(),visibleShock);
-  assert(old.html().includes(scoped[0].vin),'Legacy link opens the same authorized vehicle');
+  assert(old.html().includes(M.vehicleNumberText(scoped[0].equipmentNumber)),'Legacy link opens the same authorized vehicle');
   for(const [key,value] of Object.entries(range))assert.equal(new URLSearchParams(new URL(old.url()).hash.split('?')[1]).get(key),value);
   const noVehicle=harness('#shock?role='+role);
   assert.equal(noVehicle.node('#header-title').textContent,'요약정보');
@@ -77,7 +117,7 @@ if(M.SHOW_SHOCK){
   if(outside){
     const denied=harness('#shock?'+new URLSearchParams({...range,equipmentId:outside.equipmentId}));
     assert.equal(denied.node('#header-title').textContent,'요약정보');
-    assert(!denied.html().includes(outside.vin),'Legacy link cannot disclose another group');
+    assert(!denied.html().includes(M.vehicleNumberText(outside.equipmentNumber)),'Legacy link cannot disclose another group');
   }
 }
 console.log('PASS: battery/charge controls, shock route and model/UI behavior, customer roles and scope.');

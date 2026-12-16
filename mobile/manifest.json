@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-11-mobile-registration-auto-hyphen",
+  "revision": "2026-12-16-mobile-smart-charge-off",
   "entry": "login.html",
   "includeArchives": false,
   "mapMode": "embedded-google",
@@ -7,11 +7,11 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "e94d4d882ee07ee11f48201cf61be638d0ab43eb05e86363e03a2ebace6578f8"
+      "sha256": "68d6bcf7ed9689ab1daaa875979242d37e01bb09944785c6c382b81013c891e4"
     },
     {
       "path": "customer.js",
-      "sha256": "1785455bce0701e9bb762b63c7ec5c10f2a415ec9e85800b77fc0f0f2a519401"
+      "sha256": "de75effcd50627af9781cce6486325a304c884b0db3297fa31e163e77e64df52"
     },
     {
       "path": "customer.css",
@@ -847,7 +847,7 @@
     },
     {
       "path": "tests/lithium-shock.cjs",
-      "sha256": "a6e9c6daf3bc3484225be96d7b4db595c2f73ca97ee94402372f30932aaf5e25"
+      "sha256": "794640c54f9859b6122def9cc19e941c69248acadd6a8830a400c4251d68e34e"
     },
     {
       "path": "docs/html-delivery.md",
