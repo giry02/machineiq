@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-16-mobile-smart-charge-off",
+  "revision": "2026-12-18-registration-initial-distance-six-digit",
   "entry": "login.html",
   "includeArchives": false,
   "mapMode": "embedded-google",
@@ -7,7 +7,7 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "68d6bcf7ed9689ab1daaa875979242d37e01bb09944785c6c382b81013c891e4"
+      "sha256": "b3d423566b3e7bdddd7afa59cfb8392b49c02da7debdf16b4579f18569d4427a"
     },
     {
       "path": "customer.js",
@@ -15,7 +15,7 @@
     },
     {
       "path": "customer.css",
-      "sha256": "6ac101da7aae600518e2cb6116eb647f86a2747590d2ca11a475469977072437"
+      "sha256": "3c1d2abe42bd6c3e408e8afd0c11bba5be4cbc0f2a9ec5a9053dd8aecbe5ca89"
     },
     {
       "path": "auth-common.js",
@@ -43,7 +43,7 @@
     },
     {
       "path": "login.html",
-      "sha256": "4f8b63dd5a31c76538d44e153ffe9e3292c3b3fa44b2b262fb80b110d9d9f65d"
+      "sha256": "407e42bb49bf242a5af6e50dbc8d95dbf6814fb2b7430cd9355cde6958a89ae9"
     },
     {
       "path": "mobile-legal.css",
@@ -63,7 +63,7 @@
     },
     {
       "path": "signup.html",
-      "sha256": "5dc7e8ec34264a9133629f8b9b20b27fbd3a08256771e92ec45684d30f75d80b"
+      "sha256": "2595f59295e6d01e5382f0ad7a03b9abefafb197070e4aefa22a051e803ef89c"
     },
     {
       "path": "signup.js",
@@ -99,11 +99,11 @@
     },
     {
       "path": "vehicle-registration.js",
-      "sha256": "020be7a9e8fd8e1c118ebcfbb4a7fb20d30d20b66bcdb782c6030dbf208f376e"
+      "sha256": "333b4b7a12e05c6347796852e49501571f3ac8a1bc84dc868c5eb371836dc510"
     },
     {
       "path": "onboarding.js",
-      "sha256": "12bf8d5e5d21728d653fe07fc6ee59be9a47cf05dbee77736a0b8b2d568e7890"
+      "sha256": "379ef386d5c49d0e6caf1bba00154fec4ffb678418839fb1a3db5b32eac77b19"
     },
     {
       "path": "location-map.js",
@@ -956,6 +956,10 @@
     {
       "path": "tests/signup-phone-layout.cjs",
       "sha256": "d72ed08f1a2ec1903156e5d1a410565aa2f6fbf000024345ec62e3b6b7c2007c"
+    },
+    {
+      "path": "tests/vehicle-registration.cjs",
+      "sha256": "c61f2301f863b9b21826c1f20f277d57b45c8870c0deb45d13b64479d4c50d04"
     }
   ]
 }
