@@ -125,6 +125,29 @@
     return empty ? [] : load(scope.storageKey, seedVehicleRequests(scope), [1, 3, 4, 7, 10, 13, 16, 19, 22, 25]);
   }
 
+  function vehicleDistanceKey(scope, vin) {
+    return scope.storageKey + ':initial-distance:' + encodeURIComponent(String(vin));
+  }
+
+  function loadVehicleInitialDistance(scope, vin, registrationMeters) {
+    try {
+      var stored = root.sessionStorage.getItem(vehicleDistanceKey(scope, vin));
+      var meters = stored == null ? registrationMeters : Number(stored);
+      if (Number.isSafeInteger(meters) && meters >= 0) return meters;
+    } catch (error) { /* The registration baseline remains the fallback. */ }
+    return Number.isSafeInteger(registrationMeters) && registrationMeters >= 0 ? registrationMeters : 0;
+  }
+
+  function saveVehicleInitialDistance(scope, vin, meters) {
+    if (!Number.isSafeInteger(meters) || meters < 0) return false;
+    try {
+      root.sessionStorage.setItem(vehicleDistanceKey(scope, vin), String(meters));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
   function isUserInScope(record, role) {
     return !!record && record.approverId === (principals[role] || '') &&
       (role !== 'dealer_owner' || record.role === '딜러 직원');
@@ -155,6 +178,8 @@
     dealerPendingCount: dealerPendingCount,
     loadUserRequests: loadUserRequests,
     loadVehicleRequests: loadVehicleRequests,
+    loadVehicleInitialDistance: loadVehicleInitialDistance,
+    saveVehicleInitialDistance: saveVehicleInitialDistance,
     saveUserRequests: function (records) { return save(USER_STORAGE_KEY, records); },
     saveVehicleRequests: function (scope, records) { return save(scope.storageKey, records); }
   };

@@ -2056,11 +2056,11 @@
       RJCT: { label: '반려', cls: 'bad' }
     };
     var requestCatalog = [
-      { dealer:CURRENT_DEALER, dealerCompanyId:CURRENT_DEALER_ID, type:'리튬', model:'B28S-7', vin:'FBH28_331470052', terminal:'331470052', year:'2026' },
-      { dealer:CURRENT_DEALER, dealerCompanyId:CURRENT_DEALER_ID, type:'리튬', model:'B30S-7', vin:'FBA32_224250533', terminal:'224250533', year:'2026' },
-      { dealer:CURRENT_DEALER, dealerCompanyId:CURRENT_DEALER_ID, type:'납산', model:'B18S-7', vin:'FBA18_224250534', terminal:'224250534', year:'2026' },
-      { dealer:'대영중기(주)', dealerCompanyId:152, type:'엔진', model:'D25S-9', vin:'FBD25_113920244', terminal:'113920244', year:'2025' },
-      { dealer:'대영중기(주)', dealerCompanyId:152, type:'엔진', model:'D30S-9', vin:'FBD30_113920245', terminal:'113920245', year:'2025' }
+      { dealer:CURRENT_DEALER, dealerCompanyId:CURRENT_DEALER_ID, type:'리튬', model:'B28S-7', vin:'FBH28-070052', terminal:'331470052', year:'2026' },
+      { dealer:CURRENT_DEALER, dealerCompanyId:CURRENT_DEALER_ID, type:'리튬', model:'B30S-7', vin:'FBA32-050533', terminal:'224250533', year:'2026' },
+      { dealer:CURRENT_DEALER, dealerCompanyId:CURRENT_DEALER_ID, type:'납산', model:'B18S-7', vin:'FBA18-050534', terminal:'224250534', year:'2026' },
+      { dealer:'대영중기(주)', dealerCompanyId:152, type:'엔진', model:'D25S-9', vin:'FBD25-020244', terminal:'113920244', year:'2025' },
+      { dealer:'대영중기(주)', dealerCompanyId:152, type:'엔진', model:'D30S-9', vin:'FBD30-020245', terminal:'113920245', year:'2025' }
     ];
     function saveRequests() {
       return requestStore.saveVehicleRequests(requestScope, requests);
@@ -2129,6 +2129,7 @@
         '<td>' + esc(record.model) + '</td><td>' + classBadge(record.type) + '</td><td class="c">' + esc(record.year) + '</td>' +
         '<td class="strong">' + esc(formatSerial(record.vin)) + '</td><td>' + esc(record.terminal) + '</td><td class="mute">-</td>' +
         '<td class="c">' + linkedBadge + '</td><td class="c"><button class="btn btn--sm btn--pri" type="button" data-modal-open="vehModal" data-vin="' + esc(record.vin) + '" data-model="' + esc(record.model) + '" data-cls="' + esc(record.type) + '" data-year="' + esc(record.year) + '" data-tid="' + esc(record.terminal) + '" data-group="' + esc(linkedGroup) + '" data-nick="' + esc(linkedNickname) + '" data-override="' + (linkedOverride ? 'y' : 'n') + '"' + linkedShock + '>수정</button></td>');
+      tr.querySelector('[data-modal-open="vehModal"]').dataset.cumulativeDistance = Number.isSafeInteger(record.cumulativeDistance) && record.cumulativeDistance >= 0 ? record.cumulativeDistance : 0;
       tbody.insertBefore(tr, tbody.firstChild);
       tr.classList.add('vin-focus');
       window.setTimeout(function () { tr.classList.remove('vin-focus'); }, 1800);
@@ -2590,6 +2591,9 @@
     var requestSerial = document.getElementById('reqSerial');
     var requestPreview = document.getElementById('requestPreview');
     var requestStatus = document.getElementById('requestLookupStatus');
+    var requestDistanceArea = document.getElementById('requestDistanceArea');
+    var requestDistance = document.getElementById('reqDistance');
+    var requestDistanceError = document.getElementById('reqDistanceError');
     var requestSubmit = document.getElementById('requestSubmit');
     var requestLookup = window.MIQVehicleRegistration.create(requestCatalog, function () { return requests; }, function () {
       return allRows().map(function (row) { return { vin:row.dataset.vin, terminal:row.children[8] ? MIQCommon.view.get(row.children[8],"textContent").trim() : '' }; });
@@ -2597,6 +2601,11 @@
     function clearRequestPreview(message) {
       MIQCommon.view.set(requestPreview,"innerHTML",'<td colspan="4" class="mute">' + esc(message || '차량 일련번호를 입력한 후 조회해 주세요.') + '</td>');
       requestSubmit.disabled = true;
+      requestDistance.value = '0';
+      requestDistance.disabled = true;
+      requestDistanceArea.hidden = true;
+      requestDistance.removeAttribute('aria-invalid');
+      MIQCommon.view.set(requestDistanceError, 'textContent', '');
     }
     function setLookupStatus(message, error) {
       MIQCommon.view.set(requestStatus,"textContent",message || '');
@@ -2621,7 +2630,19 @@
       if (result.field) MIQCommon.view.call(field,"setAttribute",['aria-invalid','true']);
       field.focus();
     }
-    requestSerial.addEventListener('input', invalidateRequestLookup);
+    requestSerial.addEventListener('input', function (event) {
+      var typing = event.inputType === 'insertText';
+      var value = requestSerial.value;
+      if (!event.isComposing && (typing || event.inputType === 'insertFromPaste') && requestSerial.selectionStart === value.length) {
+        var formatted = window.MIQVehicleRegistration.formatNameplateInput(value, typing);
+        if (formatted !== value) requestSerial.value = formatted;
+      }
+      invalidateRequestLookup();
+    });
+    requestDistance.addEventListener('input', function () {
+      requestDistance.removeAttribute('aria-invalid');
+      MIQCommon.view.set(requestDistanceError, 'textContent', '');
+    });
     document.getElementById('btnReq').addEventListener('click', resetRequestLookup);
     document.getElementById('requestLookupForm').addEventListener('submit', function (event) {
       event.preventDefault();
@@ -2637,17 +2658,26 @@
         '<td>' + esc(terminal) + '</td>' +
         '<td>' + esc(item.dealer) + '</td>');
       setLookupStatus(result.message, false);
+      requestDistanceArea.hidden = false;
+      requestDistance.disabled = false;
       requestSubmit.disabled = false;
     });
     requestSubmit.addEventListener('click', function () {
       if (!hasCapability('requestVehicle')) { toast('차량 신청 권한이 있는 고객 계정만 신청할 수 있습니다.', 'danger'); return; }
       var result = requestLookup.confirm(requestSerial.value);
       if (!result.ok) { showLookupFailure(result); return; }
+      var cumulativeDistance = window.MIQVehicleRegistration.initialDistanceMeters(requestDistance.value);
+      if (cumulativeDistance === null) {
+        requestDistance.setAttribute('aria-invalid', 'true');
+        MIQCommon.view.set(requestDistanceError, 'textContent', '최초 누적거리는 0 이상의 숫자로 입력해 주세요.');
+        requestDistance.focus();
+        return;
+      }
       var item = result.item;
       requestSubmit.disabled = true;
       var requester = onboarding ? onboarding.name : window.MIQ && MIQ.MANAGEMENT_IDENTITY ? MIQ.MANAGEMENT_IDENTITY.operator : '윤태호';
       var requesterRole = role === 'customer_staff' ? '고객 직원' : '고객 대표';
-      requests.unshift({ id:'VR-' + Date.now(), vin:item.vin, terminal:item.terminal, dealer:item.dealer, dealerCompanyId:item.dealerCompanyId, company:CURRENT_COMPANY, companyId:CURRENT_COMPANY_ID, rentalCompanyId:null, rentalCompanyName:'해당 없음', groupId:null, requesterId:REQUESTER_IDS[role] || '', requesterName:requester, requesterRole:requesterRole, registered:nowText(), processed:'', status:'REQ', processorName:'', processorRole:'', reason:'', model:item.model, type:item.type, year:item.year });
+      requests.unshift({ id:'VR-' + Date.now(), vin:item.vin, terminal:item.terminal, dealer:item.dealer, dealerCompanyId:item.dealerCompanyId, company:CURRENT_COMPANY, companyId:CURRENT_COMPANY_ID, rentalCompanyId:null, rentalCompanyName:'해당 없음', groupId:null, requesterId:REQUESTER_IDS[role] || '', requesterName:requester, requesterRole:requesterRole, registered:nowText(), processed:'', status:'REQ', processorName:'', processorRole:'', reason:'', model:item.model, type:item.type, year:item.year, cumulativeDistance:cumulativeDistance });
       if (!saveRequests()) {
         requests.shift();
         requestSubmit.disabled = false;

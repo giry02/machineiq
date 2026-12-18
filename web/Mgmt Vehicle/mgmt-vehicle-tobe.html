@@ -36,6 +36,23 @@
 .vehicle-lookup__status{margin:8px 0 0;font-size:12px;line-height:1.55;color:#68717d}
 .vehicle-lookup__status:empty{display:none}
 .vehicle-lookup__status[data-error="true"]{color:#c92a2a}
+.vehicle-initial-distance{margin-top:14px}
+.vehicle-distance-controls{display:grid;grid-template-columns:minmax(135px,220px) minmax(0,1fr);align-items:center;gap:8px 12px}
+.vehicle-distance-field{display:flex;align-items:center;gap:8px;max-width:240px}
+.vehicle-distance-field .inp{width:100%;min-width:0}
+.vehicle-distance-field .inp:disabled{background:#f5f6f7}
+.vehicle-distance-help{margin:0;font-size:12px;line-height:1.55;color:#68717d;word-break:keep-all;overflow-wrap:anywhere}
+.vehicle-distance-error{grid-column:1/-1;margin:0;font-size:12px;line-height:1.55;color:#c92a2a}
+.vehicle-distance-error:empty{display:none}
+.vehicle-initial-distance .vehicle-lookup__row{align-items:start}
+.vehicle-initial-distance .vehicle-lookup__label{padding-top:9px}
+.vehicle-basic-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+#vehModal .vehicle-basic-fields>.cas__row{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:10px;min-width:0}
+#vehModal .vehicle-basic-fields>.cas__row>.inp{width:100%;min-width:0}
+#vehModal .vehicle-basic-fields .cas__k{min-width:0;overflow-wrap:anywhere}
+#vehModal .vehicle-basic-fields>.vehicle-distance-row{grid-column:1/-1}
+#reqModal .modal:has(#requestDistanceArea:not([hidden])){max-height:94vh}
+@media(max-width:600px){.vehicle-distance-controls,.vehicle-basic-fields{grid-template-columns:minmax(0,1fr)}}
 .vin-focus{outline:2px solid #ff3600;outline-offset:-2px;background:#fff5f3!important}
 .vin-focus td{background:#fff5f3!important}
 .role-gated.is-hidden{display:none}
@@ -98,7 +115,7 @@
 <script defer blocking="render" src="../_shared/meeting-model.js?v=48be9a58ad27&amp;rev=48be9a58ad27"></script>
 <script defer blocking="render" src="../_shared/list-pagination.js?v=4b500130528b&amp;rev=4b500130528b"></script>
 <script src="../_shared/admin-context.js?v=5e577d4edd33"></script>
-<script defer blocking="render" src="../_shared/management-requests.js?v=7e8ad3ff713a"></script>
+<script defer blocking="render" src="../_shared/management-requests.js?v=53cca62ceb96"></script>
 <script defer blocking="render" src="../_shared/nav.js?v=a3ce21d6926d"></script>
 <script defer blocking="render" src="../_shared/management-list-header.js?v=ea72485b53b7&amp;rev=ea72485b53b7"></script>
 <script defer blocking="render" src="../_shared/shock-range.js?v=116d60080401&amp;rev=116d60080401"></script>
@@ -116,6 +133,8 @@
   var modal = document.getElementById('vehModal');
   var groupSel = document.getElementById('vmGroup');
   var nickInp = document.getElementById('vmNick');
+  var distanceInp = document.getElementById('vmDistance');
+  var distanceError = document.getElementById('vmDistanceError');
   var modeWrap = document.getElementById('vmMode');
   var modeHint = document.getElementById('vmModeHint');
   var dialogAction = document.getElementById('vmDialogAction');
@@ -162,6 +181,10 @@
     var role = document.body.dataset.managementRole || new URLSearchParams(window.location.search).get('role') || '';
     return role !== 'customer_owner';
   }
+  function distanceScope() {
+    var role = document.body.dataset.managementRole || new URLSearchParams(window.location.search).get('role') || '';
+    return window.MIQManagementRequests.vehicleScope(window.MIQCustomerAccess && MIQCustomerAccess.current(role));
+  }
   function applyAccessState() {
     dealerReadOnly = isDealerReadOnly();
     modal.classList.toggle('is-readonly', dealerReadOnly);
@@ -170,6 +193,7 @@
     MIQCommon.view.call(readOnlyLabel,"setAttribute",['aria-hidden',dealerReadOnly ? 'false' : 'true']);
     groupSel.disabled = dealerReadOnly;
     nickInp.disabled = dealerReadOnly;
+    distanceInp.disabled = dealerReadOnly;
     Array.prototype.forEach.call(modeWrap.querySelectorAll('input[name="vmShockMode"]'), function (input) {
       input.disabled = dealerReadOnly;
     });
@@ -227,13 +251,16 @@
     current = btn;
     applyAccessState();
     MIQCommon.view.set(document.getElementById('vmTitle'),"textContent",d.model + ' · ' + d.nick);
-    MIQCommon.view.set(document.getElementById('vmVin'),"textContent",MIQCommon.vehicle.serial(d.vin));
+    MIQCommon.view.set(document.getElementById('vmVin'),"textContent",window.MIQVehicleRegistration.formatSerial(d.vin));
     MIQCommon.view.set(document.getElementById('vmModel'),"textContent",d.model);
     MIQCommon.view.set(document.getElementById('vmCls'),"textContent",d.cls);
     MIQCommon.view.set(document.getElementById('vmYear'),"textContent",d.year);
     MIQCommon.view.set(document.getElementById('vmTid'),"textContent",d.tid);
     groupSel.value = d.group;
     nickInp.value = d.nick;
+    distanceInp.value = window.MIQManagementRequests.loadVehicleInitialDistance(distanceScope(), d.vin, Number(d.cumulativeDistance)) / 1000;
+    distanceInp.removeAttribute('aria-invalid');
+    MIQCommon.view.set(distanceError, 'textContent', '');
     var override = d.override === 'y';
     initialMode = override ? 'override' : 'inherit';
     lastMode = initialMode;
@@ -270,12 +297,28 @@
     }
     paint();
   });
+  distanceInp.addEventListener('input', function () {
+    distanceInp.removeAttribute('aria-invalid');
+    MIQCommon.view.set(distanceError, 'textContent', '');
+  });
 
   /* 저장 : 목업이므로 목록 행에 결과만 반영하고 닫는다 */
   saveButton.addEventListener('click', function () {
     if (!window.MIQManagementHeader || !window.MIQManagementHeader.hasCapability('editVehicle')) return;
     var row = current && current.closest('tr');
     if (row) {
+      var cumulativeDistance = window.MIQVehicleRegistration.initialDistanceMeters(distanceInp.value);
+      if (cumulativeDistance === null) {
+        distanceInp.setAttribute('aria-invalid', 'true');
+        MIQCommon.view.set(distanceError, 'textContent', '누적거리는 0 이상의 숫자로 입력해 주세요.');
+        distanceInp.focus();
+        return;
+      }
+      var requests = window.MIQManagementRequests;
+      if (!requests.saveVehicleInitialDistance(distanceScope(), current.dataset.vin, cumulativeDistance)) {
+        MIQCommon.view.set(distanceError, 'textContent', '저장하지 못했습니다. 다시 시도해 주세요.');
+        return;
+      }
       var v = rng.get();
       /* 사용자가 명시적으로 차량별 기준을 선택했다면 그룹과 같은 수치여도 재정의로 저장한다. */
       var override = mode() === 'override';
@@ -286,6 +329,7 @@
         : (override ? '<span class="badge pri">재정의</span>' : '<span class="badge gray">그룹 기본</span>'));
       current.dataset.group = groupSel.value;
       current.dataset.nick = nickInp.value;
+      current.dataset.cumulativeDistance = cumulativeDistance;
       current.dataset.override = override ? 'y' : 'n';
       if (override) current.dataset.shock = v.map(function (x) { return x.toFixed(1); }).join(',');
       else delete current.dataset.shock;
@@ -293,6 +337,7 @@
         vin: current.dataset.vin,
         group: groupSel.value,
         nickname: nickInp.value,
+        cumulativeDistance: cumulativeDistance,
         shockMode: override ? 'override' : 'inherit',
         shockValues: override ? v.map(function (x) { return x.toFixed(1); }).join(',') : ''
       } }));
@@ -318,8 +363,8 @@
 })();
 </script>
 <script defer blocking="render" src="../_shared/table-layout.js?v=d88fed3a3dcf&amp;rev=d88fed3a3dcf"></script>
-<script defer blocking="render" src="../_shared/vehicle-registration.js?v=8bb7de6db71e&amp;rev=8bb7de6db71e"></script>
-<script defer blocking="render" src="../_shared/map-management-enhancements.js?v=79b676b434d4"></script>
+<script defer blocking="render" src="../_shared/vehicle-registration.js?v=5c77cc166377"></script>
+<script defer blocking="render" src="../_shared/map-management-enhancements.js?v=883f2f9c5830&amp;rev=883f2f9c5830"></script>
 <script defer blocking="render" src="../_shared/management-table-spacing.js?v=23717cb42428&amp;rev=23717cb42428"></script>
 </head>
 <body class="miq-current-shell" data-current-bootstrap="ready" data-gnb="mgmt" data-sub="vehicle" data-variant="tobe" data-base="../">
@@ -475,11 +520,21 @@
       <div class="sub-head">조회된 정보 확인</div>
       <div class="tbl-wrap">
         <table class="tbl miq-management-table" aria-label="조회된 차량 정보">
-          <thead><tr><th>차량 기종</th><th>일련번호</th><th>단말기 ID</th><th>담당 딜러</th></tr></thead>
+          <thead><tr><th>차량 기종</th><th>일련번호</th><th data-i18n-key="web.m0539">단말기 ID</th><th>담당 딜러</th></tr></thead>
           <tbody>
             <tr id="requestPreview"><td colspan="4" class="mute">차량 일련번호를 입력한 후 조회해 주세요.</td></tr>
           </tbody>
         </table>
+      </div>
+      <div class="vehicle-initial-distance" id="requestDistanceArea" hidden>
+        <div class="vehicle-lookup__row">
+          <label class="vehicle-lookup__label" for="reqDistance" data-i18n-key="vehicle.registrationInitialDistance">최초 누적거리</label>
+          <div class="vehicle-distance-controls">
+            <div class="vehicle-distance-field"><input class="inp" id="reqDistance" type="number" inputmode="decimal" min="0" step="any" value="0" disabled aria-describedby="reqDistanceHelp reqDistanceError"/><span>km</span></div>
+            <p class="vehicle-distance-help" id="reqDistanceHelp" data-i18n-key="vehicle.registrationInitialDistanceHelp">등록 전까지의 누적거리를 입력해 주세요. 입력한 값은 차량의 누적거리 기준으로 사용됩니다.</p>
+            <p class="vehicle-distance-error" id="reqDistanceError" role="status" aria-live="polite"></p>
+          </div>
+        </div>
       </div>
       <div class="mm-modal-notice">
         등록하면 조회된 <b>담당 딜러에게 승인 신청</b>됩니다. 처리 결과는 <b>내 차량신청 진행 현황</b>에서 확인할 수 있습니다.
@@ -510,11 +565,18 @@
       </div>
 
       <div class="sub-head">기본 정보</div>
-      <div class="cas">
+      <div class="cas vehicle-basic-fields">
         <div class="cas__row"><label class="cas__k" for="vmGroup">그룹</label>
           <select class="inp" id="vmGroup"><option>미배정</option><option>기본그룹</option><option>테스트그룹</option><option>물류1팀</option></select></div>
         <div class="cas__row"><label class="cas__k" for="vmNick">닉네임</label>
           <input class="inp" id="vmNick" maxlength="20" placeholder="최대 20자" value="1호기 지게차"/></div>
+        <div class="cas__row vehicle-distance-row"><label class="cas__k" for="vmDistance" data-i18n-key="vehicle.editCumulativeDistance">누적거리</label>
+          <div class="vehicle-distance-controls">
+            <div class="vehicle-distance-field"><input class="inp" id="vmDistance" type="number" inputmode="decimal" min="0" step="any" value="0" aria-describedby="vmDistanceHelp vmDistanceError"/><span>km</span></div>
+            <p class="vehicle-distance-help" id="vmDistanceHelp" data-i18n-key="vehicle.editCumulativeDistanceHelp">입력한 값은 차량의 누적거리 기준으로 사용됩니다.</p>
+            <p class="vehicle-distance-error" id="vmDistanceError" role="status" aria-live="polite"></p>
+          </div>
+        </div>
       </div>
 
       <div class="sub-head" style="margin-top:20px">충격 레벨 설정 <span class="tail">민감 · 주의 · 경고 · 단위 g</span></div>
