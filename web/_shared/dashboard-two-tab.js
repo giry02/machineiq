@@ -139,15 +139,35 @@
   }
   function faultCount(entity,periodRange){var r=periodRange||range();return errorRecords.filter(function(item){return item.date>=r.from&&item.date<=r.to&&(!entity||(companyMode?item.companyId===entity.id:item.group===entity.name));}).length;}
   function totalFaults(periodRange){return scoped().reduce(function(n,e){return n+faultCount(e,periodRange);},0);}
+  function knownVehicleCount(n){return Number.isSafeInteger(n)&&n>=0;}
+  function operationUnconfirmed(connected,running,idle,knownCount){
+    if(!knownVehicleCount(connected))return null;
+    var confirmed=knownVehicleCount(knownCount)?knownCount:knownVehicleCount(running)&&knownVehicleCount(idle)?running+idle:null;
+    return confirmed!==null&&confirmed<=connected?connected-confirmed:null;
+  }
   function rowStats(e){
     var c=e.row&&e.row.cells;
     var stats;
     if(e.vehicles){
-      var samples=e.vehicles.map(function(v){return MIQMeeting.hourlyVehicle(v,MIQMeeting.hourlyWindow(new Date(),'Asia/Seoul'));});
-      var connected=e.vehicles.filter(function(v){return v.conn===true;}).length;
-      var running=samples.filter(function(v){return v.running;}).length;
-      stats={total:e.count,connected:connected,off:e.count-connected,running:running,idle:Math.max(0,connected-running)};
-    }else stats=e.raw?{total:e.count,connected:e.raw.connected,off:e.raw.disconnected,running:e.raw.running,idle:e.raw.idle}:{total:e.count,connected:number(txt(c[2])),off:number(txt(c[3])),running:number(txt(c[4])),idle:number(txt(c[5]))};
+      var windowNow=MIQMeeting.hourlyWindow(new Date(),'Asia/Seoul');
+      var connectedVehicles=e.vehicles.filter(function(v){return v.conn===true;});
+      var confirmed=connectedVehicles.filter(function(v){
+        var sample=windowNow.hours?MIQObservations.sample(v,windowNow.date,windowNow.hours-1,windowNow):null;
+        return sample&&Number.isFinite(sample.workMinutes)&&Number.isFinite(sample.idleMinutes);
+      });
+      var connected=connectedVehicles.length;
+      var running=confirmed.filter(function(v){return MIQMeeting.hourlyVehicle(v,windowNow).running;}).length;
+      var noConnected=connected===0&&e.count===e.vehicles.length&&e.vehicles.every(function(v){return v.conn===false;});
+      var operationKnownCount=connected>0&&windowNow.hours>0?confirmed.length:noConnected?0:null;
+      var known=confirmed.length>0||noConnected;
+      stats={total:e.count,connected:connected,off:e.count-connected,running:known?running:null,idle:known?confirmed.length-running:null,operationKnownCount:operationKnownCount};
+    }else stats=e.raw?{total:e.count,connected:e.raw.connected,off:e.raw.disconnected,running:e.raw.running,idle:e.raw.idle,operationKnownCount:e.raw.operationKnownCount}:{total:e.count,connected:number(txt(c[2])),off:number(txt(c[3])),running:number(txt(c[4])),idle:number(txt(c[5]))};
+    // An opt-in review scenario for one existing demonstration company only.
+    var scenario=query.get('operationSample');
+    if(companyMode&&e.id==='demo-company-007'&&state.scope===e.id&&['partial','complete','missing'].includes(scenario)){
+      stats={total:e.count,connected:27,off:e.count-27,running:scenario==='missing'?null:22,idle:scenario==='missing'?null:scenario==='complete'?5:0,operationKnownCount:scenario==='missing'?null:scenario==='complete'?27:22};
+    }
+    stats.unconfirmed=operationUnconfirmed(stats.connected,stats.running,stats.idle,stats.operationKnownCount);
     // The linked list and its count use the same current consumable records.
     var filter={companyIds:servicePolicy.companyIds,companyId:companyMode?e.id:servicePolicy.companyId,group:servicePolicy.group||(companyMode?'':e.name),exactGroup:!!servicePolicy.group};
     stats.need=MIQServiceRecords.count('supply',Object.assign({},filter,{supplyState:'need'}));
@@ -156,13 +176,21 @@
   }
   function chartStat(label,numberValue,unit,note){return '<div class="dc-chart-stat"><span>'+icon('calendar')+esc(label)+'</span><div>'+value(numberValue,unit)+'</div>'+(note?'<small>'+esc(note)+'</small>':'')+'</div>';}
   function fleetCard(){
-    var stats=scoped().map(rowStats),totals={total:0,connected:0,off:0,running:0,idle:0};stats.forEach(function(s){Object.keys(totals).forEach(function(k){totals[k]+=s[k]||0;});});
-    function ratioChart(title,denominatorLabel,denominator,numerator,other,labels,kind){
-      var percent=denominator?numerator/denominator*100:0;
-      return '<div class="dc-ratio is-'+kind+'"><div class="dc-ratio-heading"><strong>'+icon(kind==='connection'?'connection':'work')+title+'</strong><span>'+denominatorLabel+' <b>'+fmt(denominator)+'</b>대</span></div><div class="dc-ratio-body"><div class="dc-donut" style="--share:'+percent+'%" role="img" aria-label="'+title+' '+(denominator?fmt(percent)+'%':'산출 대상 없음')+'"><div><strong>'+ (denominator?fmt(percent)+'<small>%</small>':'—')+'</strong></div></div><div class="dc-ratio-legend"><span><i class="dc-dot is-primary"></i>'+labels[0]+'<b>'+fmt(numerator)+'</b></span><span><i class="dc-dot is-muted"></i>'+labels[1]+'<b>'+fmt(other)+'</b></span></div></div></div>';
+    var stats=scoped().map(rowStats),totals={total:0,connected:0,off:0};
+    stats.forEach(function(s){Object.keys(totals).forEach(function(k){totals[k]+=s[k]||0;});});
+    var operatingKnown=stats.some(function(s){return s.connected>0&&knownVehicleCount(s.running)&&knownVehicleCount(s.idle);})||totals.connected===0&&stats.length>0&&stats.every(function(s){return s.unconfirmed!==null;});
+    totals.running=operatingKnown?stats.reduce(function(n,s){return n+(s.running||0);},0):null;
+    totals.idle=operatingKnown?stats.reduce(function(n,s){return n+(s.idle||0);},0):null;
+    var connectedStats=stats.filter(function(s){return s.connected>0;});
+    var confirmedKnown=connectedStats.length>0&&connectedStats.every(function(s){return s.unconfirmed!==null;});
+    var confirmedCount=confirmedKnown?connectedStats.reduce(function(n,s){return n+s.connected-s.unconfirmed;},0):null;
+    totals.unconfirmed=connectedStats.length>0&&!confirmedKnown?null:operationUnconfirmed(totals.connected,totals.running,totals.idle,confirmedCount);
+    function ratioChart(title,denominatorLabel,denominator,numerator,other,labels,kind,unconfirmed){
+      var percent=denominator&&numerator!==null?numerator/denominator*100:null;
+      return '<div class="dc-ratio is-'+kind+'"><div class="dc-ratio-heading"><strong>'+icon(kind==='connection'?'connection':'work')+title+'</strong><span>'+denominatorLabel+' <b>'+fmt(denominator)+'</b>대</span></div><div class="dc-ratio-body"><div class="dc-donut" style="--share:'+(percent===null?0:percent)+'%" role="img" aria-label="'+title+' '+(percent!==null?fmt(percent)+'%':'산출 대상 없음')+'"><div><strong>'+ (percent!==null?fmt(percent)+'<small>%</small>':'—')+'</strong></div></div><div class="dc-ratio-legend"><span><i class="dc-dot is-primary"></i>'+labels[0]+'<b>'+fmt(numerator)+'</b></span><span><i class="dc-dot is-muted"></i>'+labels[1]+'<b>'+fmt(other)+'</b></span>'+(kind==='operation'?'<span><i class="dc-dot is-unconfirmed"></i>가동 미확인<b>'+fmt(unconfirmed)+'</b></span>':'')+'</div></div></div>';
     }
     var map=pageLink('../Map/map-tobe.html',{});
-    write(cards.fleet,'<a href="'+esc(map)+'" class="dc-dual-ratios">'+ratioChart('통신 연결','전체',totals.total,totals.connected,totals.off,['연결','미연결'],'connection')+ratioChart('차량 가동','연결',totals.connected,totals.running,totals.idle,['가동','유휴'],'operation')+'</a>',livePill());
+    write(cards.fleet,'<a href="'+esc(map)+'" class="dc-dual-ratios">'+ratioChart('통신 연결','전체',totals.total,totals.connected,totals.off,['연결','미연결'],'connection')+ratioChart('차량 가동','연결',totals.connected,totals.running,totals.idle,['가동','유휴'],'operation',totals.unconfirmed)+'</a>',livePill());
     overviewLink(cards.fleet,map,'지도 보기');
   }
   function attentionCard(){
@@ -278,11 +306,11 @@
     }
     var recent=recentFaultRange();
     var html='<ul class="dc-company-list" aria-label="'+dimension+'별 차량 현황">'+rows.map(function(e){
-      var s=rowStats(e),rate=s.connected?s.running/s.connected*100:0;
-      function share(n){return s.total?n/s.total*100:0;}
-      return '<li class="dc-company-tile'+(s.need>0?' has-replacement':'')+'" data-entity="'+esc(e.id)+'"><div class="dc-company-tile-head"><div class="dc-company-identity">'+entityName(e,recent)+'<span>'+icon('distance')+'보유 <b>'+fmt(s.total)+'</b>대 <i>·</i> 연결 <b>'+fmt(s.connected)+'</b>대</span></div><div class="dc-company-rate" aria-label="연결 차량 중 가동률 '+fmt(rate)+'%"><strong>'+fmt(rate)+'<small>%</small></strong><span>'+icon('work')+'연결 중 가동</span></div></div>'+
+      var s=rowStats(e),rate=s.connected&&s.running!==null?s.running/s.connected*100:s.running===null?null:0;
+      function share(n){return s.total&&n!==null?n/s.total*100:0;}
+      return '<li class="dc-company-tile'+(s.need>0?' has-replacement':'')+'" data-entity="'+esc(e.id)+'"><div class="dc-company-tile-head"><div class="dc-company-identity">'+entityName(e,recent)+'<span>'+icon('distance')+'보유 <b>'+fmt(s.total)+'</b>대 <i>·</i> 연결 <b>'+fmt(s.connected)+'</b>대</span></div><div class="dc-company-rate" aria-label="연결 차량 중 가동률 '+(rate===null?'—':fmt(rate)+'%')+'"><strong>'+fmt(rate)+(rate===null?'':'<small>%</small>')+'</strong><span>'+icon('work')+'연결 중 가동</span></div></div>'+
         '<div class="dc-company-alerts">'+alertItem(e,currentFaultCount(e),'고장','건','is-fault','fault','error')+alertItem(e,s.need,'교체 필요','개','is-need','need','need')+alertItem(e,s.soon,'교체 임박','개','is-warning','time','soon')+'</div>'+
-        '<div class="dc-company-state"><div class="dc-state-labels"><span class="is-running">'+icon('work')+'가동 <b>'+fmt(s.running)+'</b></span><span class="is-idle">'+icon('time')+'유휴 <b>'+fmt(s.idle)+'</b></span><span class="is-offline">'+icon('offline')+'미연결 <b>'+fmt(s.off)+'</b></span></div><div class="dc-state-track" aria-hidden="true"><i class="is-running" style="width:'+share(s.running)+'%"></i><i class="is-idle" style="width:'+share(s.idle)+'%"></i><i class="is-offline" style="width:'+share(s.off)+'%"></i></div></div></li>';
+        '<div class="dc-company-state"><div class="dc-state-labels"><span class="is-running">'+icon('work')+'가동 <b>'+fmt(s.running)+'</b></span><span class="is-idle">'+icon('time')+'유휴 <b>'+fmt(s.idle)+'</b></span><span class="is-unconfirmed"><i class="dc-dot"></i>가동 미확인 <b>'+fmt(s.unconfirmed)+'</b></span><span class="is-offline">'+icon('offline')+'미연결 <b>'+fmt(s.off)+'</b></span></div><div class="dc-state-track" aria-hidden="true"><i class="is-running" style="width:'+share(s.running)+'%"></i><i class="is-idle" style="width:'+share(s.idle)+'%"></i><i class="is-unconfirmed" style="width:'+share(s.unconfirmed)+'%"></i><i class="is-offline" style="width:'+share(s.off)+'%"></i></div></div></li>';
     }).join('')+'</ul>';
     if(!rows.length)html='<div class="dc-status-empty">검색 조건에 맞는 '+dimension+'가 없습니다.</div>';
     setHTML(q('.dc-status-list-host',cards.live),html);
