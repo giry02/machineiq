@@ -211,10 +211,18 @@
   }
   // Presentation only: source VINs and equipment IDs remain unchanged.
   const vehicleNumberText=value=>String(value??'').replaceAll('_','-');
+  function operationCounts(connectedStates, connectionUnknown) {
+    if(connectionUnknown || (connectedStates.length>0 && !connectedStates.some(value=>value===true||value===false))) return {running:null,idle:null};
+    const running=connectedStates.filter(value=>value===true).length;
+    return {running,idle:connectedStates.length-running};
+  }
   function listed(rows, state) {
     const q = (state.q || '').toLowerCase().trim();
-    return scope(rows,state).filter(v => !q || `${v.equipmentNumber} ${v.model} ${v.group}`.toLowerCase().includes(q)||`${vehicleNumberText(v.equipmentNumber)} ${v.model} ${v.group}`.toLowerCase().includes(vehicleNumberText(q)))
-      .filter(v => !state.live || (state.live === 'connected' ? v.conn===true : state.live === 'offline' ? v.conn===false : state.live === 'connection_unknown' ? v.conn!==true&&v.conn!==false : state.live === 'operation_unknown' ? v.conn===true&&v.operating===null : state.live === 'running' ? v.conn===true&&v.operating === true : state.live === 'idle' ? v.conn===true&&v.operating === false : state.live === 'error' ? v.activeErrorCount > 0 : state.live === 'due' ? v.supplyDueCount > 0 : state.live === 'soon' ? v.supplySoonCount > 0 : true));
+    const scoped=scope(rows,state);
+    const operationScope=state.live==='running'||state.live==='idle'?scope(rows,{role:state.role}):[];
+    const operation=operationCounts(operationScope.filter(v=>v.conn===true).map(v=>v.operating),operationScope.some(v=>v.conn!==true&&v.conn!==false));
+    return scoped.filter(v => !q || `${v.equipmentNumber} ${v.model} ${v.group}`.toLowerCase().includes(q)||`${vehicleNumberText(v.equipmentNumber)} ${v.model} ${v.group}`.toLowerCase().includes(vehicleNumberText(q)))
+      .filter(v => !state.live || (state.live === 'connected' ? v.conn===true : state.live === 'offline' ? v.conn===false : state.live === 'connection_unknown' ? v.conn!==true&&v.conn!==false : state.live === 'running' ? operation.running!==null&&v.conn===true&&v.operating===true : state.live === 'idle' ? operation.idle!==null&&v.conn===true&&v.operating!==true : state.live === 'error' ? v.activeErrorCount > 0 : state.live === 'due' ? v.supplyDueCount > 0 : state.live === 'soon' ? v.supplySoonCount > 0 : true));
   }
   // Original web error/maintenance records restricted to accessible source VINs.
   function serviceHistory(rows,history=rawHistory()) {
@@ -379,13 +387,13 @@
   function unreadPushCount(role) { return ({customer_owner:3,customer_staff:2})[role]??null; }
   function counts(rows,options={}) {
     const connected=rows.filter(v=>v.conn===true).length,offline=rows.filter(v=>v.conn===false).length;
-    const running=rows.filter(v=>v.conn===true&&v.operating===true).length,idle=rows.filter(v=>v.conn===true&&v.operating===false).length;
-    const connectionUnknown=rows.length-connected-offline,operationUnknown=connected-running-idle;
+    const connectionUnknown=rows.length-connected-offline;
+    const {running,idle}=operationCounts(rows.filter(v=>v.conn===true).map(v=>v.operating),connectionUnknown>0);
     const supplies=supplySummary(rows);
-    return {total:rows.length,connected,offline,running,idle,connectionUnknown,operationUnknown,
+    return {total:rows.length,connected,offline,running,idle,connectionUnknown,
       error:dashboardErrors(rows,options).length,due:supplies.due,
       soon:supplies.soon,attention:rows.filter(attention).length,
-      normal:rows.filter(v=>!attention(v)).length,operatingRate:connected&&!operationUnknown ? Math.round(running/connected*100) : null};
+      normal:rows.filter(v=>!attention(v)).length,operatingRate:connected&&running!==null ? Math.round(running/connected*100) : null};
   }
   function dates(period) {
     const date=calendarDate(TODAY);
@@ -473,5 +481,5 @@
   }
     const percent=(part,total)=>total ? Math.round(part/total*1000)/10 : null;
   function performance(rows,from,to,options={}) {return webPerformance(rows,from,to,options);}
-  return {SHOW_SHOCK,SNAPSHOT,TODAY,DATA_START,ENERGY_MONTH,STATUS,DISPLAY,SHOCK_LEVELS,shockLevel,chargeWindow,assignedGroup,reportValues,web:W,createApprovalStore,periodWindow,hourlyWindow,dashboardWindow,dashboardErrors,dashboardCurrentErrors,currentSupplies,supplySummary,fleetState,COMPANY,ROLE_LABELS,buildVehicles,currentVehicle,serviceCenter,scope,vehicleNumberText,listed,attention,counts,dates,calendarDate,demoReferenceHours,efficiencyRange,efficiencyPerformance,efficiencyWindow,efficiencyCalendar,metrics,performance,serviceItems,supplyItems,resetSupplies,undoSupplyReset,serviceHistory,serviceRecords,pushHistory,pushPresentation,REGISTRATION_PREVIEW_APPLICANT,registrationPushExamples,registrationPushHistory,shockEvents,notificationWindow,recentNotifications,unreadPushCount};
+  return {SHOW_SHOCK,SNAPSHOT,TODAY,DATA_START,ENERGY_MONTH,STATUS,DISPLAY,SHOCK_LEVELS,shockLevel,chargeWindow,assignedGroup,reportValues,web:W,createApprovalStore,periodWindow,hourlyWindow,dashboardWindow,dashboardErrors,dashboardCurrentErrors,currentSupplies,supplySummary,fleetState,COMPANY,ROLE_LABELS,buildVehicles,currentVehicle,serviceCenter,scope,vehicleNumberText,listed,attention,operationCounts,counts,dates,calendarDate,demoReferenceHours,efficiencyRange,efficiencyPerformance,efficiencyWindow,efficiencyCalendar,metrics,performance,serviceItems,supplyItems,resetSupplies,undoSupplyReset,serviceHistory,serviceRecords,pushHistory,pushPresentation,REGISTRATION_PREVIEW_APPLICANT,registrationPushExamples,registrationPushHistory,shockEvents,notificationWindow,recentNotifications,unreadPushCount};
 });

@@ -65,8 +65,7 @@ for(let day=2;day<=11;day++)for(const hour of [0,1,7,8,14,23]){
     assert.equal(c.runTotal,c.metricKnown?c.work+c.idle:null);
     assert.equal(c.runPer,c.metricKnown?c.runTotal/c.metricKnown:null);
     assert.equal(c.work,total.workMinutes);assert.equal(c.idle,total.idleMinutes);
-    assert.equal(c.running+c.idleCount+c.operationUnknown,connected.length);
-    if(hour){assert(c.work>0);assert(c.runTotal>=c.work);assert.equal(c.operationUnknown,0);}else{assert.equal(c.runTotal,null);assert.equal(c.operationUnknown,connected.length);}
+    if(hour){assert(c.work>0);assert(c.runTotal>=c.work);assert.equal(c.running+c.idleCount,connected.length);}else{assert.equal(c.runTotal,null);assert.equal(c.running,connected.length?null:0);assert.equal(c.idleCount,connected.length?null:0);}
     const html=home.render(M,data,'work','main');
     const block=html.match(/<div class="od-work-kpis[^\n]*?<\/div>/)?.[0];assert(block);
     assert.equal((block.match(/<button /g)||[]).length,3);assert(block.indexOf('총 가동시간')<block.indexOf('총 작업시간'));assert(block.includes('대당 '+M.DISPLAY.duration(c.runPer,true)));

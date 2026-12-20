@@ -19,15 +19,14 @@
     const collected=entries.filter(e=>Number.isFinite(e.time.working)&&Number.isFinite(e.time.idle));
     const work=collected.length?collected.reduce((n,e)=>n+e.time.working,0):null;
     const idle=collected.length?collected.reduce((n,e)=>n+e.time.idle,0):null;
-    const running=entries.filter(e=>e.live.running===true).length;
-    const idleCount=entries.filter(e=>e.live.idle===true).length;
     const offline=vehicles.filter(v=>v.conn===false).length;
-    const connectionUnknown=vehicles.length-entries.length-offline,operationUnknown=entries.length-running-idleCount;
+    const connectionUnknown=vehicles.length-entries.length-offline;
+    const {running,idle:idleCount}=M.operationCounts(entries.map(e=>e.live.running),connectionUnknown>0);
     const supplies=M.supplySummary(vehicles);
     const faults=M.dashboardCurrentErrors(vehicles,{through});
-    return {total:vehicles.length,known:entries.length,offline,running,idleCount,connectionUnknown,operationUnknown,
+    return {total:vehicles.length,known:entries.length,offline,running,idleCount,connectionUnknown,
       work,idle,runTotal:collected.length?work+idle:null,runPer:collected.length?(work+idle)/collected.length:null,metricKnown:collected.length,workPer:collected.length?work/collected.length:null,idlePer:collected.length?idle/collected.length:null,
-      workShare:share(work,work+idle),idleShare:share(idle,work+idle),runningRate:operationUnknown?null:share(running,entries.length),
+      workShare:share(work,work+idle),idleShare:share(idle,work+idle),runningRate:running===null?null:share(running,entries.length),
       error:faults?.length??null,
       due:supplies.due,soon:supplies.soon,supplyUnknown:supplies.hasUnknown};
   }
@@ -72,13 +71,13 @@
     const supplyNote=unknown=>unknown?'<p class="od-footnote od-missing-data" role="status">소모품 정보 미수신 · 상태 확인 불가</p>':'';
     const errorNote=value=>value===null?'<p class="od-footnote od-missing-data" role="status">고장 정보 미수신 · 건수 확인 불가</p>':'';
     const issue=(key,label,ico)=>`<button type="button" class="od-issue${key==='soon'?' od-soon':''}${c[key]===0?' od-zero':''}" data-service-focus="${key}" aria-label="${c[key]===null?label+' 건수 확인 불가':label+' '+n(c[key])+(key==='error'?'건':'개')+' 보기'}"><span class="od-issue-label">${icon(ico)}${label}</span><span class="od-number">${key==='error'&&c[key]===null?'—':n(c[key])}<small>${key==='error'?'건':'개'}</small></span></button>`;
-    const live=(key,label,value,color)=>'<button type="button" class="od-state" data-live="'+key+'" aria-label="'+label+' 차량 '+value+'대 보기"><span><i class="od-dot '+color+'"></i>'+label+'</span><span><b>'+n(value)+'</b><small>대</small>'+chevron+'</span></button>';
+    const live=(key,label,value,color)=>'<button type="button" class="od-state" data-live="'+key+'"'+(value===null?' disabled':'')+' aria-label="'+(value===null?label+' 차량 대수 산출 불가':label+' 차량 '+value+'대 보기')+'"><span><i class="od-dot '+color+'"></i>'+label+'</span><span><b>'+(value===null?'—':n(value))+'</b><small>대</small>'+chevron+'</span></button>';
     const ring=(kind,label,total,value,unknown,states)=>{
-      const percent=total&&!unknown?share(value,total):null;
-      return '<div class="od-ratio od-ratio-'+kind+'"><h3>'+label+'</h3><div class="od-ring" role="img" aria-label="'+label+' '+(percent===null?'비율 확인 불가':pct(percent))+'" style="--od-ratio:'+(percent??0)+'%"><div class="od-ring-center"><strong>'+pct(percent)+'</strong></div></div><div class="od-states">'+states+'</div></div>';
+      const percent=total&&!unknown&&value!==null?share(value,total):null;
+      return '<div class="od-ratio od-ratio-'+kind+'"><h3>'+label+'</h3><div class="od-ring" role="img" aria-label="'+label+' '+(percent===null?'비율 확인 불가':pct(percent))+'" style="--od-ratio:'+(percent??0)+'%"><div class="od-ring-center"><strong>'+(kind==='operation'&&percent===null?'—':pct(percent))+'</strong></div></div><div class="od-states">'+states+'</div></div>';
     };
     const connectionRing=ring('connection','통신 연결',c.total,c.known,c.connectionUnknown,live('connected','연결',c.known,'od-online')+live('offline','미연결',c.offline,'od-offline')+(c.connectionUnknown?live('connection_unknown','확인 불가',c.connectionUnknown,'od-offline'):''));
-    const operationRing=ring('operation','차량 가동',c.known,c.running,c.operationUnknown,live('running','가동',c.running,'od-work')+live('idle','미가동',c.idleCount,'od-idle')+(c.operationUnknown?live('operation_unknown','확인 불가',c.operationUnknown,'od-offline'):''));
+    const operationRing=ring('operation','차량 가동',c.known,c.running,0,live('running','가동',c.running,'od-work')+live('idle','미가동',c.idleCount,'od-idle'));
     const maxGroup=Math.max(60,...comparisonGroups.map(g=>finite(g.workPer)+finite(g.idlePer)));
     const groupRows=showGroups?sortGroups(comparisonGroups,sort,direction).map(g=>{
       const report=`data-report-group="${esc(g.group)}" data-today="true"`;
@@ -98,7 +97,7 @@
     return `<div class="od-content">
       <div class="od-scope"><span>${scope}</span>${mode==='main'?'':`<a href="./dashboard-backup-20260919.html#home?role=${staff?'customer_staff':'customer_owner'}">기존안 보기${chevron}</a>`}</div>
       <section class="dashboard-panel od-priority" aria-label="고장 발생 건수와 현재 소모품 항목 수"><div class="od-issues">${issue('error','고장','triangle-alert')}${issue('due','교체 필요','refresh-cw')}${issue('soon','교체 임박','clock')}</div>${errorNote(c.error)}${supplyNote(c.supplyUnknown)}</section>
-      <section class="dashboard-panel od-fleet">${heading('차량 연결·가동','od-fleet-help',action('차량 보기','data-route="summary"'))}<div class="od-fleet-body">${connectionRing}${operationRing}</div>${note('od-fleet-help',['통신 연결: 전체 차량의 확인된 연결 상태를 표시합니다. 통신 상태는 제공된 상태값이며 접속 이력을 추정하지 않습니다.','차량 가동: 연결 차량의 마지막 완료 1시간에 작업+대기 실적이 있으면 가동, 확인된 실적이 0이면 미가동으로 표시합니다.','확인 불가: 상태 자료가 없으면 별도로 구분합니다. 확인 불가 차량이 있으면 해당 비율은 -로 표시합니다.','금일 작업 실적: 오늘 00시~상단 집계 시각의 누적 값으로, 마지막 완료 1시간의 가동 상태 판정과 다릅니다.'])}</section>
+      <section class="dashboard-panel od-fleet">${heading('차량 연결·가동','od-fleet-help',action('차량 보기','data-route="summary"'))}<div class="od-fleet-body">${connectionRing}${operationRing}</div>${note('od-fleet-help',['통신 연결: 전체 차량의 확인된 연결 상태를 표시합니다. 통신 상태는 제공된 상태값이며 접속 이력을 추정하지 않습니다.','차량 가동: 연결 차량의 마지막 완료 1시간에 작업+대기 실적이 있는 차량을 가동으로 집계합니다. 미가동은 연결 대수에서 가동 대수를 뺀 값입니다. 대수를 산출할 수 없으면 —로 표시합니다.','금일 작업 실적: 오늘 00시~상단 집계 시각의 누적 값으로, 마지막 완료 1시간의 가동 상태 판정과 다릅니다.'])}</section>
       <section class="dashboard-panel od-today">${heading('오늘의 작업 효율','od-work-help',action('리포트','data-today-report'))}<div class="od-work-kpis od-work-kpis--running"><button type="button" data-today-report><span>총 가동시간</span><strong>${h(c.runTotal)}</strong><small>대당 ${h(c.runPer)}</small></button><button type="button" data-today-report><span>총 작업시간</span><strong>${h(c.work)}</strong><small>대당 ${h(c.workPer)}</small></button><button type="button" class="od-efficiency-kpi" data-today-report><span>작업비율</span><strong>${pct(c.workShare)}</strong><small>가동 중 작업 비중</small></button></div>${meter(c.work,c.idle,finite(c.work)+finite(c.idle),`작업 ${h(c.work)}, 대기 ${h(c.idle)}`)}<div class="od-work-breakdown"><span><i class="od-dot od-work"></i>작업 <b>${h(c.work)}</b></span><span><i class="od-dot od-idle"></i>대기 <b>${h(c.idle)}</b></span></div><p class="od-footnote">집계 ${n(c.metricKnown)}대 · 미집계 ${n(c.known-c.metricKnown)}대 · 미연결 ${n(c.offline)}대</p>${note('od-work-help',['작업비율: 작업시간 ÷ (작업시간 + 대기시간) × 100입니다.','가동시간: 작업시간 + 대기시간입니다. 대당 시간은 연결되어 실적을 확인한 차량의 평균입니다.','집계 범위: 금일 00시~상단 집계 시각 기준이며 미연결 차량은 실적 집계에서 제외합니다.','확인 불가: 수신 대상이 없거나 가동시간이 0이면 비율은 -로 표시합니다. 목표치·절감 비용·저성과 판정은 임의로 만들지 않습니다.'])}</section>
       ${showGroups?`<section class="dashboard-panel od-groups">${heading('그룹별 운영 비교','od-groups-help')}${groupSort}<div class="od-chart-caption"><span>${sort==='running'?(direction==='asc'?'총 가동시간 적은 순':'총 가동시간 많은 순'):(direction==='asc'?'대당 작업시간 적은 순':'대당 작업시간 많은 순')}</span>${legend}</div><div data-owner-groups>${groupRows}</div>${note('od-groups-help',groupHelp)}</section>`:''}
       <section class="dashboard-panel od-trend"><button type="button" class="od-trend-link" data-home-efficiency aria-label="이번 달 운영효율 보기"></button>${heading('최근 7일 작업 추이','od-trend-help')}<div class="od-trend-summary"><div><span>일평균 작업시간</span><strong>${h(avg)}</strong></div><span>${trend[0].day.slice(5).replace('-','.')}~${trend[6].day.slice(5).replace('-','.')}<br>오늘 제외</span></div><div class="od-chart-caption"><span>작업시간 · h</span><span class="od-legend"><span><i class="od-dot od-work"></i>작업</span></span></div><div class="od-trend-bars" aria-label="최근 7일 일별 작업시간 차트">${bars}</div><p class="od-footnote">영역을 누르면 이번 달 운영효율이 열립니다.</p>${note('od-trend-help',['조회 기간: 어제까지 완료된 7개 날짜의 기간별 리포트 작업시간입니다. 오늘은 집계 중이므로 제외합니다.','차트: 막대와 숫자는 모두 일별 작업시간만 표시합니다. 숫자는 시간 단위 정수로 반올림하며 대기시간은 포함하지 않습니다.','일평균: 작업 실적을 확인한 날짜의 작업시간 합계를 해당 날짜 수로 나눈 값입니다.','집계 대상: 현재 미연결 차량도 과거 해당 날짜의 수집 실적이 있으면 포함합니다. 연결 차량만 집계한 오늘 카드와 조회 대상이 다릅니다. 미수신 날짜는 0이 아닌 -로 표시합니다.'])}</section>

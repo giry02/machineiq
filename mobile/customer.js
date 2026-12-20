@@ -60,7 +60,7 @@
     if(M.calendarDate(from)&&M.calendarDate(to)&&from<=to)return {period:period==='d'&&from!==to?'c':['d','w','m','c'].includes(period)?period:'m',from,to};
     return M.efficiencyRange(period==='c'?'d':period,from||to||M.SNAPSHOT.slice(0,10),from?'start':'end');
   }
-  const liveLabels = {connected:'통신 연결',offline:'통신 미연결',running:'가동 중',idle:'미가동',connection_unknown:'연결 상태 확인 불가',operation_unknown:'가동 상태 확인 불가',error:M.STATUS.error.label,due:M.STATUS.due.label,soon:M.STATUS.soon.label};
+  const liveLabels = {connected:'통신 연결',offline:'통신 미연결',running:'가동 중',idle:'미가동',connection_unknown:'연결 상태 확인 불가',error:M.STATUS.error.label,due:M.STATUS.due.label,soon:M.STATUS.soon.label};
   let state, navigated = false, rangeOpen = false;
   const summarySortFields=[['min','가동시간'],['work','작업시간'],['efficiency','작업비율'],['km','운행거리']];
   let vehicleLookupOpen=false,vehicleLookupIndex=-1;
@@ -99,7 +99,7 @@
     const period = selection?.period||(['d','w','m','c'].includes(p.get('period')) ? p.get('period') : 'm');
     const [from,to] = M.dates(period);
     return {efficiencyLayout,efficiencyMode,reportMetricMode,efficiencySortMetric,reportSortDirection:p.get('reportSortDirection')==='asc'?'asc':'desc',efficiencyDirection:state&&['asc','desc'].includes(p.get('efficiencyDirection'))?p.get('efficiencyDirection'):efficiencyMode==='vehicle'?'desc':'',view:Object.hasOwn(labels,view) ? view : 'home',role:Object.hasOwn(M.ROLE_LABELS,p.get('role')) ? p.get('role') : p.has('role')?'customer_staff':'customer_owner',serviceOrigin:p.get('serviceOrigin')==='dashboard'?'dashboard':'',serviceThrough:p.get('serviceThrough')||'',notificationCategory:notificationCategories.some(([key])=>key===p.get('notificationCategory'))?p.get('notificationCategory'):'all',serviceEquipmentId:view==='home'?'':p.get('serviceEquipmentId')||'',
-      group:view==='home'?'':p.get('group')||'',type:'',q:['home','summary'].includes(view)?'':p.get('q')||'',listVehicle:view==='home'?'':p.get('listVehicle')||'',status:'all',live:view==='home'?'':p.get('live')||'',
+      group:view==='home'?'':p.get('group')||'',type:'',q:['home','summary'].includes(view)?'':p.get('q')||'',listVehicle:view==='home'?'':p.get('listVehicle')||'',status:'all',live:view==='home'||!Object.hasOwn(liveLabels,p.get('live'))?'':p.get('live'),
       summarySearch:view==='home'?'':p.get('summarySearch')||'',reportSearch:view==='home'?'':p.get('reportSearch')||'',serviceSearch:view==='home'?'':p.get('serviceSearch')||'',
       summarySort:summarySelected?p.get('summarySort'):summarySortFields[0][0],summaryDirection:summarySelected&&p.get('summaryDirection')==='asc'?'asc':'desc',
       service:['maintenance','supplies','error'].includes(p.get('service'))?p.get('service'):'maintenance',serviceEntry:p.get('serviceEntry')||'',servicePeriod:serviceSelection?.period||p.get('servicePeriod')||'m',serviceFrom:serviceSelection?.from||p.get('serviceFrom')||M.dates('m')[0],serviceTo:serviceSelection?.to||p.get('serviceTo')||M.dates('m')[1],serviceFocus:['error','due','soon'].includes(p.get('serviceFocus'))?p.get('serviceFocus'):'',reportFocus:['all','waiting','unknown'].includes(p.get('reportFocus'))?p.get('reportFocus'):'all',equipmentId:p.get('equipmentId')||'',returnView:['summary','services','detail','notifications'].includes(p.get('returnView'))?p.get('returnView'):'detail',reportVehicle:view==='home'?'':p.get('reportVehicle')||'',period,from:selection?.from||p.get('from')||from,to:selection?.to||p.get('to')||to};
@@ -771,6 +771,9 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     if($('#service-center-dialog')?.open)$('#service-center-dialog').close();
     window.CustomerVehicleRegistration?.leave();
     state=readState();
+    const linkParams=new URLSearchParams(location.search);
+    new URLSearchParams(location.hash.split('?')[1]||'').forEach((value,key)=>linkParams.set(key,value));
+    if(linkParams.has('live')&&!Object.hasOwn(liveLabels,linkParams.get('live')))return go(state.view,{live:''},true);
     document.body?.classList.toggle('show-mobile-shock',M.SHOW_SHOCK);
     const onboarding=window.CustomerOnboarding,profile=onboarding?.current();
     if(profile){state.role=profile.role;if(onboarding.requiresVehicle()&&(!['settings','account','vehicleRegistration','vehicleRequired',...(profile.role==='customer_owner'?['notifications']:[])].includes(state.view)||state.view==='vehicleRegistration'&&profile.role==='customer_staff'))return go('vehicleRequired',{role:profile.role},true);}

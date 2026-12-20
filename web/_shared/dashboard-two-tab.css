@@ -59,10 +59,3 @@
 }
 @media(hover:hover){.dr-grouped-preview .dc-card:hover{border-color:#d5dee3;box-shadow:0 9px 24px #27343f0d}}
 @media(prefers-reduced-motion:reduce){.dr-grouped-preview .dc-card{transition:none}}
-
-/* Keep the operating-state legend in the existing donut card height. */
-.dr-preview #dcFleet .dc-ratio.is-operation .dc-ratio-legend{gap:3px}
-.dr-preview #dcFleet .dc-ratio.is-operation .dc-ratio-legend>span{line-height:14px;white-space:normal}
-.dr-preview #dcFleet .dc-ratio.is-operation .dc-ratio-legend b{line-height:18px}
-.dr-preview #dcFleet .dc-ratio .is-unconfirmed,.dr-preview .dc-state-labels .is-unconfirmed i,.dr-preview .dc-state-track .is-unconfirmed{background:#d5dee3}
-.dr-preview .dc-state-labels{flex-wrap:wrap;row-gap:0}
