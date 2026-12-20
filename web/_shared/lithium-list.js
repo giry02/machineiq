@@ -3,6 +3,14 @@
   var query=new URLSearchParams(location.search),role=MIQCommon.roles.resolve(query.get('role'));
   var policy=MIQCommon.roles.targetPolicy(role),model=MIQLithiumListModel;
   var fleet=model.allowed(MIQ.FLEET_CATALOG||MIQ.FLEET,role,policy);
+  // Explicit review mode for comparing two- and three-digit SOC labels.
+  if(query.get('socSample')==='1'){
+    var sampleValues=[95,100],sampleIndex=0;
+    fleet=fleet.map(function(vehicle){
+      if(sampleIndex>=sampleValues.length||!model.snapshot(vehicle).known)return vehicle;
+      return Object.assign({},vehicle,{soc:sampleValues[sampleIndex++]});
+    });
+  }
   var state={companyId:policy.companyId||query.get('companyId')||'all',group:role==='customer_staff'?'물류1팀':query.get('group')||'',veh:query.get('veh')||query.get('equipmentId')||'',abnormal:query.get('abnormal')==='1',sort:model.sortKeys.indexOf(query.get('sort'))>=0?query.get('sort'):'',dir:query.get('dir')==='desc'?'desc':'asc'};
   var tbody=document.getElementById('lithiumListBody'),checkbox=document.getElementById('lithiumAbnormal');
   var pager=MIQ.createListPager(tbody.closest('.tbl-wrap')||tbody.closest('table').parentElement,{pageSize:20,onChange:render});
