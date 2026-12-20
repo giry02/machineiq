@@ -60,7 +60,7 @@
     if(M.calendarDate(from)&&M.calendarDate(to)&&from<=to)return {period:period==='d'&&from!==to?'c':['d','w','m','c'].includes(period)?period:'m',from,to};
     return M.efficiencyRange(period==='c'?'d':period,from||to||M.SNAPSHOT.slice(0,10),from?'start':'end');
   }
-  const liveLabels = {connected:'통신 연결',offline:'통신 미연결',running:'가동 중',idle:'유휴',connection_unknown:'연결 상태 확인 불가',operation_unknown:'가동 상태 확인 불가',error:M.STATUS.error.label,due:M.STATUS.due.label,soon:M.STATUS.soon.label};
+  const liveLabels = {connected:'통신 연결',offline:'통신 미연결',running:'가동 중',idle:'미가동',connection_unknown:'연결 상태 확인 불가',operation_unknown:'가동 상태 확인 불가',error:M.STATUS.error.label,due:M.STATUS.due.label,soon:M.STATUS.soon.label};
   let state, navigated = false, rangeOpen = false;
   const summarySortFields=[['min','가동시간'],['work','작업시간'],['efficiency','작업비율'],['km','운행거리']];
   let vehicleLookupOpen=false,vehicleLookupIndex=-1;
