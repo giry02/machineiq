@@ -566,17 +566,16 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
   }
   // Registration outcomes belong to the applicant, even when the vehicle never entered the fleet.
   const notificationAsOf=profile=>profile?new Date(Date.now()+9*60*60*1000).toISOString().slice(0,16).replace('T',' '):M.SNAPSHOT;
-  function notificationItems(profile=window.CustomerOnboarding?.current()) {
+  function notificationItems(profile=window.CustomerOnboarding?.current(),now=notificationAsOf(profile)) {
     if(profile){
-      const now=notificationAsOf(profile);
       return M.recentNotifications(profile.role==='customer_owner'?M.registrationPushHistory(window.CustomerOnboarding.requests?.(),profile.userId,now):[],now);
     }
-    const fleetItems=M.pushHistory(M.scope(rows,{...state,group:''}));
+    const fleetItems=M.pushHistory(M.scope(rows,{role:state.role}));
     const registrationItems=state.role==='customer_owner'?M.registrationPushHistory(M.registrationPushExamples(),M.REGISTRATION_PREVIEW_APPLICANT):[];
-    return M.recentNotifications([...fleetItems,...registrationItems]);
+    return M.recentNotifications([...fleetItems,...registrationItems],now);
   }
-  function notifications() {
-    const profile=window.CustomerOnboarding?.current(),items=notificationItems(profile),range=M.notificationWindow(notificationAsOf(profile));
+  function notifications(items,now) {
+    const range=M.notificationWindow(now);
     const counts=Object.fromEntries(notificationCategories.map(([key])=>[key,key==='all'?items.length:items.filter(item=>notificationCategory(item)===key).length]));
     const categories=notificationCategories.filter(([key])=>key!=='other'||counts.other||state.notificationCategory==='other');
     const selected=state.notificationCategory,filtered=selected==='all'?items:items.filter(item=>notificationCategory(item)===selected);
@@ -802,13 +801,16 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
         history.replaceState({},'',location.pathname+location.search+'#'+state.view+'?'+query);
       }
     }
-    const fn={notFound:missingPage,home,summary,detail:details,services,notifications,reports,efficiency,vehicleRequired,account:settings,settings,approvals,vehicleRegistration:()=>window.CustomerVehicleRegistration?.render({role:state.role,navigate:go})||dataUnavailable()}[state.view]||child;
+    // The badge and the full list use the same read-only, account-scoped snapshot.
+    const notificationNow=notificationAsOf(profile);
+    const visibleNotifications=loadState.available||profile?notificationItems(profile,notificationNow):[];
+    const fn={notFound:missingPage,home,summary,detail:details,services,notifications:()=>notifications(visibleNotifications,notificationNow),reports,efficiency,vehicleRequired,account:settings,settings,approvals,vehicleRegistration:()=>window.CustomerVehicleRegistration?.render({role:state.role,navigate:go})||dataUnavailable()}[state.view]||child;
     const registrationInbox=state.view==='notifications'&&profile?.role==='customer_owner';
     $('#main').innerHTML=loadState.available||registrationInbox?fn():dataUnavailable();
     if(loadState.available)syncSupplySelection();
     const homeView=state.view==='home'; $('#brand').hidden=!homeView; $('#header-title').hidden=homeView;
     $('#header-title').textContent=state.view==='efficiency'?efficiencyTitle():labels[state.view]; $('[data-back]').hidden=homeView;
-    const totalNotifications=loadState.available||profile?notificationItems(profile).length:0,hasNotifications=totalNotifications>0;
+    const totalNotifications=visibleNotifications.length,hasNotifications=totalNotifications>0;
     $('#notification-count').textContent=hasNotifications?totalNotifications:'';
     $('.header-button').setAttribute('aria-label',hasNotifications?`전체 PUSH 알림 ${totalNotifications}건 열기`:'알림 내역 열기');
     $('#notification-count').hidden=!hasNotifications;
@@ -845,6 +847,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     $('#location-dialog-coordinate').textContent=positioned?'('+p.lat.toFixed(6)+', '+p.lng.toFixed(6)+')':'';
   }
   function showFleetLocationOverview() {
+    $('#location-dialog').classList.remove('has-fleet-selection');
     const positioned=locationFleetVehicles.filter(v=>validPosition(v.position));
     $('#location-dialog-info-section').hidden=false;$('#location-info-title').textContent='전체';
     $('#location-dialog-info').innerHTML=locationInfoCell('전체 차량',locationFleetVehicles.length+'대')
@@ -855,9 +858,10 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
   function selectFleetLocation(equipmentId) {
     if(state.view!=='summary'||!$('#location-dialog').open)return;
     const v=locationFleetVehicles.find(v=>v.equipmentId===equipmentId);
-    if(!v||!fleetMapVehicles().some(row=>row.equipmentId===equipmentId))return;
+    if(!v||!validPosition(v.position)||!fleetMapVehicles().some(row=>row.equipmentId===equipmentId))return;
     locationVehicleInfo(v,true);$('#location-dialog-info-section').hidden=false;
-    window.CustomerLocationMap.resize({fitFleet:true});
+    $('#location-dialog').classList.toggle('has-fleet-selection',true);
+    window.CustomerLocationMap.resize();
   }
   function openFleetLocationDialog(trigger) {
     if(state.view!=='summary')return;
@@ -883,6 +887,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     if(!v)return;
     const positioned=validPosition(p);
     locationFleetVehicles=[];
+    $('#location-dialog').classList.remove('has-fleet-selection');
     $('#location-dialog-info-section').hidden=false;
     $('#location-dialog').classList.toggle('is-location-missing',!positioned);
     locationMapTrigger=trigger;
@@ -1084,7 +1089,7 @@ return `<div data-screen-id="LQ-OPS-001"><div class="snapshot"><div class="summa
     if(event.target===$('#service-center-dialog')){if(serviceCenterTrigger?.isConnected)serviceCenterTrigger.focus({preventScroll:true});serviceCenterTrigger=null;$('#service-center-vehicle').textContent='';$('#service-center-info').innerHTML='';}
     if(event.target===$('#customer-approval-dialog')&&approvalPending)closeCustomerApproval();
     if(event.target===$('#supply-reset-dialog')){supplyPending=[];$('[data-open-supply-reset]')?.focus();}
-    if(event.target===$('#location-dialog')){window.CustomerLocationMap.close();setLocationMapExpanded(false);locationFleetVehicles=[];if(locationMapTrigger?.isConnected)locationMapTrigger.focus({preventScroll:true});locationMapTrigger=null;}
+    if(event.target===$('#location-dialog')){window.CustomerLocationMap.close();event.target.classList.remove('has-fleet-selection');setLocationMapExpanded(false);locationFleetVehicles=[];if(locationMapTrigger?.isConnected)locationMapTrigger.focus({preventScroll:true});locationMapTrigger=null;}
   },true);
   window.addEventListener('popstate',()=>{rangeOpen=false;render();});
   window.addEventListener('pagehide',()=>clearWithdrawalPreview());

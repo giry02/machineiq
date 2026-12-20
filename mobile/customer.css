@@ -481,6 +481,10 @@ body.customer-prototype .detail-hero h1 { font-size:18px; }
 .customer-prototype .location-dialog-body > p { margin:0; padding:0 16px 12px; color:#555; font-size:14px; line-height:1.45; }
 .customer-prototype .location-dialog.is-map-expanded > .location-dialog-body { display:block; height:100%; overflow:hidden; }
 .customer-prototype .location-dialog.is-map-expanded .location-dialog-body > :not(.location-map-frame) { display:none; }
+/* In the expanded fleet map, reveal the existing information card only after a vehicle is selected. */
+.customer-prototype .location-dialog.is-map-expanded.has-fleet-selection > .location-dialog-body { display:flex; flex-direction:column; }
+.customer-prototype .location-dialog.is-map-expanded.has-fleet-selection .location-map-frame { flex:1 1 0; min-height:0; height:auto; }
+.customer-prototype .location-dialog.is-map-expanded.has-fleet-selection .location-dialog-body > .location-dialog-info { display:block; flex:0 1 auto; max-height:50%; overflow-y:auto; overscroll-behavior:contain; }
 .customer-prototype .location-dialog { overscroll-behavior:contain; }
 html:has(body.customer-prototype .location-dialog[open]),
 body.customer-prototype:has(.location-dialog[open]) { overflow:hidden; }

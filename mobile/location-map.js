@@ -139,15 +139,16 @@
     const vehicle=active?.vehicles.find(v=>v.equipmentId===equipmentId);if(!vehicle||!map)return;
     map.setCenter({lat:vehicle.lat,lng:vehicle.lng});map.setZoom(Math.max(map.getZoom(),18));
   }
-  function resize({fitFleet=false}={}) {
+  function resize() {
     if(!map||!active)return;
-    const ticket=epoch,center=map.getCenter();
+    const ticket=epoch;
     requestAnimationFrame(()=>{
       if(ticket!==epoch||!dialog.open)return;
+      // Preserve the latest camera, including any gesture before this frame.
+      const center=map.getCenter(),zoom=map.getZoom();
       window.google.maps.event.trigger(map,'resize');
-      if(fitFleet&&active.fleet&&active.vehicles.length>1){
-        const bounds=new window.google.maps.LatLngBounds();active.vehicles.forEach(v=>bounds.extend({lat:v.lat,lng:v.lng}));map.fitBounds(bounds,52);
-      }else map.setCenter(center);
+      if(Number.isFinite(zoom)&&map.getZoom()!==zoom)map.setZoom(zoom);
+      if(center)map.setCenter(center);
     });
   }
   function close() {
