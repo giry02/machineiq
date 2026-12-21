@@ -24,12 +24,14 @@
     return model + '-' + (nameplate ? '0' + tail : tail);
   }
   function failure(code, message, field) { return { ok:false, code:code, message:message, field:field || '' }; }
-  function initialDistanceMeters(value) {
+  function initialMeterValue(value, multiplier) {
     var text = String(value == null ? '' : value).trim();
     if (!/^\d+(?:\.\d+)?$/.test(text)) return null;
-    var meters = Math.round(Number(text) * 1000);
-    return Number.isSafeInteger(meters) && meters >= 0 ? meters : null;
+    var result = Math.round(Number(text) * multiplier);
+    return Number.isSafeInteger(result) && result >= 0 ? result : null;
   }
+  function initialDistanceMeters(value) { return initialMeterValue(value, 1000); }
+  function initialTimeSeconds(value) { return initialMeterValue(value, 3600); }
   function sameVehicle(record, serial, terminal) {
     return formatSerial(normalize(record.vin)) === serial || (terminal !== '' && normalize(record.terminal) === terminal);
   }
@@ -75,5 +77,5 @@
     }
     return { search:search, confirm:confirm, invalidate:invalidate };
   }
-  return { formatSerial:formatSerial, formatNameplateInput:formatNameplateInput, initialDistanceMeters:initialDistanceMeters, lookup:lookup, create:create };
+  return { formatSerial:formatSerial, formatNameplateInput:formatNameplateInput, initialDistanceMeters:initialDistanceMeters, initialTimeSeconds:initialTimeSeconds, lookup:lookup, create:create };
 });

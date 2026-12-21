@@ -129,19 +129,29 @@
     return scope.storageKey + ':initial-distance:' + encodeURIComponent(String(vin));
   }
 
-  function loadVehicleInitialDistance(scope, vin, registrationMeters) {
-    try {
-      var stored = root.sessionStorage.getItem(vehicleDistanceKey(scope, vin));
-      var meters = stored == null ? registrationMeters : Number(stored);
-      if (Number.isSafeInteger(meters) && meters >= 0) return meters;
-    } catch (error) { /* The registration baseline remains the fallback. */ }
-    return Number.isSafeInteger(registrationMeters) && registrationMeters >= 0 ? registrationMeters : 0;
+  function vehicleMetersKey(scope, vin) {
+    return scope.storageKey + ':initial-meters:' + encodeURIComponent(String(vin));
   }
 
-  function saveVehicleInitialDistance(scope, vin, meters) {
-    if (!Number.isSafeInteger(meters) || meters < 0) return false;
+  function validMeter(value) {
+    return Number.isSafeInteger(value) && value >= 0;
+  }
+
+  function loadVehicleInitialMetrics(scope, vin, registrationMeters, registrationSeconds) {
+    var distance = registrationMeters;
     try {
-      root.sessionStorage.setItem(vehicleDistanceKey(scope, vin), String(meters));
+      var metrics = JSON.parse(root.sessionStorage.getItem(vehicleMetersKey(scope, vin)) || 'null');
+      if (metrics && validMeter(metrics.distance) && validMeter(metrics.seconds)) return metrics;
+      var stored = root.sessionStorage.getItem(vehicleDistanceKey(scope, vin));
+      if (stored != null && validMeter(Number(stored))) distance = Number(stored);
+    } catch (error) { /* The registration baseline remains the fallback. */ }
+    return { distance: validMeter(distance) ? distance : 0, seconds: validMeter(registrationSeconds) ? registrationSeconds : 0 };
+  }
+
+  function saveVehicleInitialMetrics(scope, vin, distance, seconds) {
+    if (!validMeter(distance) || !validMeter(seconds)) return false;
+    try {
+      root.sessionStorage.setItem(vehicleMetersKey(scope, vin), JSON.stringify({ distance: distance, seconds: seconds }));
       return true;
     } catch (error) {
       return false;
@@ -178,8 +188,8 @@
     dealerPendingCount: dealerPendingCount,
     loadUserRequests: loadUserRequests,
     loadVehicleRequests: loadVehicleRequests,
-    loadVehicleInitialDistance: loadVehicleInitialDistance,
-    saveVehicleInitialDistance: saveVehicleInitialDistance,
+    loadVehicleInitialMetrics: loadVehicleInitialMetrics,
+    saveVehicleInitialMetrics: saveVehicleInitialMetrics,
     saveUserRequests: function (records) { return save(USER_STORAGE_KEY, records); },
     saveVehicleRequests: function (scope, records) { return save(scope.storageKey, records); }
   };

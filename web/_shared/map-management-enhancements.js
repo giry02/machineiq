@@ -2130,6 +2130,7 @@
         '<td class="strong">' + esc(formatSerial(record.vin)) + '</td><td>' + esc(record.terminal) + '</td><td class="mute">-</td>' +
         '<td class="c">' + linkedBadge + '</td><td class="c"><button class="btn btn--sm btn--pri" type="button" data-modal-open="vehModal" data-vin="' + esc(record.vin) + '" data-model="' + esc(record.model) + '" data-cls="' + esc(record.type) + '" data-year="' + esc(record.year) + '" data-tid="' + esc(record.terminal) + '" data-group="' + esc(linkedGroup) + '" data-nick="' + esc(linkedNickname) + '" data-override="' + (linkedOverride ? 'y' : 'n') + '"' + linkedShock + '>수정</button></td>');
       tr.querySelector('[data-modal-open="vehModal"]').dataset.cumulativeDistance = Number.isSafeInteger(record.cumulativeDistance) && record.cumulativeDistance >= 0 ? record.cumulativeDistance : 0;
+      tr.querySelector('[data-modal-open="vehModal"]').dataset.cumulativeTimeVal = Number.isSafeInteger(record.cumulativeTimeVal) && record.cumulativeTimeVal >= 0 ? record.cumulativeTimeVal : 0;
       tbody.insertBefore(tr, tbody.firstChild);
       tr.classList.add('vin-focus');
       window.setTimeout(function () { tr.classList.remove('vin-focus'); }, 1800);
@@ -2594,6 +2595,8 @@
     var requestDistanceArea = document.getElementById('requestDistanceArea');
     var requestDistance = document.getElementById('reqDistance');
     var requestDistanceError = document.getElementById('reqDistanceError');
+    var requestTime = document.getElementById('reqTime');
+    var requestTimeError = document.getElementById('reqTimeError');
     var requestSubmit = document.getElementById('requestSubmit');
     var requestLookup = window.MIQVehicleRegistration.create(requestCatalog, function () { return requests; }, function () {
       return allRows().map(function (row) { return { vin:row.dataset.vin, terminal:row.children[8] ? MIQCommon.view.get(row.children[8],"textContent").trim() : '' }; });
@@ -2606,6 +2609,10 @@
       requestDistanceArea.hidden = true;
       requestDistance.removeAttribute('aria-invalid');
       MIQCommon.view.set(requestDistanceError, 'textContent', '');
+      requestTime.value = '0';
+      requestTime.disabled = true;
+      requestTime.removeAttribute('aria-invalid');
+      MIQCommon.view.set(requestTimeError, 'textContent', '');
     }
     function setLookupStatus(message, error) {
       MIQCommon.view.set(requestStatus,"textContent",message || '');
@@ -2643,6 +2650,10 @@
       requestDistance.removeAttribute('aria-invalid');
       MIQCommon.view.set(requestDistanceError, 'textContent', '');
     });
+    requestTime.addEventListener('input', function () {
+      requestTime.removeAttribute('aria-invalid');
+      MIQCommon.view.set(requestTimeError, 'textContent', '');
+    });
     document.getElementById('btnReq').addEventListener('click', resetRequestLookup);
     document.getElementById('requestLookupForm').addEventListener('submit', function (event) {
       event.preventDefault();
@@ -2660,6 +2671,7 @@
       setLookupStatus(result.message, false);
       requestDistanceArea.hidden = false;
       requestDistance.disabled = false;
+      requestTime.disabled = false;
       requestSubmit.disabled = false;
     });
     requestSubmit.addEventListener('click', function () {
@@ -2673,11 +2685,18 @@
         requestDistance.focus();
         return;
       }
+      var cumulativeTimeVal = window.MIQVehicleRegistration.initialTimeSeconds(requestTime.value);
+      if (cumulativeTimeVal === null) {
+        requestTime.setAttribute('aria-invalid', 'true');
+        MIQCommon.view.set(requestTimeError, 'textContent', '최초 누적시간은 0 이상의 숫자로 입력해 주세요.');
+        requestTime.focus();
+        return;
+      }
       var item = result.item;
       requestSubmit.disabled = true;
       var requester = onboarding ? onboarding.name : window.MIQ && MIQ.MANAGEMENT_IDENTITY ? MIQ.MANAGEMENT_IDENTITY.operator : '윤태호';
       var requesterRole = role === 'customer_staff' ? '고객 직원' : '고객 대표';
-      requests.unshift({ id:'VR-' + Date.now(), vin:item.vin, terminal:item.terminal, dealer:item.dealer, dealerCompanyId:item.dealerCompanyId, company:CURRENT_COMPANY, companyId:CURRENT_COMPANY_ID, rentalCompanyId:null, rentalCompanyName:'해당 없음', groupId:null, requesterId:REQUESTER_IDS[role] || '', requesterName:requester, requesterRole:requesterRole, registered:nowText(), processed:'', status:'REQ', processorName:'', processorRole:'', reason:'', model:item.model, type:item.type, year:item.year, cumulativeDistance:cumulativeDistance });
+      requests.unshift({ id:'VR-' + Date.now(), vin:item.vin, terminal:item.terminal, dealer:item.dealer, dealerCompanyId:item.dealerCompanyId, company:CURRENT_COMPANY, companyId:CURRENT_COMPANY_ID, rentalCompanyId:null, rentalCompanyName:'해당 없음', groupId:null, requesterId:REQUESTER_IDS[role] || '', requesterName:requester, requesterRole:requesterRole, registered:nowText(), processed:'', status:'REQ', processorName:'', processorRole:'', reason:'', model:item.model, type:item.type, year:item.year, cumulativeDistance:cumulativeDistance, cumulativeTimeVal:cumulativeTimeVal });
       if (!saveRequests()) {
         requests.shift();
         requestSubmit.disabled = false;
