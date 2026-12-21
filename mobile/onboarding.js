@@ -26,6 +26,8 @@
         if(!data?.active||data.profile.role!=='customer_owner'||!record||typeof record!=='object'||Array.isArray(record)||typeof record.vehicle!=='string')return false;
         const hasDistance=Object.hasOwn(record,'cumulativeDistance');
         if(hasDistance&&(!Number.isSafeInteger(record.cumulativeDistance)||record.cumulativeDistance<0))return false;
+        const hasTime=Object.hasOwn(record,'cumulativeTimeVal');
+        if(hasTime&&(!Number.isSafeInteger(record.cumulativeTimeVal)||record.cumulativeTimeVal<0))return false;
         const vehicle=serial(record.vehicle),requests=Array.isArray(data.requests)?data.requests:[];
         const equipmentNumber=typeof record.equipmentNumber==='string'?record.equipmentNumber.trim():'';
         // Keep legacy records intact. All retained statuses block the same serial;
@@ -35,6 +37,7 @@
           id:String(record.id??''),vehicle,...(equipmentNumber?{equipmentNumber}:{}),model:String(record.model??''),dealer:String(record.dealer??''),
           ...(record.dealerId===undefined?{}:{dealerId:String(record.dealerId??'')}),
           ...(hasDistance?{cumulativeDistance:record.cumulativeDistance}:{}),
+          ...(hasTime?{cumulativeTimeVal:record.cumulativeTimeVal}:{}),
           role:data.profile.role,status:'REQ',requestedBy:data.profile.name,requestedById:data.profile.userId,
           registeredAt:String(record.registeredAt??''),processedAt:'',processedBy:'',
           company:data.profile.company,reasonType:'',reason:''

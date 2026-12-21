@@ -599,8 +599,11 @@ body.customer-prototype:has(.location-dialog[open]) { overflow:hidden; }
 .customer-prototype .registration-nameplate figcaption { margin:6px 0 0; }
 .customer-prototype .registration-scan-button svg { width:18px; height:18px; }
 .customer-prototype .registration-result .detail-definition dd { overflow-wrap:anywhere; }
-.customer-prototype .registration-distance .registration-input-row { align-items:center; }
-.customer-prototype .registration-distance input[aria-invalid="true"] { border-color:var(--linq-color-danger); }
+.customer-prototype .registration-distance .registration-input-row,
+.customer-prototype .registration-time .registration-input-row { align-items:center; }
+.customer-prototype .registration-time .registration-input-row > span { min-width:1.5em; }
+.customer-prototype .registration-distance input[aria-invalid="true"],
+.customer-prototype .registration-time input[aria-invalid="true"] { border-color:var(--linq-color-danger); }
 .customer-prototype .vehicle-registration form > .report-primary-action { margin:16px 0 0; }
 .customer-prototype .registration-scan-dialog video { display:block; width:100%; max-height:280px; aspect-ratio:4/3; object-fit:cover; background:var(--linq-color-surface-muted); border-radius:var(--linq-radius-control); }
 .customer-prototype .registration-scan-dialog [role=status] { margin:12px 0; font-size:14px; line-height:1.6; }

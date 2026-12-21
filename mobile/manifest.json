@@ -1,5 +1,5 @@
 {
-  "revision": "2026-12-18-registration-initial-distance-six-digit",
+  "revision": "2026-12-21-registration-initial-time",
   "entry": "login.html",
   "includeArchives": false,
   "mapMode": "embedded-google",
@@ -7,15 +7,15 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "b3d423566b3e7bdddd7afa59cfb8392b49c02da7debdf16b4579f18569d4427a"
+      "sha256": "89ee44cbd2157bc735b3caf549fd912c564d1d9157e25dcba4d02d286d29882e"
     },
     {
       "path": "customer.js",
-      "sha256": "de75effcd50627af9781cce6486325a304c884b0db3297fa31e163e77e64df52"
+      "sha256": "4d38bd433170287c4d2c89dd014be4ac57ac42a091a562c9e3c77862b2d4870a"
     },
     {
       "path": "customer.css",
-      "sha256": "3c1d2abe42bd6c3e408e8afd0c11bba5be4cbc0f2a9ec5a9053dd8aecbe5ca89"
+      "sha256": "9af8e63899ab18d360019a9c0f7fbf42b53272ac2a0c0410526a10f03299f1ce"
     },
     {
       "path": "auth-common.js",
@@ -27,7 +27,7 @@
     },
     {
       "path": "home-view.js",
-      "sha256": "813415e44dbf89f3b8fa14105e3aa9b90773f0c3b73bfb1522b2088397c91fea"
+      "sha256": "5b380508348289f50e5e448e5e1ccb220b59ebe6637286c899e0d06a49fd5d65"
     },
     {
       "path": "release.json",
@@ -39,11 +39,11 @@
     },
     {
       "path": "model.js",
-      "sha256": "d5aa8e83797cc137d945b09ef7e98bfb9d5eefb088362d898f538e207ae25d04"
+      "sha256": "44104ce1da1ba242e387be4294b79be1475bbf70565d62122fc7a0ae7c9dc838"
     },
     {
       "path": "login.html",
-      "sha256": "407e42bb49bf242a5af6e50dbc8d95dbf6814fb2b7430cd9355cde6958a89ae9"
+      "sha256": "4a0c7961df61a3fc72e03e5a97bc33030eb09e89987bc2cfef7b6bde287ad24a"
     },
     {
       "path": "mobile-legal.css",
@@ -63,7 +63,7 @@
     },
     {
       "path": "signup.html",
-      "sha256": "2595f59295e6d01e5382f0ad7a03b9abefafb197070e4aefa22a051e803ef89c"
+      "sha256": "b0063617f4fb3f1b7923a6de189b8696445441f7b654410c3fbda2758bcb2d7a"
     },
     {
       "path": "signup.js",
@@ -99,15 +99,15 @@
     },
     {
       "path": "vehicle-registration.js",
-      "sha256": "333b4b7a12e05c6347796852e49501571f3ac8a1bc84dc868c5eb371836dc510"
+      "sha256": "18d3538c7fef18be346154e893bfd4d04434194c6648c76b2eb3316b0203bf7d"
     },
     {
       "path": "onboarding.js",
-      "sha256": "379ef386d5c49d0e6caf1bba00154fec4ffb678418839fb1a3db5b32eac77b19"
+      "sha256": "e8d942a7afeb48cadf2c8f91abc9f33160cbc42a34c3be2d8b6c8f5a6506f90b"
     },
     {
       "path": "location-map.js",
-      "sha256": "0d639df250838924930e52441369e42b8b93402f91408963e496cc5a944b71e8"
+      "sha256": "c71d58b7249a14c8cf927472078b4522c0d1b816f8a281b816e3ddbceca0d5e4"
     },
     {
       "path": "map-config.local.js",
@@ -831,7 +831,7 @@
     },
     {
       "path": "tests/next-week-demo.cjs",
-      "sha256": "7dbd5cccca519245f31d0f11da7d5f59b36b7609f488552bc1624b0a364b4b1c"
+      "sha256": "844983f75d2d7fce79a3f1070c54c8302d2bc539c50d166a003c6744cd43ff44"
     },
     {
       "path": "tests/summary-map.cjs",
@@ -959,7 +959,7 @@
     },
     {
       "path": "tests/vehicle-registration.cjs",
-      "sha256": "c61f2301f863b9b21826c1f20f277d57b45c8870c0deb45d13b64479d4c50d04"
+      "sha256": "40f0eb6ac2dfdce60614f1b618a3ec45ea91e51e7e6582523f7dd25df764b141"
     }
   ]
 }

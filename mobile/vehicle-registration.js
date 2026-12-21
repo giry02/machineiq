@@ -26,13 +26,15 @@
     return model+'-'+(nameplate?'0'+tail:tail);
   }
   const valid=value=>/^[A-Z0-9][A-Z0-9_-]{2,63}$/.test(normalize(value));
-  // WEB vehicle registration uses decimal km, rounded to one whole metre on submit.
-  function initialDistanceMeters(value){
+  // WEB vehicle registration stores decimal km/H as whole metres/seconds.
+  function initialMetricValue(value,multiplier){
     const text=String(value??'').trim();
     if(!/^\d+(?:\.\d+)?$/.test(text))return null;
-    const meters=Math.round(Number(text)*1000);
-    return Number.isSafeInteger(meters)&&meters>=0?meters:null;
+    const total=Math.round(Number(text)*multiplier);
+    return Number.isSafeInteger(total)&&total>=0?total:null;
   }
+  const initialDistanceMeters=value=>initialMetricValue(value,1000);
+  const initialTimeSeconds=value=>initialMetricValue(value,3600);
   const notFoundMessage='등록 가능한 차량 정보를 찾을 수 없습니다. 일련번호를 다시 확인해 주세요. 현재 지원하지 않는 기종은 추후 지원될 예정입니다.';
   const failure=(code,error,field='vehicle')=>({code,error,field});
   // Vue handoff: preserve strict validation. Replace this fixture catalog with
@@ -73,17 +75,18 @@
   }
   const dateText=date=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(date);
   let requestSequence=0;
-  function createRequestRecord(result,role,distanceKm='0'){
+  function createRequestRecord(result,role,distanceKm='0',timeHours='0'){
     if(role!=='customer_owner'||!result||result.error||typeof result.vehicle!=='string'||!result.vehicle.trim()||!result.model||!result.dealer)return null;
     const equipmentNumber=normalize(result.equipmentNumber??normalizeEquipmentNumber(result.vehicle));
     if(!valid(equipmentNumber))return null;
     const cumulativeDistance=initialDistanceMeters(distanceKm);if(cumulativeDistance===null)return null;
-    return {vehicle:equipmentNumber,equipmentNumber,model:result.model,dealer:result.dealer,...(result.dealerId?{dealerId:result.dealerId}:{}),...matchedTerminal(result),cumulativeDistance,id:'local-request-'+Date.now()+'-'+(++requestSequence),role,status:'REQ',requestedBy:'고객 대표',registeredAt:dateText(new Date()),processedAt:'',processedBy:'',company:'(주)세종물류중부지점',reasonType:'',reason:''};
+    const cumulativeTimeVal=initialTimeSeconds(timeHours);if(cumulativeTimeVal===null)return null;
+    return {vehicle:equipmentNumber,equipmentNumber,model:result.model,dealer:result.dealer,...(result.dealerId?{dealerId:result.dealerId}:{}),...matchedTerminal(result),cumulativeDistance,cumulativeTimeVal,id:'local-request-'+Date.now()+'-'+(++requestSequence),role,status:'REQ',requestedBy:'고객 대표',registeredAt:dateText(new Date()),processedAt:'',processedBy:'',company:'(주)세종물류중부지점',reasonType:'',reason:''};
   }
-  if(typeof module==='object'&&module.exports)module.exports={normalize,formatNameplateInput,normalizeEquipmentNumber,initialDistanceMeters,valid,lookup,catalog,preview,createRequestRecord,isDuplicate:duplicate};
+  if(typeof module==='object'&&module.exports)module.exports={normalize,formatNameplateInput,normalizeEquipmentNumber,initialDistanceMeters,initialTimeSeconds,valid,lookup,catalog,preview,createRequestRecord,isDuplicate:duplicate};
   if(!root.document)return;
   const doc=root.document,$=s=>doc.querySelector(s),esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let role='',draft={vehicle:''},result=null,contextKey='',resultOwner='',distanceValue='0',distanceError='';
+  let role='',draft={vehicle:''},result=null,contextKey='',resultOwner='',distanceValue='0',distanceError='',timeValue='0',timeError='';
   const previewRequests=[];
   const identity=()=>{const profile=root.CustomerOnboarding?.current();return profile?'account:'+profile.role+':'+profile.userId:'preview:'+role;};
   const canRequest=()=>{const profile=root.CustomerOnboarding?.current();return role==='customer_owner'&&(!profile||profile.role==='customer_owner');};
@@ -91,11 +94,11 @@
   const active=()=>!!$('#vehicle-registration-form');
   const definition=rows=>'<dl class="detail-definition">'+rows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value||'—')}</dd></div>`).join('')+'</dl>';
   const details=(r,showTerminal=false)=>definition([['차량 일련번호',root.CustomerPrototype?.vehicleNumberText(r.equipmentNumber??r.vehicle)??(r.equipmentNumber??r.vehicle)],...(showTerminal?[['단말기 ID',r.terminalId]]:[]),['기종',r.model],['담당 딜러',r.dealer]]);
-  function resetDistance(){distanceValue='0';distanceError='';}
+  function resetInitialMetrics(){distanceValue='0';distanceError='';timeValue='0';timeError='';}
   function enter(context){
     role=context.role;
     const key=identity();
-    if(contextKey!==key){draft={vehicle:''};result=null;resultOwner='';resetDistance();contextKey=key;}
+    if(contextKey!==key){draft={vehicle:''};result=null;resultOwner='';resetInitialMetrics();contextKey=key;}
   }
   function resultMarkup(){
     if(result?.submitted)return `<section class="detail-card registration-result" tabindex="-1"><h2>신청 접수 완료</h2>${details(result)}<p class="source-note" role="status">신청이 접수되었습니다. 담당 딜러 승인 대기 중입니다.</p></section>`;
@@ -103,7 +106,8 @@
     if(result?.error)return `<section class="detail-card registration-result"><p class="error-note" role="alert">${esc(result.error)}</p></section>`;
     if(!result)return '';
     const distance=`<label class="registration-field registration-distance" for="registration-initial-distance"><strong>최초 누적거리</strong><span class="registration-input-row"><input id="registration-initial-distance" name="initialDistance" type="number" inputmode="decimal" min="0" step="any" value="${esc(distanceValue)}" aria-required="true" aria-describedby="registration-initial-distance-guide registration-initial-distance-error"${distanceError?' aria-invalid="true"':''}><span>km</span></span></label><p id="registration-initial-distance-guide" class="source-note">등록 전까지의 누적거리를 입력해 주세요. 입력한 값은 차량의 누적거리 기준으로 사용됩니다.</p><p id="registration-initial-distance-error" class="error-note" role="status" aria-live="polite"${distanceError?'':' hidden'}>${esc(distanceError)}</p>`;
-    return `<section class="detail-card registration-result" tabindex="-1"><h2>조회 결과</h2>${details(result,true)}${distance}<p class="source-note">다음을 누르면 담당 딜러에게 차량 등록을 신청합니다.</p><button type="button" class="report-primary-action" data-registration-next>다음</button></section>`;
+    const time=`<label class="registration-field registration-time" for="registration-initial-time"><strong>최초 누적시간</strong><span class="registration-input-row"><input id="registration-initial-time" name="initialTime" type="number" inputmode="decimal" min="0" step="any" value="${esc(timeValue)}" aria-required="true" aria-describedby="registration-initial-time-guide registration-initial-time-error"${timeError?' aria-invalid="true"':''}><span>H</span></span></label><p id="registration-initial-time-guide" class="source-note">등록 전까지의 누적시간을 입력해 주세요. 입력한 값은 차량의 누적시간 기준으로 사용됩니다.</p><p id="registration-initial-time-error" class="error-note" role="status" aria-live="polite"${timeError?'':' hidden'}>${esc(timeError)}</p>`;
+    return `<section class="detail-card registration-result" tabindex="-1"><h2>조회 결과</h2>${details(result,true)}${distance}${time}<p class="source-note">다음을 누르면 담당 딜러에게 차량 등록을 신청합니다.</p><button type="button" class="report-primary-action" data-registration-next>다음</button></section>`;
   }
   function refresh(){
     if($('#vehicle-registration-result'))$('#vehicle-registration-result').innerHTML=resultMarkup();
@@ -112,7 +116,7 @@
     if(!active()||!canRequest()||!Object.hasOwn(fields,field))return false;
     // QR values remain identifiers; never interpret a URL, JSON, or executable content.
     if(check&&!String(value??'').trim())return false;
-    draft[field]=String(value??'');result=null;resultOwner='';resetDistance();
+    draft[field]=String(value??'');result=null;resultOwner='';resetInitialMetrics();
     const input=$('#registration-'+field);if(input&&input.value!==draft[field])input.value=draft[field];
     refresh();return true;
   }
@@ -130,6 +134,11 @@
       const feedback=$('#registration-initial-distance-error');if(feedback){feedback.textContent='';feedback.hidden=true;}
       return;
     }
+    if(input.id==='registration-initial-time'&&active()&&canRequest()&&result&&!result.error&&!result.submitted&&resultOwner===identity()){
+      timeValue=input.value;timeError='';input.removeAttribute('aria-invalid');
+      const feedback=$('#registration-initial-time-error');if(feedback){feedback.textContent='';feedback.hidden=true;}
+      return;
+    }
     if(input.form?.id!=='vehicle-registration-form'||!Object.hasOwn(fields,key))return;
     if(e.isComposing){set(key,input.value);return;}
     const raw=input.value,typing=e.inputType==='insertText';
@@ -141,21 +150,21 @@
   doc.addEventListener('submit',e=>{
     if(e.target.id!=='vehicle-registration-form')return;e.preventDefault();
     if(!canRequest()||!active())return;
-    resetDistance();result=preview(draft.vehicle,records());resultOwner=identity();refresh();
+    resetInitialMetrics();result=preview(draft.vehicle,records());resultOwner=identity();refresh();
     if(result.error){$('#registration-'+result.field)?.focus();return;}
     $('.registration-result')?.focus();
   });
   doc.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.registrationScan&&!root.CustomerRegistrationScanner&&active()&&Object.hasOwn(fields,b.dataset.registrationScan)){
-      resetDistance();result={qrNotice:'QR 촬영은 테스트 앱에서 사용할 수 있습니다. HTML 화면에서는 '+fields[b.dataset.registrationScan]+'를 직접 입력해 주세요.'};resultOwner='';refresh();$('#registration-'+b.dataset.registrationScan)?.focus();return;
+      resetInitialMetrics();result={qrNotice:'QR 촬영은 테스트 앱에서 사용할 수 있습니다. HTML 화면에서는 '+fields[b.dataset.registrationScan]+'를 직접 입력해 주세요.'};resultOwner='';refresh();$('#registration-'+b.dataset.registrationScan)?.focus();return;
     }
     if(b.hasAttribute('data-registration-next')&&active()){
       if(!canRequest())return;
       if(!result||result.submitted||result.error||resultOwner!==identity()||result.vehicle!==draft.vehicle.trim())return;
       const refreshed=preview(draft.vehicle,records());
-      if(refreshed.error){result=refreshed;resetDistance();refresh();return;}
-      const distanceInput=$('#registration-initial-distance');if(!distanceInput)return;
+      if(refreshed.error){result=refreshed;resetInitialMetrics();refresh();return;}
+      const distanceInput=$('#registration-initial-distance'),timeInput=$('#registration-initial-time');if(!distanceInput||!timeInput)return;
       distanceValue=distanceInput.value;
       if(initialDistanceMeters(distanceValue)===null){
         distanceError='최초 누적거리는 0 이상의 숫자로 입력해 주세요.';
@@ -163,11 +172,18 @@
         const feedback=$('#registration-initial-distance-error');if(feedback){feedback.textContent=distanceError;feedback.hidden=false;}
         distanceInput.focus();return;
       }
-      const record=createRequestRecord(refreshed,role,distanceValue);if(!record)return;
+      timeValue=timeInput.value;
+      if(initialTimeSeconds(timeValue)===null){
+        timeError='최초 누적시간은 0 이상의 숫자로 입력해 주세요.';
+        timeInput.setAttribute('aria-invalid','true');
+        const feedback=$('#registration-initial-time-error');if(feedback){feedback.textContent=timeError;feedback.hidden=false;}
+        timeInput.focus();return;
+      }
+      const record=createRequestRecord(refreshed,role,distanceValue,timeValue);if(!record)return;
       if(root.CustomerOnboarding?.current()){
-        if(!root.CustomerOnboarding.addRequest?.(record,duplicate)){result=failure('UNAVAILABLE','신청을 저장하지 못했습니다. 저장소 설정을 확인하고 다시 조회해 주세요.');resetDistance();refresh();return;}
+        if(!root.CustomerOnboarding.addRequest?.(record,duplicate)){result=failure('UNAVAILABLE','신청을 저장하지 못했습니다. 저장소 설정을 확인하고 다시 조회해 주세요.');resetInitialMetrics();refresh();return;}
       }else previewRequests.push(record);
-      result={...record,submitted:true};draft={vehicle:''};resetDistance();
+      result={...record,submitted:true};draft={vehicle:''};resetInitialMetrics();
       $('#registration-vehicle').value='';
       refresh();$('.registration-result')?.focus();return;
     }
