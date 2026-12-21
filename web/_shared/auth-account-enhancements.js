@@ -786,13 +786,9 @@
     });
   }
 
-  function renderAccountNotifications(form, role) {
+  function renderAccountNotifications(form) {
     var host = one('.aae-account-form', form);
     if (!host || one('#accountNotificationTitle', host)) return;
-    var owner = role === 'customer_owner';
-    var roleQuery = new URLSearchParams(location.search);
-    roleQuery.set('role', role);
-    var showShock = !owner && MIQCommon.roles.canShowOperationsShock?.(roleQuery) === true;
     var unavailable = '<td class="aae-channel-na">—</td>';
     function toggleCell(name, label, channel) {
       return '<td><input type="checkbox" name="' + name + '" aria-label="' + label + '"' +
@@ -806,19 +802,9 @@
                 <table class="aae-channel-table">
                   <thead><tr><th scope="col">알림 항목</th><th scope="col">SMS</th><th scope="col">Email</th></tr></thead>
                   <tbody>
-                    ${showShock ? `<tr><td>실시간 충격</td><td><input type="checkbox" name="smsRealtimeShock" data-sms-setting aria-label="실시간 충격 SMS"/></td><td class="aae-channel-na">—</td></tr>` : ''}
-                    <tr><td>실시간 차량 에러</td><td><input type="checkbox" name="smsRealtimeVehicleError" data-sms-setting aria-label="실시간 차량 에러 SMS"/></td><td class="aae-channel-na">—</td></tr>
-                    <tr><td>실시간 배터리 경고</td><td><input type="checkbox" name="smsRealtimeBattery" data-sms-setting aria-label="실시간 배터리 경고 SMS"/></td><td class="aae-channel-na">—</td></tr>
-                    ${showShock ? `<tr><td>주간 충격</td><td><input type="checkbox" name="smsWeeklyShock" data-sms-setting aria-label="주간 충격 SMS"/></td><td class="aae-channel-na">—</td></tr>` : ''}
-                    <tr><td>주간 차량 에러</td>
-                      ${owner ? unavailable : toggleCell('smsWeeklyVehicleError', '주간 차량 에러 SMS', 'SMS')}
-                      ${owner ? toggleCell('emailWeeklyVehicleError', '주간 차량 에러 이메일', 'EMAIL') : unavailable}
-                    </tr>
-                    <tr><td>주간 소모품 교체 알림</td>
-                      ${owner ? unavailable : toggleCell('smsWeeklySupply', '주간 소모품 교체 SMS', 'SMS')}
-                      ${owner ? toggleCell('emailWeeklySupply', '주간 소모품 교체 이메일', 'EMAIL') : unavailable}
-                    </tr>
-                    <tr><td>정기 리포트</td>${unavailable}${owner ? unavailable : toggleCell('emailReport', '리포트 수신 동의', 'EMAIL')}</tr>
+                    <tr><td>실시간 차량 에러</td>${toggleCell('smsRealtimeVehicleError', '실시간 차량 에러 SMS', 'SMS')}${unavailable}</tr>
+                    <tr><td>실시간 배터리 경고</td>${toggleCell('smsRealtimeBattery', '실시간 배터리 경고 SMS', 'SMS')}${unavailable}</tr>
+                    <tr><td>정기 리포트</td>${unavailable}${toggleCell('emailReport', '리포트 수신 동의', 'EMAIL')}</tr>
                   </tbody>
                 </table>
                 <span class="aae-help">SMS 알림은 한국 사용자에게만 제공됩니다. 지원 대상이 아니면 해당 열이 비활성화됩니다.</span>
@@ -854,7 +840,7 @@
       languageField.replaceWith(languageField.content);
     }
     var recipients = owner ? renderAccountRecipients(form, korean) : [];
-    if (MIQCommon.roles.isCustomer(role)) renderAccountNotifications(form, role);
+    if (MIQCommon.roles.isCustomer(role)) renderAccountNotifications(form);
     var modal = one('[role="dialog"]', modalLayer);
     var saveButton = one('#accountSave');
     var status = one('#accountStatus');
