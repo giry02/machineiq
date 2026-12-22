@@ -493,36 +493,6 @@ a.lnb__item{display:flex}
 .gnb__sub a.dl::after{content:'삭제';float:right;margin-left:14px;font-size:10px;color:#e03131;border:1px solid #f5c2c2;border-radius:8px;padding:0 6px;line-height:15px;text-decoration:none}
 .gnb__sub a small{font-size:10px;color:#aaa;font-weight:400}
 
-/* ══════════════════ 충격 레벨 3구간 슬라이더 (민감 · 주의 · 경고) ══════════════════
-   _shared/shock-range.js 가 내부 마크업을 생성한다.
-   관리기능 > 그룹(그룹 기본값) · 관리기능 > 차량(차량별 재정의)이 공유한다. */
-.rng{position:relative;margin:40px 16px 16px;user-select:none;touch-action:none}
-.rng__bar{position:relative;height:14px;border-radius:7px;background:#f1f3f5;overflow:hidden}
-.rng__band{position:absolute;top:0;bottom:0}
-.rng__band.ign{background:repeating-linear-gradient(45deg,#e9ecef,#e9ecef 5px,#f4f5f7 5px,#f4f5f7 10px)}
-.rng__band.s3{background:#ffd43b}
-.rng__band.s4{background:#ff922b}
-.rng__band.s5{background:#e03131}
-.rng__h{position:absolute;top:-5px;transform:translateX(-50%);width:24px;height:24px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3);cursor:grab;background:#adb5bd}
-.rng__h.s3{background:#ffd43b}
-.rng__h.s4{background:#ff922b}
-.rng__h.s5{background:#e03131}
-.rng__h:active{cursor:grabbing}
-.rng__h b{position:absolute;left:50%;transform:translateX(-50%);top:-22px;font-size:10px;font-weight:700;color:#666;white-space:nowrap}
-.rng__h i{position:absolute;left:50%;transform:translateX(-50%);top:26px;font-size:11px;font-weight:700;color:#000000;font-style:normal;white-space:nowrap}
-.rng__scale{display:flex;justify-content:space-between;margin-top:46px;font-size:10px;color:#bbb}
-.rng.is-ro{opacity:.5}
-.rng.is-ro .rng__h{cursor:not-allowed}
-/* 구간 요약 칩 */
-.zones{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;margin-top:4px}
-.zone{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--c-line2);border-radius:20px;padding:4px 12px;background:#fff;color:#555}
-.zone i{width:10px;height:10px;border-radius:3px;display:inline-block;flex-shrink:0}
-.zone b{font-weight:700;color:#000000}
-.zone.ign{color:#999;background:#fafbfc}
-.zone.ign i{background:#e9ecef}
-.zone.s3 i{background:#ffd43b}
-.zone.s4 i{background:#ff922b}
-.zone.s5 i{background:#e03131}
 /* 요구사항 반영 공통 조회 대상 — nav.js가 GNB 바로 아래에 주입 */
 .miq-target-selector{background:#fff;border-bottom:1px solid #ddd;color:#000000;position:relative;z-index:90;font-family:inherit}
 .miq-target-selector__row{height:64px;display:flex;align-items:center;gap:12px;padding:0 40px;box-sizing:border-box}

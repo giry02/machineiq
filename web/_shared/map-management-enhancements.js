@@ -390,7 +390,6 @@
       var paths = {
         owned: '../Vehicle%20Summary/vehicle-summary-tobe-3.html',
         fault: '../Service/service-error-tobe.html',
-        shock: '../Shock/shock-tobe.html',
         supply: '../Service/service-supply-tobe.html'
       };
       map.querySelectorAll('[data-map-summary-link]').forEach(function (link) {
@@ -1222,7 +1221,7 @@
       Array.prototype.forEach.call(document.querySelectorAll('.role-gated'), function (node) {
         node.classList.toggle('is-hidden', !canManage);
       });
-      setColumnVisible(table, 7, canManage);
+      setColumnVisible(table, 6, canManage);
       if (!canManage) {
         var assignButton = document.getElementById('tabBtnAssign');
         var assignPane = document.getElementById('tabAssign');
@@ -1244,7 +1243,7 @@
       baseCounts = {};
       Array.prototype.forEach.call(groupRows, function (row) {
         if (row.classList.contains('mm-empty')) return;
-        baseCounts[MIQCommon.view.get(row.children[1],"textContent").trim()] = parseInt(MIQCommon.view.get(row.children[5],"textContent"), 10) || 0;
+        baseCounts[MIQCommon.view.get(row.children[1],"textContent").trim()] = parseInt(MIQCommon.view.get(row.children[4],"textContent"), 10) || 0;
       });
     }
     function groupRowByName(name) {
@@ -1253,23 +1252,21 @@
       })[0] || null;
     }
     function setGroupVehicleCount(row, count) {
-      if (!row || !row.children[5]) return;
-      MIQCommon.view.set(row.children[5],"textContent",count);
-      var editButton = row.querySelector('[data-group-mode="edit"]');
-      if (editButton) editButton.dataset.veh = String(count);
+      if (!row || !row.children[4]) return;
+      MIQCommon.view.set(row.children[4],"textContent",count);
     }
     function renderDeletePreview() {
       if (!deleting) return;
       var modal = document.getElementById('delModal');
       var name = MIQCommon.view.get(deleting.children[1],"textContent").trim();
-      var vehicleCount = parseInt(MIQCommon.view.get(deleting.children[5],"textContent"), 10) || 0;
-      var userCount = parseInt(MIQCommon.view.get(deleting.children[6],"textContent"), 10) || 0;
+      var vehicleCount = parseInt(MIQCommon.view.get(deleting.children[4],"textContent"), 10) || 0;
+      var userCount = parseInt(MIQCommon.view.get(deleting.children[5],"textContent"), 10) || 0;
       var vehicleSelect = document.getElementById('deleteGroupVehicleTarget');
       var userSelect = document.getElementById('deleteGroupUserTarget');
       var vehicleTarget = vehicleSelect.value || '미배정';
       var userTarget = userSelect.value || '전체';
       var vehicleTargetRow = groupRowByName(vehicleTarget);
-      var vehicleTargetCount = vehicleTargetRow ? (parseInt(MIQCommon.view.get(vehicleTargetRow.children[5],"textContent"), 10) || 0) : 0;
+      var vehicleTargetCount = vehicleTargetRow ? (parseInt(MIQCommon.view.get(vehicleTargetRow.children[4],"textContent"), 10) || 0) : 0;
       var totalVehicles = Object.keys(baseCounts).reduce(function (sum, key) { return sum + (baseCounts[key] || 0); }, 0);
       var groupTotal = operatingGroupCount();
       var removed = modal.querySelector('[data-delete-preview="removed"]');
@@ -1308,8 +1305,8 @@
       if (groupUnassigned) MIQCommon.view.set(groupUnassigned,"textContent",unassigned);
       if (groupAssignmentTabCount) {
         MIQCommon.view.set(groupAssignmentTabCount,"textContent",Array.prototype.reduce.call(groupRows, function (sum, row) {
-          if (!row.children[5] || row.classList.contains('mm-empty')) return sum;
-          return sum + (parseInt(MIQCommon.view.get(row.children[5],"textContent"), 10) || 0);
+          if (!row.children[4] || row.classList.contains('mm-empty')) return sum;
+          return sum + (parseInt(MIQCommon.view.get(row.children[4],"textContent"), 10) || 0);
         }, 0));
       }
       var tab = document.querySelector('[data-tab="tabList"]'); if (tab) MIQCommon.view.set(tab,"textContent",'그룹 목록');
@@ -1324,7 +1321,7 @@
         row.classList.toggle('mm-filter-hidden', !pass); if (pass) shown++;
       });
       tbody.replaceChildren.apply(tbody,groupPager.slice(groupRows.filter(function(row){return !row.classList.contains('mm-filter-hidden')})));
-      setColumnVisible(table,7,canManage);
+      setColumnVisible(table,6,canManage);
       if (!shown) addEmpty(tbody, '조회 조건에 해당하는 그룹이 없습니다.');
       refreshLabels(shown);
     }
@@ -1345,7 +1342,7 @@
         }
         deleting = deleteButton.closest('tr');
         var name = MIQCommon.view.get(deleting.children[1],"textContent").trim();
-        var vehicles = MIQCommon.view.get(deleting.children[5],"textContent").trim(), users = MIQCommon.view.get(deleting.children[6],"textContent").trim();
+        var vehicles = MIQCommon.view.get(deleting.children[4],"textContent").trim(), users = MIQCommon.view.get(deleting.children[5],"textContent").trim();
         var modal = document.getElementById('delModal');
         MIQCommon.view.set(modal.querySelector('.modal__title'),"textContent",'그룹 삭제 확인 — ' + name);
         MIQCommon.view.set(modal.querySelector('.warn-box.bad'),"innerHTML",'<b>이 그룹에는 차량 ' + esc(vehicles) + '대 · 사용자 ' + esc(users) + '명이 연결되어 있습니다.</b> 삭제 전 각 항목의 처리 방식을 지정해야 합니다.');
@@ -1377,13 +1374,10 @@
       if (Array.prototype.some.call(groupRows, function (row) { return row !== editingRow && row.children[1] && MIQCommon.view.get(row.children[1],"textContent").trim() === name; })) {
         toast('이미 존재하는 그룹명입니다.', 'danger'); inputs[1].focus(); return;
       }
-      var levels = Array.prototype.map.call(document.querySelectorAll('#grpZones .zone b'), function (node) {
-        var matches = MIQCommon.view.get(node,"textContent").match(/[0-9]+(?:\.[0-9]+)?/g); return matches ? matches[matches.length - 1] : '-';
-      }).slice(0, 3);
       var assignmentChange = null;
       if (pendingMode === 'create') {
         var row = document.createElement('tr');
-        MIQCommon.view.set(row,"innerHTML",'<td>' + esc(inputs[0].value) + '</td><td class="strong">' + esc(name) + '</td><td>' + esc(locationText || '-') + '</td><td>' + esc(timezoneValue) + '</td><td class="c thr-cell">' + esc(levels.join(' / ')) + '</td><td class="r">0</td><td class="r">0</td><td class="c"><button class="btn btn--sm role-gated" data-modal-open="grpModal" data-group-mode="edit" data-shock="' + esc(levels.join(',')) + '" data-veh="0" data-ovr="0">수정</button> <button class="btn btn--sm btn--danger role-gated" data-modal-open="delModal">삭제</button></td>');
+        MIQCommon.view.set(row,"innerHTML",'<td>' + esc(inputs[0].value) + '</td><td class="strong">' + esc(name) + '</td><td>' + esc(locationText || '-') + '</td><td>' + esc(timezoneValue) + '</td><td class="r">0</td><td class="r">0</td><td class="c"><button class="btn btn--sm role-gated" data-modal-open="grpModal" data-group-mode="edit">수정</button> <button class="btn btn--sm btn--danger role-gated" data-modal-open="delModal">삭제</button></td>');
         var unassigned = Array.prototype.filter.call(groupRows, function (tr) { return tr.children[1] && MIQCommon.view.get(tr.children[1],"textContent").trim() === '미배정'; })[0];
         groupRows.splice(unassigned?groupRows.indexOf(unassigned):groupRows.length,0,row);
         tbody.insertBefore(row,unassigned&&unassigned.parentNode===tbody?unassigned:null);
@@ -1395,9 +1389,6 @@
         MIQCommon.view.set(cells[1],"textContent",name);
         MIQCommon.view.set(cells[2],"textContent",locationText || '-');
         MIQCommon.view.set(cells[3],"textContent",timezoneValue);
-        MIQCommon.view.set(cells[4],"textContent",levels.join(' / '));
-        var editButton = editingRow.querySelector('[data-group-mode="edit"]');
-        if (editButton) editButton.dataset.shock = levels.join(',');
         var savedRow = editingRow;
         savedRow.classList.add('just-saved');
         window.setTimeout(function () { savedRow.classList.remove('just-saved'); }, 1600);
@@ -1419,8 +1410,8 @@
         return;
       }
       var name = MIQCommon.view.get(deleting.children[1],"textContent").trim();
-      var vehicleCount = parseInt(MIQCommon.view.get(deleting.children[5],"textContent"), 10) || 0;
-      var userCount = parseInt(MIQCommon.view.get(deleting.children[6],"textContent"), 10) || 0;
+      var vehicleCount = parseInt(MIQCommon.view.get(deleting.children[4],"textContent"), 10) || 0;
+      var userCount = parseInt(MIQCommon.view.get(deleting.children[5],"textContent"), 10) || 0;
       var vehicleTarget = document.getElementById('deleteGroupVehicleTarget').value || '미배정';
       var userTarget = document.getElementById('deleteGroupUserTarget').value || '전체';
       if (operatingGroupCount() <= 1) {
@@ -1432,9 +1423,9 @@
         return;
       }
       var vehicleTargetRow = groupRowByName(vehicleTarget);
-      if (vehicleTargetRow && vehicleTargetRow !== deleting) setGroupVehicleCount(vehicleTargetRow, (parseInt(MIQCommon.view.get(vehicleTargetRow.children[5],"textContent"), 10) || 0) + vehicleCount);
+      if (vehicleTargetRow && vehicleTargetRow !== deleting) setGroupVehicleCount(vehicleTargetRow, (parseInt(MIQCommon.view.get(vehicleTargetRow.children[4],"textContent"), 10) || 0) + vehicleCount);
       var userTargetRow = groupRowByName(userTarget);
-      if (userTargetRow && userTargetRow !== deleting) MIQCommon.view.set(userTargetRow.children[6],"textContent",(parseInt(MIQCommon.view.get(userTargetRow.children[6],"textContent"), 10) || 0) + userCount);
+      if (userTargetRow && userTargetRow !== deleting) MIQCommon.view.set(userTargetRow.children[5],"textContent",(parseInt(MIQCommon.view.get(userTargetRow.children[5],"textContent"), 10) || 0) + userCount);
       groupRows=groupRows.filter(function(row){return row!==deleting});
       deleting.remove(); deleting = null; document.getElementById('delModal').classList.remove('open');
       readCounts();
@@ -1864,8 +1855,7 @@
       setColumnVisible(table, 2, !hideCustomerVehicleFields);
       setColumnVisible(table, 3, !hideCustomerVehicleFields);
       setColumnVisible(table, 9, !hideCustomerVehicleFields);
-      setColumnVisible(table, 10, role === 'customer_owner');
-      setColumnVisible(table, 11, canOpenVehicle);
+      setColumnVisible(table, 10, canOpenVehicle);
       var requestButton = document.getElementById('btnReq');
       if (requestButton) requestButton.classList.toggle('is-hidden', !hasCapability('requestVehicle'));
       var requestTab = document.getElementById('tabBtnReq');
@@ -2030,10 +2020,9 @@
         var vin = (model[1] === '엔진' ? 'FBD' : 'FBA') + String(16 + n % 20) + '_22426' + String(1000 + n).slice(-4);
         var nickname = group === '미배정' ? '미배정 차량 ' + (n - 21) : (n + 7) + '호기 지게차';
         var operatorName = group === '미배정' ? '-' : '사용자' + (n + 7);
-        var shockBadge = group === '미배정' ? '<span class="badge gray">그룹 미배정</span>' : '<span class="badge gray">그룹 기본</span>';
         var tr = document.createElement('tr'); tr.dataset.vin = vin;
         tr.dataset.dealerStaffScope = dealerOwned && dealerSequence % 2 === 0 ? '1' : '0';
-        MIQCommon.view.set(tr,"innerHTML",'<td>' + (dealerOwned ? '밥캣코리아 중부딜러' : '대영중기(주)') + '</td><td>(주)세종물류중부지점</td><td>' + group + '</td><td>' + nickname + '</td><td>' + model[0] + '</td><td><span class="cls-badge ' + model[2] + '">' + model[1] + '</span></td><td class="c">202' + (1 + n % 6) + '</td><td class="strong">' + esc(formatSerial(vin)) + '</td><td>22426' + String(1000 + n).slice(-4) + '</td><td>' + operatorName + '</td><td class="c">' + shockBadge + '</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="' + vin + '" data-model="' + model[0] + '" data-cls="' + model[1] + '" data-year="202' + (1 + n % 6) + '" data-tid="22426' + String(1000 + n).slice(-4) + '" data-group="' + group + '" data-nick="' + nickname + '" data-override="n">수정</button></td>');
+        MIQCommon.view.set(tr,"innerHTML",'<td>' + (dealerOwned ? '밥캣코리아 중부딜러' : '대영중기(주)') + '</td><td>(주)세종물류중부지점</td><td>' + group + '</td><td>' + nickname + '</td><td>' + model[0] + '</td><td><span class="cls-badge ' + model[2] + '">' + model[1] + '</span></td><td class="c">202' + (1 + n % 6) + '</td><td class="strong">' + esc(formatSerial(vin)) + '</td><td>22426' + String(1000 + n).slice(-4) + '</td><td>' + operatorName + '</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="' + vin + '" data-model="' + model[0] + '" data-cls="' + model[1] + '" data-year="202' + (1 + n % 6) + '" data-tid="22426' + String(1000 + n).slice(-4) + '" data-group="' + group + '" data-nick="' + nickname + '">수정</button></td>');
         tbody.appendChild(tr);
       }
       generated += amount;
@@ -2116,11 +2105,6 @@
       if (!record.linkedNew || allRows().some(function(row){return row.dataset.vin===record.vin})) return;
       var linkedGroup = record.linkedGroup || '미배정';
       var linkedNickname = record.linkedNickname || record.model;
-      var linkedOverride = record.shockMode === 'override';
-      var linkedShock = linkedOverride && record.shockValues ? ' data-shock="' + esc(record.shockValues) + '"' : '';
-      var linkedBadge = linkedGroup === '미배정'
-        ? '<span class="badge gray">그룹 미배정</span>'
-        : (linkedOverride ? '<span class="badge pri">재정의</span>' : '<span class="badge gray">그룹 기본</span>');
       var tr = document.createElement('tr');
       tr.dataset.vin = record.vin;
       tr.dataset.approvedNew = '1';
@@ -2128,7 +2112,7 @@
       MIQCommon.view.set(tr,"innerHTML",'<td>' + esc(record.dealer) + '</td><td>' + esc(record.company) + '</td><td>' + esc(linkedGroup) + '</td><td>' + esc(linkedNickname) + '</td>' +
         '<td>' + esc(record.model) + '</td><td>' + classBadge(record.type) + '</td><td class="c">' + esc(record.year) + '</td>' +
         '<td class="strong">' + esc(formatSerial(record.vin)) + '</td><td>' + esc(record.terminal) + '</td><td class="mute">-</td>' +
-        '<td class="c">' + linkedBadge + '</td><td class="c"><button class="btn btn--sm btn--pri" type="button" data-modal-open="vehModal" data-vin="' + esc(record.vin) + '" data-model="' + esc(record.model) + '" data-cls="' + esc(record.type) + '" data-year="' + esc(record.year) + '" data-tid="' + esc(record.terminal) + '" data-group="' + esc(linkedGroup) + '" data-nick="' + esc(linkedNickname) + '" data-override="' + (linkedOverride ? 'y' : 'n') + '"' + linkedShock + '>수정</button></td>');
+        '<td class="c"><button class="btn btn--sm btn--pri" type="button" data-modal-open="vehModal" data-vin="' + esc(record.vin) + '" data-model="' + esc(record.model) + '" data-cls="' + esc(record.type) + '" data-year="' + esc(record.year) + '" data-tid="' + esc(record.terminal) + '" data-group="' + esc(linkedGroup) + '" data-nick="' + esc(linkedNickname) + '">수정</button></td>');
       tr.querySelector('[data-modal-open="vehModal"]').dataset.cumulativeDistance = Number.isSafeInteger(record.cumulativeDistance) && record.cumulativeDistance >= 0 ? record.cumulativeDistance : 0;
       tr.querySelector('[data-modal-open="vehModal"]').dataset.cumulativeTimeVal = Number.isSafeInteger(record.cumulativeTimeVal) && record.cumulativeTimeVal >= 0 ? record.cumulativeTimeVal : 0;
       tbody.insertBefore(tr, tbody.firstChild);
@@ -2447,8 +2431,6 @@
           record.linkedNew = true;
           if (!record.linkedGroup) record.linkedGroup = '미배정';
           if (!record.linkedNickname) record.linkedNickname = record.model;
-          if (!record.shockMode) record.shockMode = 'inherit';
-          if (!record.shockValues) record.shockValues = '';
           appendApprovedVehicle(record);
         }
         processedRecords.push(record);
@@ -2581,8 +2563,6 @@
       if (!record) return;
       record.linkedGroup = detail.group || '미배정';
       record.linkedNickname = detail.nickname || record.model;
-      record.shockMode = detail.shockMode === 'override' ? 'override' : 'inherit';
-      record.shockValues = record.shockMode === 'override' ? (detail.shockValues || '') : '';
       saveRequests();
       applyFilter();
     });

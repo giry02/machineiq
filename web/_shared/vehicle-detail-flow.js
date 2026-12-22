@@ -3,12 +3,6 @@
 
   if (!window.MIQ || !MIQ.FLEET || document.body.dataset.sub !== 'detail') return;
 
-  var showShock = MIQCommon.roles.canShowOperationsShock();
-  document.querySelectorAll('template[data-vehicle-detail-shock]').forEach(function (template) {
-    if (showShock) template.replaceWith(template.content.cloneNode(true));
-    else template.remove();
-  });
-
   var query = new URLSearchParams(location.search);
   var requested = query.get('veh') || query.get('equipmentId');
   var metricFleet = Array.isArray(MIQ.FLEET) ? MIQ.FLEET : [];
@@ -220,7 +214,6 @@
     var observed=MIQObservations.aggregate(vehicle,info.from,period==='d'?info.from:info.to);
     setPeriodMetric('distance', observed.distanceKm === null ? '수집 전' : number(observed.distanceKm) + ' Km');
     setPeriodMetric('running', observed.runningMinutes === null ? '수집 전' : hours(observed.runningMinutes));
-    if (showShock) setPeriodMetric('shock', observed.shockCount === null ? '수집 전' : number(observed.shockCount) + '회');
     var historyCounts = window.MIQSummaryRow ? MIQSummaryRow.historyCounts(window.MIQServiceRecords, vehicle, [info.from, info.to]) : { repair: null, fault: null };
     setPeriodMetric('repair', historyCounts.repair === null ? '미제공' : number(historyCounts.repair));
     setPeriodMetric('fault', historyCounts.fault === null ? '미제공' : number(historyCounts.fault));
@@ -236,7 +229,6 @@
     if (back) MIQCommon.view.set(back,"textContent",'‹ 이전 목록');
     if (back) back.href = MIQCommon.navigation.listReturnHref(query.get('returnTo'),
       '../Vehicle%20Summary/vehicle-summary-tobe-3.html?' + summaryParams.toString(), document.body.dataset.managementRole, location.href);
-    if (showShock) setLink(periodMetric('shock'), '../Shock/shock-tobe.html', { origin: 'vehicle-detail', vehicleDetailQuery: queryString() });
     setLink(periodMetric('repair'), '../Service/service-maintenance-tobe.html');
     setLink(periodMetric('fault'), '../Service/service-error-tobe.html');
 

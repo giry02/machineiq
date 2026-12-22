@@ -3,7 +3,6 @@
 
   var option=MIQCommon.view.call(document.body,"getAttribute",['data-summary-option'])||'expand';
   var favoriteSummary=document.body.dataset.favoriteSummary==='true';
-  var showShock=favoriteSummary?MIQCommon.roles.canShowShock():MIQCommon.roles.canShowOperationsShock();
   var favoriteRole=document.body.dataset.managementRole;
   var favoriteReadError=false;
   var summaryFavoriteIds=new Set();
@@ -52,19 +51,19 @@
   var currentMetric=QUERY.get('metric')||'';
   var currentSource=QUERY.get('source')||'';
   var PERIOD_ALIASES={day:'d',daily:'d',week:'w',weekly:'w',month:'m',monthly:'m',custom:'c'};
-  var METRIC_SORT={distance:'km',time:'min',fuel:'fuel',battery:'battery',efficiency:'electricEff',shock:'shock'};
-  var SORT_KEYS=['vin','group','type','cumKm','cumH','km','min','workMin','performance','electricEff','shock','conn','soc','fuel','battery'];
+  var METRIC_SORT={distance:'km',time:'min',fuel:'fuel',battery:'battery',efficiency:'electricEff'};
+  var SORT_KEYS=['vin','group','type','cumKm','cumH','km','min','workMin','performance','electricEff','conn','soc','fuel','battery'];
   var requestedPeriod=PERIOD_ALIASES[QUERY.get('period')]||QUERY.get('period');
   var requestedSort=QUERY.get('sort')||METRIC_SORT[currentMetric];
-  var allowedSort=SORT_KEYS.indexOf(requestedSort)>=0&&(showShock||requestedSort!=='shock');
-  var defaultPrioritySort=showShock?'shock':'vin';
+  var allowedSort=SORT_KEYS.indexOf(requestedSort)>=0;
+  var defaultPrioritySort='vin';
   var requestedVehicle=VEHICLES.filter(function(vehicle){
     return String(vehicle.vin).replace(/[-_]/g,'').toLowerCase()===String(QUERY.get('veh')||'').replace(/[-_]/g,'').toLowerCase()
   })[0]||null;
   var state={
     period:PERIOD[requestedPeriod]?requestedPeriod:'m',
     sortKey:allowedSort?requestedSort:(option==='sort'?defaultPrioritySort:null),
-    sortDir:QUERY.get('dir')==='desc'?-1:(QUERY.get('dir')==='asc'?1:(option==='sort'&&showShock?-1:1)),
+    sortDir:QUERY.get('dir')==='desc'?-1:1,
     sel:null,
     expanded:{}
   };
@@ -110,7 +109,7 @@
     var range=PERIOD[state.period].range;
     var raw=MIQObservations.aggregate(vehicle,range[0],state.period==='d'?range[0]:range[1]);
     return {km:raw.distanceKm,min:raw.runningMinutes,workMin:raw.workMinutes,idleMin:raw.idleMinutes,
-      eff:raw.efficiency,operatingEff:raw.efficiency,shock:raw.shockCount,fc:raw.fuelRate,bc:raw.batteryRate};
+      eff:raw.efficiency,operatingEff:raw.efficiency,fc:raw.fuelRate,bc:raw.batteryRate};
   }
   function periodTimes(value){return {running:value.min,working:value.workMin,idle:value.idleMin};}
   function filtered(){
@@ -195,7 +194,7 @@
   function summaryData(rows){
     var range=PERIOD[state.period].range,raw=MIQObservations.aggregate(rows,range[0],state.period==='d'?range[0]:range[1]);
     var counts={};TYPES.forEach(function(type){counts[type]=rows.filter(function(v){return v.type===type;}).length;});
-    return {count:rows.length,counts:counts,km:raw.distanceKm,min:raw.runningMinutes,shock:raw.shockCount,
+    return {count:rows.length,counts:counts,km:raw.distanceKm,min:raw.runningMinutes,
       efficiencyAvg:raw.efficiency,fuelAvg:raw.fuelRate,batteryAvg:raw.batteryRate};
   }
   function typesText(data){
@@ -210,7 +209,7 @@
       : num(value,decimal)+suffix
   }
 
-  function layoutClass(base){return base+(showShock?'':' '+base+'--without-shock')}
+  function layoutClass(base){return base+' '+base+'--without-shock'}
 
   function renderKpi(rows){
     var data=summaryData(rows);
@@ -219,11 +218,10 @@
       var items=[
         {label:'차량 구성',value:'<strong>'+data.count+'대</strong><small title="'+typesText(data)+'">'+compactTypesText(data)+'</small>'},
         {label:'운영효율',value:valueOrDash(data.efficiencyAvg,'%',1)},
-        {label:'충격 횟수',value:num(data.shock)+'회',alert:data.shock>0,shock:true},
         {label:'기간 이동거리',value:num(data.km)+' Km'},
         {label:'기간 가동시간',value:num(data.min===null?null:data.min/60)+' H'},
       ];
-      MIQCommon.view.set(summaryKpi,"innerHTML",'<div class="'+layoutClass('kpi-strip-a')+'">'+items.filter(function(item){return showShock||!item.shock}).map(function(item){
+      MIQCommon.view.set(summaryKpi,"innerHTML",'<div class="'+layoutClass('kpi-strip-a')+'">'+items.map(function(item){
         return '<div class="kpi-strip-a__item'+(item.alert?' alert':'')+'">'
           +'<span class="kpi-label">'+item.label+'</span>'
           +'<div class="kpi-value">'+item.value+'</div>'
@@ -232,7 +230,6 @@
     }else{
       MIQCommon.view.set(summaryKpi,"innerHTML",'<div class="'+layoutClass('kpi-rail-b')+'">'
         +'<div class="kpi-rail-b__group"><span class="kpi-label">조회 범위</span><div class="kpi-rail-b__values"><strong>'+data.count+'대</strong><span title="'+typesText(data)+'">'+compactTypesText(data)+'</span></div></div>'
-        +(showShock?'<div class="kpi-rail-b__group alert"><span class="kpi-label">확인 우선</span><div class="kpi-rail-b__values"><span>충격 <strong>'+num(data.shock)+'회</strong></span></div></div>':'')
         +'<div class="kpi-rail-b__group"><span class="kpi-label">운영</span><div class="kpi-rail-b__values"><span>효율 <strong>'+valueOrDash(data.efficiencyAvg,'%',1)+'</strong></span></div></div>'
         +'<div class="kpi-rail-b__group"><span class="kpi-label">기간 활동</span><div class="kpi-rail-b__values"><span><strong>'+num(data.km)+'Km</strong></span><span><strong>'+num(data.min/60)+'H</strong></span></div></div>'
         +'</div>')
@@ -253,7 +250,6 @@
       case'workMin':return periodTimes(value).working;
       case'performance':return value.operatingEff;
       case'electricEff':return value.operatingEff;
-      case'shock':return value.shock;
       case'conn':return vehicle.conn?1:0;
       case'soc':return vehicle.soc===null?null:vehicle.soc;
       case'fuel':return value.fc;
@@ -289,7 +285,7 @@
     var labels={
       vin:'차량번호',group:'그룹',type:'분류',cumKm:'누적 이동거리',cumH:'누적 가동시간',
       km:'기간 이동거리',min:'기간 가동시간',workMin:'기간 작업시간',performance:'운영효율',electricEff:'운영효율',
-      shock:'충격 횟수',conn:'통신연결',soc:'배터리 SOC',fuel:'엔진 연료소비',battery:'전동 배터리소비'
+      conn:'통신연결',soc:'배터리 SOC',fuel:'엔진 연료소비',battery:'전동 배터리소비'
     };
     return labels[key]||'기본 순서'
   }
@@ -320,7 +316,6 @@
   function health(vehicle,value){
     if(MIQSummaryRow.connection(vehicle.conn)==='off')return{cls:'danger',text:'통신 확인'};
     if(vehicle.soc!==null&&vehicle.soc<30)return{cls:'warning',text:'SOC 확인'};
-    if(showShock&&value.shock>=5)return{cls:'warning',text:'충격 확인'};
     return{cls:'normal',text:'정상'}
   }
   function detailValues(vehicle,value){
@@ -333,12 +328,11 @@
     var history=MIQSummaryRow.historyCounts(window.MIQServiceRecords,vehicle,PERIOD[state.period].range);
     return [
       ['대기시간',times.idle===null?'—':hm(times.idle)],
-      ['충격횟수',valid(value.shock)?num(value.shock)+'회':'—','shock'],
       ['소모품교체',due===null?'—':num(due)+'개'],
       ['차량 에러',count(sample.activeErrorCount)],
       ['수리이력',count(history.repair)],
       ['고장이력',count(history.fault)]
-    ].filter(function(item){return showShock||item[2]!=='shock'})
+    ]
   }
   function detailPanel(vehicle,value){
     var items=detailValues(vehicle,value);
@@ -420,7 +414,6 @@
         +'<div class="'+layoutClass('priority-card__metrics')+'">'
         +'<div class="priority-field"><span>운영률</span><strong'+(hasNumber(vehicle.operatingRate)?'':' class="na"')+'>'+(hasNumber(vehicle.operatingRate)?num(vehicle.operatingRate,1)+'%':'정보 미제공')+'</strong></div>'
         +'<div class="'+fieldClass(['performance','electricEff'])+'"><span>'+performance.label+'</span><strong>'+performance.value+'</strong></div>'
-        +(showShock?'<div class="'+fieldClass(['shock'])+'"><span>충격 횟수</span><strong>'+num(value.shock)+'회</strong></div>':'')
         +'<div class="'+fieldClass(['km'])+'"><span>기간 이동거리</span><strong>'+num(value.km,value.km<10?1:0)+' Km</strong></div>'
         +'<div class="'+fieldClass(['min'])+'"><span>기간 가동시간</span><strong>'+hm(value.min)+'</strong></div>'
         +'<div class="'+fieldClass(['fuel','battery'])+'"><span>평균 소비량</span><strong>'+consumptionText(vehicle,value)+'</strong></div>'
@@ -472,9 +465,9 @@
     }else{
       var options=[
         ['vin','차량번호'],['group','그룹'],['type','분류'],['cumKm','누적 이동거리'],['cumH','누적 가동시간'],
-        ['km','기간 이동거리'],['min','기간 가동시간'],['electricEff','운영효율'],['shock','충격 횟수'],
+        ['km','기간 이동거리'],['min','기간 가동시간'],['electricEff','운영효율'],
         ['conn','통신연결'],['soc','배터리 SOC'],['fuel','엔진 연료소비'],['battery','전동 배터리소비']
-      ].filter(function(item){return showShock||item[0]!=='shock'});
+      ];
       MIQCommon.view.set(optionToolbar,"innerHTML",'<span class="option-toolbar__count"></span>'
         +'<span class="sort-current">현재 '+sortLabel(state.sortKey)+' · '+(state.sortDir===1?'오름차순':'내림차순')+'</span>'
         +'<div class="option-toolbar__tools">'
@@ -485,7 +478,7 @@
       renderToolbarScope(rows);
       optionToolbar.querySelector('[data-role="sort-key"]').addEventListener('change',function(){
         state.sortKey=this.value;
-        state.sortDir=this.value==='shock'?-1:1;
+        state.sortDir=1;
         render()
       });
       optionToolbar.querySelector('[data-role="sort-dir"]').addEventListener('change',function(){
@@ -494,7 +487,7 @@
       });
       document.getElementById('sortReset').addEventListener('click',function(){
         state.sortKey=defaultPrioritySort;
-        state.sortDir=showShock?-1:1;
+        state.sortDir=1;
         render()
       })
     }

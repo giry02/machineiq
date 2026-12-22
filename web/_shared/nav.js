@@ -10,7 +10,7 @@
      · hidden:true      → 두 변형 모두 GNB 드롭다운에 노출하지 않는 숨은 화면.
                           차량 상세는 운행이력>요약정보에서만 진입.
      · hiddenTobe:true  → 현행 기록은 AS-IS 드롭다운에 남기고 TO-BE 에서만 숨김.
-                          충격·엔진·리튬은 TO-BE 에서 차량 상세의 지표·패널 클릭으로만 진입.
+                          엔진은 TO-BE 에서 차량 상세의 지표·패널 클릭으로만 진입.
      · from:'…'         → 숨은 화면을 보고 있을 때 드롭다운에 표시할 진입 경로 안내.
    제공 인터랙션:
      .period-tabs button / .tabs button[data-tab] / .pill-tabs button
@@ -38,9 +38,7 @@
         { key: 'usage', label: '운행시간', dir: 'Usage Time', tobe: 'usage-time-tobe.html' },
         { key: 'oper', label: '운영효율', dir: 'Operational Efficiency', tobe: 'operational-efficiency-tobe-option-b.html' },
         { key: 'vehicleeff', label: '차량별 효율', dir: 'Operational Efficiency', tobe: 'vehicle-efficiency-tobe.html', tobeOnly: true },
-        /* 충격 · 엔진 · 리튬 = TO-BE 에서는 GNB 에서 감추고 차량 상세에서만 진입
-           (충격 = 충격 횟수 지표 클릭 / 리튬 = 에너지 상세 정보 클릭 / 엔진 = 엔진 상세 정보 클릭) */
-        { key: 'shock', label: '충격', dir: 'Shock', tobe: 'shock-tobe.html' },
+        /* 엔진 정보는 차량 상세에서 진입. */
         { key: 'engine', label: '엔진', dir: 'Engine', tobe: 'engine-tobe.html', hiddenTobe: true, from: '차량 상세' },
         { key: 'lithium', label: '리튬배터리', dir: 'Lithium', tobe: 'lithium-list-tobe.html' }
       ] },
@@ -112,7 +110,6 @@
     history.replaceState(null, '', location.pathname + '?' + INITIAL_QUERY.toString() + location.hash);
   }
   var roleRules = window.MIQCommon.roles;
-  if (VARIANT === 'tobe' && ACT === 'anlz' && ACTSUB === 'shock' && !roleRules.canShowOperationsShock()) return;
   var MANAGEMENT_ROLES = roleRules.list();
   var MANAGEMENT_ROLE_CODES = MANAGEMENT_ROLES.map(function (role) { return role.code; });
   var managementRoleQuery = new URLSearchParams(location.search).get('role');
@@ -138,7 +135,7 @@
   MIQCommon.view.set(accountLabel,"textContent",MANAGEMENT_IDENTITY.account);
   if (VARIANT === 'tobe') {
     MENU.forEach(function(menu){
-      menu.subs=menu.subs.filter(function(sub){return sub.key!=='engine' && (sub.key!=='shock' || roleRules.canShowOperationsShock());});
+      menu.subs=menu.subs.filter(function(sub){return sub.key!=='engine';});
       if(menu.key==='rpt' && roleRules.isCustomer(MANAGEMENT_ROLE))menu.subs.forEach(function(sub){
         sub.label=sub.label.replace(/업체/g,'그룹');
         if(MANAGEMENT_ROLE==='customer_staff')sub.label=sub.label.replace('그룹별 비교','내 그룹 현황');
@@ -343,7 +340,7 @@
     return BASE + enc(dir) + '/' + file;
   }
 
-  var ANALYSIS_CHILD_PAGES = { detail: true, shock: true, engine: true, lithium: true };
+  var ANALYSIS_CHILD_PAGES = { detail: true, engine: true, lithium: true };
 
   function contextualParams(target, destinationSubKey) {
     var params = new URLSearchParams(location.search);
@@ -520,7 +517,7 @@
         if (accountModalLoading) return;
         accountModalLoading = true;
         var component = document.createElement('script');
-        component.src = BASE + '_shared/account-modal-component.js?v=270691a0e575';
+        component.src = BASE + '_shared/account-modal-component.js?v=bd5d0cb8dc55';
         component.dataset.base = BASE;
         component.addEventListener('load', function () {
           accountModalLoading = false;
@@ -645,7 +642,6 @@
        데이터의 기준이 불명확해지므로 해당 화면에서만 선택값을 고정한다. */
     var scopedVehicleByPage = {
       detail: 'FBA32_224250271',
-      shock: 'FBA32_224250271',
       engine: 'FBD25_113920044',
       lithium: 'FBA32_224250271'
     };
@@ -1890,11 +1886,11 @@
   }
 
   function enhanceAnalysisReturnLink() {
-    var analysisChild = { shock: true, engine: true, lithium: true };
+    var analysisChild = { engine: true, lithium: true };
     if (VARIANT !== 'tobe' || ACT !== 'anlz' || !analysisChild[ACTSUB]) return;
     var main = document.querySelector('.main');
     if (!main || main.querySelector('.miq-analysis-return')) return;
-    var fromVehicleDetail = (ACTSUB === 'shock' || ACTSUB === 'lithium') && INITIAL_QUERY.get('origin') === 'vehicle-detail';
+    var fromVehicleDetail = ACTSUB === 'lithium' && INITIAL_QUERY.get('origin') === 'vehicle-detail';
     var lithiumDetail = ACTSUB === 'lithium' && MIQCommon.view.call(body,"getAttribute",['data-lithium-list']) !== 'true';
     /* 목록과 제목 옆 범위 표시가 있는 집계 화면에는 빈 상세 복귀 행을 만들지 않는다. */
     if (MIQCommon.view.call(body,"getAttribute",['data-lithium-list']) === 'true' || (!fromVehicleDetail && !lithiumDetail && main.querySelector('[data-miq-scope-placement="title"]'))) return;
@@ -2028,8 +2024,7 @@
           ['summary', '요약정보']
         ].concat([
           ['usage', VARIANT === 'tobe' ? '운행시간' : '사용시간'], ['oper', '운영효율']
-        ]).concat(VARIANT === 'tobe' ? [['vehicleeff', '차량별 효율'], ['shock', '충격'], ['lithium', '리튬배터리']] : [])
-          .filter(function (item) { return item[0] !== 'shock' || roleRules.canShowOperationsShock(); })
+        ]).concat(VARIANT === 'tobe' ? [['vehicleeff', '차량별 효율'], ['lithium', '리튬배터리']] : [])
       },
       srvc: {
         title: '서비스',
@@ -2081,7 +2076,7 @@
       if (ACT === 'mgmt' && !roleRules.isCustomer(MANAGEMENT_ROLE)) {
         roleAwareItems = roleAwareItems.filter(function (item) { return item[0] !== 'group'; });
       }
-      /* 차량 상세·충격·엔진·배터리는 요약정보에서만 진입하는 숨은 화면이다.
+      /* 차량 상세·엔진·배터리는 요약정보에서만 진입하는 숨은 화면이다.
          LNB에 새 메뉴를 만들지 않고 진입 경로만 유지한다. */
       var activeKey = ACTSUB === 'detail' || ACTSUB === 'engine' ? 'summary' : ACTSUB;
       var menu = MENU.filter(function (m) { return m.key === ACT; })[0];

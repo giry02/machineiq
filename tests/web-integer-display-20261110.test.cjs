@@ -21,7 +21,7 @@ test('WEB 표시만 정수 반올림하고 작은 값·음수·0·미수집을 �
   assert.equal(JSON.stringify(raw), snapshot);
 });
 
-test('기존 대시보드·보조 대시보드는 공통 표시를 사용하고 좌표·임계 설정은 보존한다', () => {
+test('기존 대시보드·보조 대시보드는 공통 표시를 사용하고 좌표는 보존한다', () => {
   for (const file of ['dashboard-two-tab.js', 'dashboard-work-idle-compact.js']) {
     const source = fs.readFileSync(path.join(root, '_shared', file), 'utf8');
     assert.match(source, /function hours\(n\)\{return known\?MIQCommon\.numbers\.integer\(n,true\):'—';\}/);
@@ -30,6 +30,4 @@ test('기존 대시보드·보조 대시보드는 공통 표시를 사용하고 
   const route = fs.readFileSync(path.join(root, '_shared/map-route-preview.js'), 'utf8');
   assert.match(route, /MIQCommon\.numbers\.integer\(p\.speed\)/);
   assert.match(route, /p\.lat\.toFixed\(5\)/);
-  const threshold = fs.readFileSync(path.join(root, '_shared/shock-range.js'), 'utf8');
-  assert.match(threshold, /vals\[i\]\.toFixed\(1\)/);
 });

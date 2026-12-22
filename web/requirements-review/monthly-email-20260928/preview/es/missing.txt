@@ -6,7 +6,6 @@ No hay datos recopilados para este periodo. Los valores ausentes no se muestran 
 Comparación mensual
 Utilización: — (Sin datos) → — (Sin datos) / Cambio — (Sin datos)
 Eficiencia operativa: — (Sin datos) → — (Sin datos) / Cambio — (Sin datos)
-Impactos: — (Sin datos) → — (Sin datos) / Cambio — (Sin datos)
 Consumo de combustible por hora: — (Sin datos) → — (Sin datos) / Cambio — (Sin datos)
 Nivel de carga de la batería: — (Sin datos) → — (Sin datos) / Cambio — (Sin datos)
 Distancia recorrida: — (Sin datos) → — (Sin datos) / Cambio — (Sin datos)
@@ -18,17 +17,12 @@ Fallos de batería: — (Sin datos)
 Tiempo de trabajo: — (Sin datos) / — (Sin datos)
 Tiempo de espera: — (Sin datos) / — (Sin datos)
 Tiempo sin uso: — (Sin datos) / — (Sin datos)
-Sensible · Nivel 3: — (Sin datos)
-Precaución · Nivel 4: — (Sin datos)
-Advertencia · Nivel 5: — (Sin datos)
-Precaución + advertencia: — (Sin datos)
 
 Consumibles pendientes · Datos a: 2026.10.01 09:00 · Asia/Seoul
 
 Las diferencias de tasas se expresan en puntos porcentuales (pp). — indica un valor no disponible o no calculable, distinto de un cero medido.
 El mantenimiento y los fallos son eventos del periodo. Los consumibles son elementos pendientes de sustitución en la fecha de referencia indicada.
 Las proporciones usan la suma del tiempo de trabajo, espera y sin uso. No se muestran si el total es cero o falta la base.
-Sensible, precaución y advertencia son recuentos separados. Precaución + advertencia suma esos dos niveles; el nivel 3 solo no es el total.
 Tras iniciar sesión, cambie la recepción en Mi cuenta → Correo de informes periódicos.
 Datos a: 2026.10.01 09:00 · Asia/Seoul
 Este informe refleja la fecha de referencia indicada. La información del sitio puede cambiar después.

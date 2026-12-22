@@ -154,6 +154,7 @@
 
   function contextParams() {
     var params = new URLSearchParams(location.search);
+    if (params.get('metric') === 'shock') params.delete('metric');
     var company = targetCompanySelect();
     var vehicle = document.querySelector('.miq-target-selector [data-target-vehicle]');
     var selectedCompanies = reportCompanySelects().map(function (select) { return select.value; }).filter(Boolean);

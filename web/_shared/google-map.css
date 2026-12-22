@@ -34,7 +34,6 @@
 .miq-map-count>span>svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .miq-map-count-label{min-width:0;max-width:calc(100% - 32px);text-wrap:balance;text-align:center;hyphens:none}
 .miq-map-count[data-map-summary-link="fault"]>span>svg{color:#992100}
-.miq-map-count[data-map-summary-link="shock"]>span>svg{color:#ff3600}
 .miq-map-count[data-map-summary-link="supply"]>span>svg{color:#0aa656}
 .miq-map-count:hover{border-color:#ff3600;text-decoration:none}
 .miq-map-count:hover>span{color:#d92e00}

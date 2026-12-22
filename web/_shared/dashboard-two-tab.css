@@ -8,7 +8,6 @@
 .dr-preview .dr-panel-heading h2>.dr-icon,.dr-preview .dc-trends-head h2>.dr-icon,.dr-preview .period-heading h2>.dr-icon{width:28px;height:28px;padding:6px;border-radius:8px;background:#fff1eb;color:var(--dc-orange)}
 .dr-preview #dcFleet .dc-head h2>.dr-icon,.dr-preview #dcBattery .dc-head h2>.dr-icon{background:#edf8f3;color:var(--dc-green)}
 .dr-preview #dcAttention .dc-head h2>.dr-icon,.dr-preview #dcToday .dc-head h2>.dr-icon,.dr-preview #dcEfficiency .dc-head h2>.dr-icon,.dr-preview #dcFuel .dc-head h2>.dr-icon,.dr-preview #dcSummary .dc-head h2>.dr-icon{background:#fff1eb;color:var(--dc-orange)}
-.dr-preview #dcShock .dc-head h2>.dr-icon{background:#fff8e9;color:var(--dc-soon)}
 .dr-preview .dc-kpi.is-primary .dr-icon{color:#ff3600}
 .dr-preview .dc-fault-kpi{text-decoration:none}
 .dr-preview .dc-fault-kpi .dr-icon{color:var(--dc-fault)}
@@ -38,7 +37,7 @@
 .dr-grouped-preview .dc-card{border-radius:14px;box-shadow:0 6px 18px #27343f08;transition:box-shadow 160ms ease,border-color 160ms ease}
 .dr-grouped-preview .dc-trends{border-radius:14px}
 .dr-grouped-preview .dc-company-tile{border-radius:12px;box-shadow:0 4px 14px #27343f06}
-/* Fit the existing cards to the shorter Portal presentation without changing the other roles' grid. */
+/* Fit the five monthly trend cards in two balanced rows. */
 .dc-trends-grid-five{grid-template-columns:repeat(6,minmax(0,1fr))}
 .dc-trends-grid-five>.dc-card{grid-column:span 2}
 .dc-trends-grid-five>.dc-card:nth-child(n+4){grid-column:span 3}

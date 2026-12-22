@@ -36,7 +36,7 @@
     var unit = document.getElementById('graphUnit');
     var currentLegend = document.getElementById('historyCurrentLabel');
     var key = 'eff', range = null, vehicle = null, resizeTimer;
-    var METRICS = { eff: { label: '운영효율', unit: '%' }, shock: { label: '충격 횟수', unit: '건' }, hour: { label: '운행시간', unit: 'H' } };
+    var METRICS = { eff: { label: '운영효율', unit: '%' }, hour: { label: '운행시간', unit: 'H' } };
     function normalize(value) { return String(value || '').replace(/[-_]/g, '').toLowerCase(); }
     function readVehicle() {
       var query = new URLSearchParams(root.location.search);
@@ -91,15 +91,13 @@
         step = choices.filter(function (choice) { return choice * 5 >= maximum; })[0] || Math.ceil(maximum / 5);
       }
       maximum = key === 'eff' ? 100 : Math.max(step * 5, Math.ceil(maximum / step) * step);
-      var countAxis = key === 'shock' ? charts.countsAxis(values) : null;
-      if (countAxis) { maximum = countAxis.max; step = countAxis.step; }
       function x(i) { return left + (right - left) * (axis.n === 1 ? .5 : i / (axis.n - 1)); }
       function y(v) { return bottom - v / maximum * (bottom - top); }
       function number(v) { return Math.round(v * 10) / 10; }
       var html = '';
       for (var tick = 0; tick <= Math.round(maximum / step); tick++) {
         var amount = Math.round(tick * step * 100) / 100, yy = number(y(amount));
-        var axisValue = key === 'shock' && document.documentElement.lang !== 'ko' ? amount : amount + metric.unit;
+        var axisValue = amount + metric.unit;
         html += '<line class="grid" x1="' + left + '" y1="' + yy + '" x2="' + right + '" y2="' + yy + '"/>'
           + '<text x="' + (left - 9) + '" y="' + (yy + 4) + '" text-anchor="end">' + axisValue + '</text>';
       }

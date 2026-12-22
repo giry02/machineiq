@@ -42,7 +42,6 @@
     if (/업체|고객명|딜러/.test(label)) return 210;
     if (/주소|경로/.test(label)) return 300;
     if (/설명|제목|English|한국어|日本語/.test(label)) return 230;
-    if (/충격 레벨/.test(label)) return 250;
     if (/사유/.test(label)) return 300;
     if (/Timezone/i.test(label)) return 160;
     if (/그룹|구역명|위치/.test(label)) return 140;

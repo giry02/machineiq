@@ -802,7 +802,6 @@
                 <table class="aae-channel-table">
                   <thead><tr><th scope="col">알림 항목</th><th scope="col">SMS</th><th scope="col">Email</th></tr></thead>
                   <tbody>
-                    <tr><td>실시간 충격</td>${toggleCell('smsRealtimeShock', '실시간 충격 SMS', 'SMS')}${unavailable}</tr>
                     <tr><td>실시간 차량 에러</td>${toggleCell('smsRealtimeVehicleError', '실시간 차량 에러 SMS', 'SMS')}${unavailable}</tr>
                     <tr><td>실시간 배터리 경고</td>${toggleCell('smsRealtimeBattery', '실시간 배터리 경고 SMS', 'SMS')}${unavailable}</tr>
                     <tr><td>정기 리포트</td>${unavailable}${toggleCell('emailReport', '리포트 수신 동의', 'EMAIL')}</tr>

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"/>
-<script src="../_shared/common-logic.js?v=0841fd3d4345&amp;rev=0841fd3d4345"></script>
+<script src="../_shared/common-logic.js?v=aff17c13a4ce&amp;rev=aff17c13a4ce"></script>
 <link rel="stylesheet" href="../_shared/korean-layout.css?v=9e980f3cddea&amp;rev=495db444ef75"/>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -10,7 +10,7 @@
 <script src="../_shared/customer-access.js?v=e12eedbcb072&amp;rev=e12eedbcb072"></script>
 <link rel="icon" type="image/x-icon" href="../_shared/favicon.ico"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap"/>
-<link rel="stylesheet" href="../_shared/mockup.css?v=bed1f0069135&amp;rev=1b84f0f6030b"/>
+<link rel="stylesheet" href="../_shared/mockup.css?v=aa69f3a4a0bf&amp;rev=aa69f3a4a0bf"/>
 <link rel="stylesheet" href="../_shared/list-controls.css?v=62cd35e93b1f"/>
 <link rel="stylesheet" href="../_shared/map-management-enhancements.css?v=04d0c0eb8994&amp;rev=752e0eff1bd2"/>
 <style>
@@ -74,37 +74,6 @@
 .veh-target{display:flex;flex-wrap:wrap;gap:8px 18px;background:#f8fafc;border:1px solid #eceff3;border-radius:6px;padding:11px 14px;font-size:12px;color:#666}
 .veh-target b{color:#000000}
 .veh-readonly-label{margin-left:auto;color:#7a838d;font-weight:600}
-#vehModal.is-readonly .shock-mode-choice{cursor:default}
-#vehModal.is-readonly .shock-mode-choice:hover{border-color:#dfe3e8}
-#vehModal.is-readonly .shock-mode-choice.is-selected:hover{border-color:#ff3600}
-#vehModal.is-readonly .shock-mode-choice:not(.is-selected){opacity:.62}
-.shock-mode-row{align-items:start}
-.shock-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.shock-mode-choice{position:relative;display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:9px;min-height:72px;padding:12px 13px;border:1px solid #dfe3e8;border-radius:7px;background:#fff;box-sizing:border-box;cursor:pointer;transition:border-color .15s,background-color .15s,box-shadow .15s}
-.shock-mode-choice:hover{border-color:#ff9f86}
-.shock-mode-choice.is-selected{border-color:#ff3600;background:#fff7f4;box-shadow:inset 0 0 0 1px #ff3600}
-.shock-mode-choice input{width:16px;height:16px;margin:2px 0 0;accent-color:#ff3600;cursor:pointer}
-.shock-mode-choice__body{display:flex;flex-direction:column;gap:3px;min-width:0;padding-right:42px}
-.shock-mode-choice__body strong{font-size:13px;color:#000000}
-.shock-mode-choice__value{font-size:12px;font-weight:600;color:#4f5965;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shock-mode-choice__body small{font-size:11px;line-height:1.45;color:#7a838d}
-.shock-mode-choice__state{visibility:hidden;position:absolute;top:12px;right:12px;color:#e9360b;font-size:11px;font-weight:700;white-space:nowrap}
-.shock-mode-choice.is-selected .shock-mode-choice__state{visibility:visible}
-.shock-mode-help{display:block;margin-top:7px;font-size:11px;line-height:1.45;color:#6f7780}
-.shock-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:17px 0 0;padding:0 1px}
-.shock-editor-head__title{display:flex;align-items:center;gap:8px;min-width:0}
-.shock-editor-head__title strong{font-size:12px;color:#000000}
-.shock-editor-head__title span{font-size:11px;color:#7a838d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shock-editor-state{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid #d9dde2;border-radius:11px;background:#f7f8f9;color:#6f7780;font-size:10px;font-weight:700;white-space:nowrap}
-.shock-editor-state.is-editable{border-color:#ffb7a6;background:#fff5f2;color:#e9360b}
-#vehModal #vmRng.is-ro{opacity:1}
-#vehModal #vmRng.is-ro .rng__bar{filter:saturate(.55);opacity:.78}
-#vehModal #vmRng.is-ro .rng__h{box-shadow:none}
-.shock-save-summary{margin-top:10px!important;padding:9px 11px!important;border-left:3px solid #ff3600!important;background:#fff7f4!important;color:#525b65!important;line-height:1.5!important}
-.shock-save-summary b{color:#000000}
-.shock-apply-note{display:flex;align-items:flex-start;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid #eceff2;color:#777;font-size:11px;line-height:1.5}
-.shock-apply-note strong{flex:0 0 auto;color:#555}
-@media(max-width:720px){.shock-mode-grid{grid-template-columns:1fr}.shock-mode-choice{min-height:68px}.shock-editor-head__title span{display:none}}
 </style>
 <link rel="stylesheet" href="../_shared/form-controls.css?v=6fda272acdcc&amp;rev=9debe1b59fae"/>
 <link rel="stylesheet" href="../_shared/list-pagination.css?v=0069e48c1009&amp;rev=0069e48c1009">
@@ -118,20 +87,12 @@
 <script defer blocking="render" src="../_shared/list-pagination.js?v=4b500130528b&amp;rev=4b500130528b"></script>
 <script src="../_shared/admin-context.js?v=5e577d4edd33"></script>
 <script defer blocking="render" src="../_shared/management-requests.js?v=11b47b9fa49b&amp;rev=11b47b9fa49b"></script>
-<script defer blocking="render" src="../_shared/nav.js?v=a3ce21d6926d"></script>
+<script defer blocking="render" src="../_shared/nav.js?v=85a22c29b6d9"></script>
 <script defer blocking="render" src="../_shared/management-list-header.js?v=ea72485b53b7&amp;rev=ea72485b53b7"></script>
-<script defer blocking="render" src="../_shared/shock-range.js?v=116d60080401&amp;rev=116d60080401"></script>
 <script type="module" blocking="render">
-/* ══════ 차량 수정 창 : 그룹 · 닉네임 · 충격 레벨(민감/주의/경고) ══════ */
+/* ══════ 차량 수정 창 : 그룹 · 닉네임 · 누적거리 · 누적시간 ══════ */
 (function () {
   'use strict';
-  /* 그룹 기본 임계값 = TB_GROUP.SHOCK3~5 (민감 · 주의 · 경고 시작값) */
-  var GROUP_THR = {
-    '기본그룹': [1.2, 1.8, 2.5],
-    '테스트그룹': [1.0, 1.6, 2.2],
-    '물류1팀': [1.3, 1.9, 2.6]
-  };
-
   var modal = document.getElementById('vehModal');
   var groupSel = document.getElementById('vmGroup');
   var nickInp = document.getElementById('vmNick');
@@ -139,48 +100,12 @@
   var distanceError = document.getElementById('vmDistanceError');
   var timeInp = document.getElementById('vmTime');
   var timeError = document.getElementById('vmTimeError');
-  var modeWrap = document.getElementById('vmMode');
-  var modeHint = document.getElementById('vmModeHint');
   var dialogAction = document.getElementById('vmDialogAction');
   var readOnlyLabel = document.getElementById('vmReadOnlyLabel');
   var cancelButton = document.getElementById('vmCancel');
-  var inheritValue = document.getElementById('vmInheritValue');
-  var overrideValue = document.getElementById('vmOverrideValue');
-  var editorTitle = document.getElementById('vmEditorTitle');
-  var editorSub = document.getElementById('vmEditorSub');
-  var editorState = document.getElementById('vmEditorState');
   var saveButton = document.getElementById('vmSave');
-  var zones = Array.prototype.slice.call(document.querySelectorAll('#vmZones .zone b'));
-  var foot = document.getElementById('vmThrFoot');
   var current = null;                       /* 수정 중인 행의 버튼 */
-  var initialMode = 'inherit';
-  var lastMode = 'inherit';
-  var overrideDraft = GROUP_THR['기본그룹'].slice();
-  var hasOverrideDraft = false;
   var dealerReadOnly = false;
-  var rng = MIQ.shockRange(document.getElementById('vmRng'), {
-    values: GROUP_THR['기본그룹'],
-    onChange: function () {
-      if (mode() === 'override') {
-        overrideDraft = rng.get();
-        hasOverrideDraft = true;
-      }
-      paint();
-    }
-  });
-
-  function mode() {
-    var on = modeWrap.querySelector('input[name="vmShockMode"]:checked');
-    return on ? on.value : 'inherit';
-  }
-  function groupThr() { return (GROUP_THR[groupSel.value] || GROUP_THR['기본그룹']).slice(); }
-  function same(a, b) { return a.every(function (x, i) { return Math.abs(x - b[i]) < 0.001; }); }
-  function formatThr(values) {
-    return values.map(function (x) { return Number(x).toFixed(1); }).join(' / ') + ' g';
-  }
-  function selectedVehicleName() {
-    return current ? current.dataset.model : '선택 차량';
-  }
   function isDealerReadOnly() {
     var role = document.body.dataset.managementRole || new URLSearchParams(window.location.search).get('role') || '';
     return role !== 'customer_owner';
@@ -199,56 +124,8 @@
     nickInp.disabled = dealerReadOnly;
     distanceInp.disabled = dealerReadOnly;
     timeInp.disabled = dealerReadOnly;
-    Array.prototype.forEach.call(modeWrap.querySelectorAll('input[name="vmShockMode"]'), function (input) {
-      input.disabled = dealerReadOnly;
-    });
     saveButton.classList.toggle('is-hidden', dealerReadOnly);
     MIQCommon.view.set(cancelButton,"textContent",dealerReadOnly ? '닫기' : '취소');
-  }
-
-  function paint() {
-    var v = rng.get(), g = groupThr(), inherit = mode() === 'inherit';
-    if (!inherit) {
-      overrideDraft = v.slice();
-      hasOverrideDraft = true;
-    }
-    rng.readonly(inherit || dealerReadOnly);
-    rng.texts().forEach(function (t, i) { if (zones[i]) MIQCommon.view.set(zones[i],"textContent",t); });
-    Array.prototype.forEach.call(modeWrap.querySelectorAll('[data-mode-card]'), function (card) {
-      var selected = card.dataset.modeCard === mode();
-      card.classList.toggle('is-selected', selected);
-      MIQCommon.view.call(card,"setAttribute",['aria-label',MIQCommon.view.get(card.querySelector('strong'),"textContent") + (selected ? ', 선택됨' : '')]);
-    });
-
-    MIQCommon.view.set(inheritValue,"textContent",(groupSel.value === '미배정' ? '시스템 기본' : groupSel.value) + ' · ' + formatThr(g));
-    MIQCommon.view.set(overrideValue,"textContent",selectedVehicleName() + ' · ' + formatThr(hasOverrideDraft ? overrideDraft : g));
-    MIQCommon.view.set(modeHint,"textContent",dealerReadOnly
-      ? '현재 차량에 적용 중인 기준입니다. 고객 직원은 조회만 가능합니다.'
-      : (inherit
-        ? (groupSel.value === '미배정'
-          ? '그룹을 배정하기 전에는 시스템 기본 기준을 사용합니다.'
-          : '그룹 기준은 관리기능 > 그룹에서 변경합니다. 이 화면에서는 보기만 할 수 있습니다.')
-        : '아래 값을 편집하면 이 차량에만 저장되며 그룹 기준보다 우선합니다.'));
-
-    MIQCommon.view.set(editorTitle,"textContent",dealerReadOnly ? '현재 적용 기준' : (inherit ? '그룹 기준 미리보기' : '차량 전용 기준 편집'));
-    MIQCommon.view.set(editorSub,"textContent",inherit
-      ? (groupSel.value === '미배정' ? '시스템 기본 기준입니다.' : groupSel.value + '의 현재 기준입니다.')
-      : groupSel.value + ' 기준 ' + formatThr(g) + '과 비교해 설정합니다.');
-    MIQCommon.view.set(editorState,"textContent",dealerReadOnly || inherit ? '보기 전용' : '편집 가능');
-    editorState.classList.toggle('is-editable', !dealerReadOnly && !inherit);
-    MIQCommon.view.set(saveButton,"textContent",inherit ? '그룹 기준으로 저장' : '차량별 기준으로 저장');
-
-    if (inherit) {
-      var release = initialMode === 'override' ? '기존 차량별 기준을 해제하고 ' : '';
-      MIQCommon.view.set(foot,"innerHTML",'<b>' + (dealerReadOnly ? '현재 적용 기준' : '저장 후 적용 기준') + '</b> · ' + (dealerReadOnly ? '' : release)
-        + (groupSel.value === '미배정' ? '시스템 기본' : groupSel.value) + ' ' + formatThr(g)
-        + (groupSel.value === '미배정' ? '을 사용합니다.' : '을 사용하며, 그룹 기준 변경 시 함께 변경됩니다.'));
-    } else {
-      MIQCommon.view.set(foot,"innerHTML",'<b>' + (dealerReadOnly ? '현재 적용 기준' : '저장 후 적용 기준') + '</b> · ' + selectedVehicleName() + ' 전용 ' + formatThr(v)
-        + (same(v, g)
-          ? ' — 현재 수치는 그룹과 같지만 차량별 기준으로 고정됩니다.'
-          : ' — ' + groupSel.value + ' 기준보다 우선 적용됩니다.'));
-    }
   }
 
   function fill(btn) {
@@ -270,41 +147,12 @@
     MIQCommon.view.set(distanceError, 'textContent', '');
     timeInp.removeAttribute('aria-invalid');
     MIQCommon.view.set(timeError, 'textContent', '');
-    var override = d.override === 'y';
-    initialMode = override ? 'override' : 'inherit';
-    lastMode = initialMode;
-    Array.prototype.forEach.call(modeWrap.querySelectorAll('input[name="vmShockMode"]'), function (input) {
-      input.checked = input.value === initialMode;
-    });
-    overrideDraft = override && d.shock ? d.shock.split(',').map(Number) : groupThr();
-    hasOverrideDraft = override && !!d.shock;
-    rng.set(override ? overrideDraft : groupThr());
-    paint();
   }
 
   /* 행의 수정 버튼 — 모달 열기는 nav.js?v=a3ce21d6926d 의 data-modal-open 공용 로직이 처리 */
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('button[data-modal-open="vehModal"]');
     if (btn) { fill(btn); return; }
-  });
-  modeWrap.addEventListener('change', function (e) {
-    if (!e.target.matches('input[name="vmShockMode"]')) return;
-    var nextMode = e.target.value;
-    if (lastMode === 'override') {
-      overrideDraft = rng.get();
-      hasOverrideDraft = true;
-    }
-    if (nextMode === 'inherit') rng.set(groupThr());
-    else rng.set(hasOverrideDraft ? overrideDraft : groupThr());
-    lastMode = nextMode;
-    paint();
-  });
-  groupSel.addEventListener('change', function () {
-    if (mode() === 'inherit') {
-      rng.set(groupThr());
-      if (!hasOverrideDraft) overrideDraft = groupThr();
-    }
-    paint();
   });
   distanceInp.addEventListener('input', function () {
     distanceInp.removeAttribute('aria-invalid');
@@ -339,29 +187,18 @@
         MIQCommon.view.set(distanceError, 'textContent', '저장하지 못했습니다. 다시 시도해 주세요.');
         return;
       }
-      var v = rng.get();
-      /* 사용자가 명시적으로 차량별 기준을 선택했다면 그룹과 같은 수치여도 재정의로 저장한다. */
-      var override = mode() === 'override';
       MIQCommon.view.set(row.children[2],"textContent",groupSel.value);
       MIQCommon.view.set(row.children[3],"textContent",nickInp.value);
-      MIQCommon.view.set(row.children[10],"innerHTML",groupSel.value === '미배정'
-        ? '<span class="badge gray">그룹 미배정</span>'
-        : (override ? '<span class="badge pri">재정의</span>' : '<span class="badge gray">그룹 기본</span>'));
       current.dataset.group = groupSel.value;
       current.dataset.nick = nickInp.value;
       current.dataset.cumulativeDistance = cumulativeDistance;
       current.dataset.cumulativeTimeVal = cumulativeTimeVal;
-      current.dataset.override = override ? 'y' : 'n';
-      if (override) current.dataset.shock = v.map(function (x) { return x.toFixed(1); }).join(',');
-      else delete current.dataset.shock;
       document.dispatchEvent(new CustomEvent('miq:vehicle-edit', { detail: {
         vin: current.dataset.vin,
         group: groupSel.value,
         nickname: nickInp.value,
         cumulativeDistance: cumulativeDistance,
-        cumulativeTimeVal: cumulativeTimeVal,
-        shockMode: override ? 'override' : 'inherit',
-        shockValues: override ? v.map(function (x) { return x.toFixed(1); }).join(',') : ''
+        cumulativeTimeVal: cumulativeTimeVal
       } }));
       row.classList.add('vin-focus');
       setTimeout(function () { row.classList.remove('vin-focus'); }, 1600);
@@ -384,10 +221,10 @@
   });
 })();
 </script>
-<script defer blocking="render" src="../_shared/table-layout.js?v=d88fed3a3dcf&amp;rev=d88fed3a3dcf"></script>
+<script defer blocking="render" src="../_shared/table-layout.js?v=8690191878a8&amp;rev=8690191878a8"></script>
 <script defer blocking="render" src="../_shared/vehicle-registration.js?v=44a592aacc71&amp;rev=44a592aacc71"></script>
-<script defer blocking="render" src="../_shared/map-management-enhancements.js?v=30125997d4ea&amp;rev=30125997d4ea"></script>
-<script defer blocking="render" src="../_shared/management-table-spacing.js?v=23717cb42428&amp;rev=23717cb42428"></script>
+<script defer blocking="render" src="../_shared/map-management-enhancements.js?v=0026e31aff4a&amp;rev=0026e31aff4a"></script>
+<script defer blocking="render" src="../_shared/management-table-spacing.js?v=b49b68b7be96&amp;rev=b49b68b7be96"></script>
 </head>
 <body class="miq-current-shell" data-current-bootstrap="ready" data-gnb="mgmt" data-sub="vehicle" data-variant="tobe" data-base="../">
 
@@ -422,20 +259,20 @@
       </div>
       <div class="tbl-wrap grid-scroll">
         <table class="tbl miq-management-table">
-          <thead><tr><th>딜러</th><th>고객명</th><th>그룹</th><th>닉네임</th><th>기종</th><th>분류</th><th class="c">연식</th><th data-vehicle-serial>일련번호</th><th>단말기ID</th><th>사용자명</th><th class="c">충격 레벨</th><th class="c" data-mgmt-compact>관리</th></tr></thead>
+          <thead><tr><th>딜러</th><th>고객명</th><th>그룹</th><th>닉네임</th><th>기종</th><th>분류</th><th class="c">연식</th><th data-vehicle-serial>일련번호</th><th>단말기ID</th><th>사용자명</th><th class="c" data-mgmt-compact>관리</th></tr></thead>
           <tbody id="vehBody">
-            <tr data-vin="FBA32_000271"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>기본그룹</td><td>1호기 지게차</td><td>B30S-7</td><td><span class="cls-badge lithium">리튬</span></td><td class="c">2024</td><td class="strong">FBA32-000271</td><td>224250271</td><td>김고객</td><td class="c"><span class="badge gray">그룹 기본</span></td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA32_000271" data-model="B30S-7" data-cls="리튬" data-year="2024" data-tid="224250271" data-group="기본그룹" data-nick="1호기 지게차" data-override="n">수정</button></td></tr>
-            <tr data-vin="FBD25_000044"><td>대영중기(주)</td><td>(주)세종물류중부지점</td><td>기본그룹</td><td>정문 창고용</td><td>D25S-9</td><td><span class="cls-badge engine">엔진</span></td><td class="c">2022</td><td class="strong">FBD25-000044</td><td>113920044</td><td>이고객</td><td class="c"><span class="badge pri">재정의</span></td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBD25_000044" data-model="D25S-9" data-cls="엔진" data-year="2022" data-tid="113920044" data-group="기본그룹" data-nick="정문 창고용" data-override="y" data-shock="1.0,1.5,2.2">수정</button></td></tr>
-            <tr data-vin="FBA18_000094"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>기본그룹</td><td>2호기 지게차</td><td>B18S-7</td><td><span class="cls-badge lead">납산</span></td><td class="c">2023</td><td class="strong">FBA18-000094</td><td>224250094</td><td>박고객</td><td class="c"><span class="badge gray">그룹 기본</span></td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA18_000094" data-model="B18S-7" data-cls="납산" data-year="2023" data-tid="224250094" data-group="기본그룹" data-nick="2호기 지게차" data-override="n">수정</button></td></tr>
-            <tr data-vin="FBA25_000118"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>기본그룹</td><td>야간 교대용</td><td>B25S-7</td><td><span class="cls-badge lithium">리튬</span></td><td class="c">2024</td><td class="strong">FBA25-000118</td><td>224250118</td><td>최고객</td><td class="c"><span class="badge gray">그룹 기본</span></td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA25_000118" data-model="B25S-7" data-cls="리튬" data-year="2024" data-tid="224250118" data-group="기본그룹" data-nick="야간 교대용" data-override="n">수정</button></td></tr>
-            <tr data-vin="FBD30_000071"><td>대영중기(주)</td><td>(주)세종물류중부지점</td><td>기본그룹</td><td>3호기 지게차</td><td>D30S-9</td><td><span class="cls-badge engine">엔진</span></td><td class="c">2021</td><td class="strong">FBD30-000071</td><td>113920071</td><td>정고객</td><td class="c"><span class="badge gray">그룹 기본</span></td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBD30_000071" data-model="D30S-9" data-cls="엔진" data-year="2021" data-tid="113920071" data-group="기본그룹" data-nick="3호기 지게차" data-override="n">수정</button></td></tr>
-            <tr data-vin="FBA20_000203"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>기본그룹</td><td>냉동창고 전용</td><td>B20S-7</td><td><span class="cls-badge lithium">리튬</span></td><td class="c">2025</td><td class="strong">FBA20-000203</td><td>224250203</td><td>한고객</td><td class="c"><span class="badge gray">그룹 기본</span></td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA20_000203" data-model="B20S-7" data-cls="리튬" data-year="2025" data-tid="224250203" data-group="기본그룹" data-nick="냉동창고 전용" data-override="n">수정</button></td></tr>
-            <tr data-vin="FBA16_000311"><td>대영중기(주)</td><td>(주)세종물류중부지점</td><td>테스트그룹</td><td>4호기 지게차</td><td>B16S-7</td><td><span class="cls-badge lead">납산</span></td><td class="c">2022</td><td class="strong">FBA16-000311</td><td>224250311</td><td>윤고객</td><td class="c"><span class="badge gray">그룹 기본</span></td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA16_000311" data-model="B16S-7" data-cls="납산" data-year="2022" data-tid="224250311" data-group="테스트그룹" data-nick="4호기 지게차" data-override="n">수정</button></td></tr>
-            <tr data-vin="FBA25_000012"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>테스트그룹</td><td>테스트 실증용</td><td>B25S-7</td><td><span class="cls-badge lithium">리튬</span></td><td class="c">2025</td><td class="strong">FBA25-000012</td><td>224250012</td><td>서고객</td><td class="c"><span class="badge gray">그룹 기본</span></td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA25_000012" data-model="B25S-7" data-cls="리튬" data-year="2025" data-tid="224250012" data-group="테스트그룹" data-nick="테스트 실증용" data-override="n">수정</button></td></tr>
-            <tr data-vin="FBD18_000156"><td>대영중기(주)</td><td>(주)세종물류중부지점</td><td>테스트그룹</td><td>5호기 지게차</td><td>D18S-9</td><td><span class="cls-badge engine">엔진</span></td><td class="c">2023</td><td class="strong">FBD18-000156</td><td>113920156</td><td>송고객</td><td class="c"><span class="badge gray">그룹 기본</span></td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBD18_000156" data-model="D18S-9" data-cls="엔진" data-year="2023" data-tid="113920156" data-group="테스트그룹" data-nick="5호기 지게차" data-override="n">수정</button></td></tr>
-            <tr data-vin="FBA35_000427"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>물류1팀</td><td>물류1팀 전용</td><td>B35S-7</td><td><span class="cls-badge lithium">리튬</span></td><td class="c">2024</td><td class="strong">FBA35-000427</td><td>224250427</td><td>임고객</td><td class="c"><span class="badge gray">그룹 기본</span></td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA35_000427" data-model="B35S-7" data-cls="리튬" data-year="2024" data-tid="224250427" data-group="물류1팀" data-nick="물류1팀 전용" data-override="n">수정</button></td></tr>
-            <tr data-vin="FBA22_000388"><td>대영중기(주)</td><td>(주)세종물류중부지점</td><td>물류1팀</td><td>6호기 지게차</td><td>B22S-7</td><td><span class="cls-badge lead">납산</span></td><td class="c">2021</td><td class="strong">FBA22-000388</td><td>224250388</td><td>조고객</td><td class="c"><span class="badge pri">재정의</span></td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA22_000388" data-model="B22S-7" data-cls="납산" data-year="2021" data-tid="224250388" data-group="물류1팀" data-nick="6호기 지게차" data-override="y" data-shock="1.4,2.0,2.8">수정</button></td></tr>
-            <tr data-vin="FBD30_000028"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>물류1팀</td><td>7호기 지게차</td><td>D30S-9</td><td><span class="cls-badge engine">엔진</span></td><td class="c">2026</td><td class="strong">FBD30-000028</td><td>113920028</td><td>오고객</td><td class="c"><span class="badge gray">그룹 기본</span></td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBD30_000028" data-model="D30S-9" data-cls="엔진" data-year="2026" data-tid="113920028" data-group="물류1팀" data-nick="7호기 지게차" data-override="n">수정</button></td></tr>
+            <tr data-vin="FBA32_000271"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>기본그룹</td><td>1호기 지게차</td><td>B30S-7</td><td><span class="cls-badge lithium">리튬</span></td><td class="c">2024</td><td class="strong">FBA32-000271</td><td>224250271</td><td>김고객</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA32_000271" data-model="B30S-7" data-cls="리튬" data-year="2024" data-tid="224250271" data-group="기본그룹" data-nick="1호기 지게차">수정</button></td></tr>
+            <tr data-vin="FBD25_000044"><td>대영중기(주)</td><td>(주)세종물류중부지점</td><td>기본그룹</td><td>정문 창고용</td><td>D25S-9</td><td><span class="cls-badge engine">엔진</span></td><td class="c">2022</td><td class="strong">FBD25-000044</td><td>113920044</td><td>이고객</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBD25_000044" data-model="D25S-9" data-cls="엔진" data-year="2022" data-tid="113920044" data-group="기본그룹" data-nick="정문 창고용">수정</button></td></tr>
+            <tr data-vin="FBA18_000094"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>기본그룹</td><td>2호기 지게차</td><td>B18S-7</td><td><span class="cls-badge lead">납산</span></td><td class="c">2023</td><td class="strong">FBA18-000094</td><td>224250094</td><td>박고객</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA18_000094" data-model="B18S-7" data-cls="납산" data-year="2023" data-tid="224250094" data-group="기본그룹" data-nick="2호기 지게차">수정</button></td></tr>
+            <tr data-vin="FBA25_000118"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>기본그룹</td><td>야간 교대용</td><td>B25S-7</td><td><span class="cls-badge lithium">리튬</span></td><td class="c">2024</td><td class="strong">FBA25-000118</td><td>224250118</td><td>최고객</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA25_000118" data-model="B25S-7" data-cls="리튬" data-year="2024" data-tid="224250118" data-group="기본그룹" data-nick="야간 교대용">수정</button></td></tr>
+            <tr data-vin="FBD30_000071"><td>대영중기(주)</td><td>(주)세종물류중부지점</td><td>기본그룹</td><td>3호기 지게차</td><td>D30S-9</td><td><span class="cls-badge engine">엔진</span></td><td class="c">2021</td><td class="strong">FBD30-000071</td><td>113920071</td><td>정고객</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBD30_000071" data-model="D30S-9" data-cls="엔진" data-year="2021" data-tid="113920071" data-group="기본그룹" data-nick="3호기 지게차">수정</button></td></tr>
+            <tr data-vin="FBA20_000203"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>기본그룹</td><td>냉동창고 전용</td><td>B20S-7</td><td><span class="cls-badge lithium">리튬</span></td><td class="c">2025</td><td class="strong">FBA20-000203</td><td>224250203</td><td>한고객</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA20_000203" data-model="B20S-7" data-cls="리튬" data-year="2025" data-tid="224250203" data-group="기본그룹" data-nick="냉동창고 전용">수정</button></td></tr>
+            <tr data-vin="FBA16_000311"><td>대영중기(주)</td><td>(주)세종물류중부지점</td><td>테스트그룹</td><td>4호기 지게차</td><td>B16S-7</td><td><span class="cls-badge lead">납산</span></td><td class="c">2022</td><td class="strong">FBA16-000311</td><td>224250311</td><td>윤고객</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA16_000311" data-model="B16S-7" data-cls="납산" data-year="2022" data-tid="224250311" data-group="테스트그룹" data-nick="4호기 지게차">수정</button></td></tr>
+            <tr data-vin="FBA25_000012"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>테스트그룹</td><td>테스트 실증용</td><td>B25S-7</td><td><span class="cls-badge lithium">리튬</span></td><td class="c">2025</td><td class="strong">FBA25-000012</td><td>224250012</td><td>서고객</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA25_000012" data-model="B25S-7" data-cls="리튬" data-year="2025" data-tid="224250012" data-group="테스트그룹" data-nick="테스트 실증용">수정</button></td></tr>
+            <tr data-vin="FBD18_000156"><td>대영중기(주)</td><td>(주)세종물류중부지점</td><td>테스트그룹</td><td>5호기 지게차</td><td>D18S-9</td><td><span class="cls-badge engine">엔진</span></td><td class="c">2023</td><td class="strong">FBD18-000156</td><td>113920156</td><td>송고객</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBD18_000156" data-model="D18S-9" data-cls="엔진" data-year="2023" data-tid="113920156" data-group="테스트그룹" data-nick="5호기 지게차">수정</button></td></tr>
+            <tr data-vin="FBA35_000427"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>물류1팀</td><td>물류1팀 전용</td><td>B35S-7</td><td><span class="cls-badge lithium">리튬</span></td><td class="c">2024</td><td class="strong">FBA35-000427</td><td>224250427</td><td>임고객</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA35_000427" data-model="B35S-7" data-cls="리튬" data-year="2024" data-tid="224250427" data-group="물류1팀" data-nick="물류1팀 전용">수정</button></td></tr>
+            <tr data-vin="FBA22_000388"><td>대영중기(주)</td><td>(주)세종물류중부지점</td><td>물류1팀</td><td>6호기 지게차</td><td>B22S-7</td><td><span class="cls-badge lead">납산</span></td><td class="c">2021</td><td class="strong">FBA22-000388</td><td>224250388</td><td>조고객</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBA22_000388" data-model="B22S-7" data-cls="납산" data-year="2021" data-tid="224250388" data-group="물류1팀" data-nick="6호기 지게차">수정</button></td></tr>
+            <tr data-vin="FBD30_000028"><td>밥캣코리아 중부딜러</td><td>(주)세종물류중부지점</td><td>물류1팀</td><td>7호기 지게차</td><td>D30S-9</td><td><span class="cls-badge engine">엔진</span></td><td class="c">2026</td><td class="strong">FBD30-000028</td><td>113920028</td><td>오고객</td><td class="c"><button class="btn btn--sm btn--pri" data-modal-open="vehModal" data-vin="FBD30_000028" data-model="D30S-9" data-cls="엔진" data-year="2026" data-tid="113920028" data-group="물류1팀" data-nick="7호기 지게차">수정</button></td></tr>
           </tbody>
         </table>
       </div>
@@ -577,7 +414,7 @@
   </div>
 </div>
 
-<!-- ═══════ 차량 수정 모달 : 그룹 · 닉네임 · 충격 레벨 ═══════ -->
+<!-- ═══════ 차량 수정 모달 : 그룹 · 닉네임 · 누적거리 · 누적시간 ═══════ -->
 <div class="dim" id="vehModal">
   <div class="modal lg" role="dialog" aria-modal="true" aria-labelledby="vehModalTitle">
     <div class="modal__head">
@@ -616,61 +453,10 @@
         </div>
       </div>
 
-      <div class="sub-head" style="margin-top:20px">충격 레벨 설정 <span class="tail">민감 · 주의 · 경고 · 단위 g</span></div>
-      <div class="cas">
-        <div class="cas__row shock-mode-row"><span class="cas__k" id="vmModeLabel">적용 방식</span>
-          <div>
-            <div class="shock-mode-grid" id="vmMode" role="radiogroup" aria-labelledby="vmModeLabel" aria-describedby="vmModeHint">
-              <label class="shock-mode-choice is-selected" data-mode-card="inherit">
-                <input type="radio" name="vmShockMode" value="inherit" checked/>
-                <span class="shock-mode-choice__body">
-                  <strong>그룹 기준 사용</strong>
-                  <span class="shock-mode-choice__value" id="vmInheritValue">기본그룹 · 1.2 / 1.8 / 2.5 g</span>
-                  <small>그룹의 기준이 바뀌면 이 차량에도 함께 반영됩니다.</small>
-                </span>
-                <span class="shock-mode-choice__state" aria-hidden="true">선택됨</span>
-              </label>
-              <label class="shock-mode-choice" data-mode-card="override">
-                <input type="radio" name="vmShockMode" value="override"/>
-                <span class="shock-mode-choice__body">
-                  <strong>이 차량만 별도 설정</strong>
-                  <span class="shock-mode-choice__value" id="vmOverrideValue">B30S-7 · 1.2 / 1.8 / 2.5 g</span>
-                  <small>이 차량에만 저장하며 그룹 기준보다 우선 적용합니다.</small>
-                </span>
-                <span class="shock-mode-choice__state" aria-hidden="true">선택됨</span>
-              </label>
-            </div>
-            <span class="shock-mode-help" id="vmModeHint">그룹 기준은 관리기능 &gt; 그룹에서 변경합니다.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="shock-editor-head">
-        <div class="shock-editor-head__title">
-          <strong id="vmEditorTitle">그룹 기준 미리보기</strong>
-          <span id="vmEditorSub">기본그룹의 현재 기준입니다.</span>
-        </div>
-        <span class="shock-editor-state" id="vmEditorState">보기 전용</span>
-      </div>
-      <div id="vmRng"></div>
-      <div class="zones" id="vmZones">
-        <span class="zone ign"><i></i>미집계 <b>0 ~ 1.2 g</b></span>
-        <span class="zone s3"><i></i>민감 <b>1.2 ~ 1.8 g</b></span>
-        <span class="zone s4"><i></i>주의 <b>1.8 ~ 2.5 g</b></span>
-        <span class="zone s5"><i></i>경고 <b>2.5 g 이상</b></span>
-      </div>
-      <div class="mm-form-status shock-save-summary" id="vmThrFoot" role="status" aria-live="polite">
-        <b>저장 후 적용 기준</b> · 기본그룹 기준 1.2 / 1.8 / 2.5 g
-      </div>
-
-      <div class="shock-apply-note">
-        <strong>반영 안내</strong>
-        <span>저장한 기준은 단말기 동기화 후 적용되며, 이전 충격 이력은 변경되지 않습니다.</span>
-      </div>
     </div>
     <div class="modal__foot">
       <button class="btn" type="button" data-modal-close id="vmCancel">취소</button>
-      <button class="btn btn--pri" type="button" id="vmSave">그룹 기준으로 저장</button>
+      <button class="btn btn--pri" type="button" id="vmSave">저장</button>
     </div>
   </div>
 </div>
@@ -706,7 +492,7 @@
 
       <div id="apAprvBox">
         <div class="mm-modal-notice">
-          승인하면 신청 업체의 <b>미배정 차량</b>으로 연결됩니다. 그룹·닉네임·충격 기준은 승인 후 고객 대표가 설정합니다.
+          승인하면 신청 업체의 <b>미배정 차량</b>으로 연결됩니다. 그룹·닉네임은 승인 후 고객 대표가 설정합니다.
         </div>
       </div>
 

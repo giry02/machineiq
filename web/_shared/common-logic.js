@@ -39,22 +39,9 @@
   function isDealer(role) { return role === 'dealer_owner' || role === 'dealer_staff'; }
   function isCustomer(role) { return role === 'customer_owner' || role === 'customer_staff'; }
   function canUseFavorites(role) { return isDealer(role) || isCustomer(role); }
-  // Portal shock is paused for the prototype. Restore by uncommenting the line below.
-  var portalShowsShock = false;
-  // portalShowsShock = true;
-  // Restore shock in Fleet customer dashboard, operations, reports and vehicle detail.
-  var fleetCustomerShowsShock = false;
-  // fleetCustomerShowsShock = true;
-  function canShowShock(search) {
-    var params = new URLSearchParams(search == null && root.location ? root.location.search : search);
-    return portalShowsShock || resolveRole(params.get('role')) !== 'internal' || params.get('portal') === 'admin';
-  }
-  function canShowOperationsShock(search) {
-    var params = new URLSearchParams(search == null && root.location ? root.location.search : search);
-    var role = resolveRole(params.get('role'));
-    if (isCustomer(role) && params.get('portal') !== 'admin') return fleetCustomerShowsShock;
-    return canShowShock(params);
-  }
+  // Shock is excluded from current WEB screens for every role.
+  function canShowShock() { return false; }
+  function canShowOperationsShock() { return canShowShock(); }
   function roleLabel(role) { return roles[codes.indexOf(resolveRole(role))].label; }
   function targetPolicy(role) {
     var policy = targetPolicies[resolveRole(role)];
