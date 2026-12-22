@@ -1,6 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { roles } = require('../web/_shared/common-logic.js');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const context = { window: {}, Intl };
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../web/_shared/common-logic.js'), 'utf8'), context);
+const { roles } = context.MIQCommon;
 
 test('WEB shock is excluded from every customer, dealer and internal role', () => {
   for (const role of ['customer_owner', 'customer_staff', 'dealer_owner', 'dealer_staff', 'internal']) {
