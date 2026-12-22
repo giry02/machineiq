@@ -58,6 +58,10 @@ body.miq-usage-time .cal__day.is-pending .empty {
   color: var(--metrics-muted);
 }
 
+body.miq-usage-time .cal__day.is-future {
+  cursor: default;
+}
+
 body.miq-usage-time .usage-summary-meta {
   color: var(--metrics-muted);
   font-size: 12px;

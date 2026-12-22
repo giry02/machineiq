@@ -48,13 +48,14 @@
       var query = new URLSearchParams(root.location.search);
       var mode = { day: 'd', daily: 'd', week: 'w', weekly: 'w', month: 'm', monthly: 'm', custom: 'c' }[query.get('period')] || query.get('period') || 'm';
       if (['d', 'w', 'm', 'c'].indexOf(mode) === -1) mode = 'm';
+      var anchor = dates.operationToday(undefined, query.get('timeZone') || query.get('timezone'));
       var from = query.get('from'), to = query.get('to');
       var a = dates.parse(from), b = dates.parse(to);
       if (!a || !b || a > b || dates.dayCount(a, b) > 366) {
-        var fallback = dates.operatingRange(mode === 'c' ? 'm' : mode, dates.yesterday());
+        var fallback = dates.operatingRange(mode === 'c' ? 'm' : mode, anchor);
         from = fallback.from; to = fallback.to;
       }
-      range = { period: mode, from: from, to: mode === 'd' ? from : to };
+      range = dates.limitOperationRange({ period: mode, from: from, to: mode === 'd' ? from : to }, anchor);
     }
     function value(row) { return row[key === 'hour' ? 'hourValue' : key]; }
     function formatted(row) {
@@ -140,7 +141,7 @@
     document.addEventListener('miq:period-change', function (event) {
       var detail = event.detail || {}, mode = detail.period || { D: 'd', W: 'w', M: 'm', C: 'c' }[detail.periodTypeCode];
       if (!mode || !dates.parse(detail.startDate) || !dates.parse(detail.endDate)) return;
-      range = { period: mode, from: detail.startDate, to: mode === 'd' ? detail.startDate : detail.endDate }; draw();
+      readRange(); draw();
     });
     document.addEventListener('miq:target-change', function () { readVehicle(); draw(); });
     root.addEventListener('popstate', function () { readVehicle(); readRange(); draw(); });

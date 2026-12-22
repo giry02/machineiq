@@ -61,8 +61,10 @@
     m: { label: '월', from: '2026-07-01', to: '2026-07-31', factor: 1 },
     c: { label: '설정 기간', from: '2026-05-01', to: '2026-07-31', factor: 3.05 }
   };
-  ['d', 'w', 'm'].forEach(function (mode) {
-    var range = MIQCommon.dates.operatingRange(mode);
+  var dateRules = MIQCommon.dates;
+  function periodAnchor() { return dateRules.operationToday(undefined, query.get('timeZone') || query.get('timezone')); }
+  ['d', 'w', 'm', 'c'].forEach(function (mode) {
+    var range = dateRules.operatingRange(mode === 'c' ? 'm' : mode, periodAnchor());
     periodInfo[mode].from = range.from;
     periodInfo[mode].to = range.to;
   });
@@ -71,23 +73,16 @@
     if (!start || !end) return;
     var days = MIQCommon.dates.dayCount(start, end);
     if (days < 1 || days > 366) return;
-    periodInfo[period].from = from;
-    periodInfo[period].to = to;
-    if (period === 'c') periodInfo.c.factor = days / 30;
+    var range = dateRules.limitOperationRange({ period: period, from: from, to: to }, periodAnchor());
+    periodInfo[period].from = range.from;
+    periodInfo[period].to = range.to;
+    if (period === 'c') periodInfo.c.factor = dateRules.dayCount(dateRules.parse(range.from), dateRules.parse(range.to)) / 30;
   }
   updatePeriodRange(query.get('from'), query.get('to'));
-  if (period === 'c') {
-    var customFrom = query.get('from');
-    var customTo = query.get('to');
-    var customFromDate = new Date((customFrom || '') + 'T00:00:00');
-    var customToDate = new Date((customTo || '') + 'T00:00:00');
-    var customDays = Math.floor((customToDate - customFromDate) / 86400000) + 1;
-    if (/^\d{4}-\d{2}-\d{2}$/.test(customFrom || '') && /^\d{4}-\d{2}-\d{2}$/.test(customTo || '') && customDays > 0 && customDays <= 366) {
-      periodInfo.c.from = customFrom;
-      periodInfo.c.to = customTo;
-      periodInfo.c.factor = customDays / 30;
-    }
-  }
+  query.set('period', period);
+  query.set('from', periodInfo[period].from);
+  query.set('to', periodInfo[period].to);
+  history.replaceState(null, '', location.pathname + '?' + query.toString() + location.hash);
 
   function number(value, digits) {
     return window.MIQCommon.numbers.integer(Number(value || 0)).replace(/\.0+$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -107,7 +102,7 @@
     params.set('companyId', vehicle.companyId || query.get('companyId') || '1933');
     params.set('period', period);
     if (includeVehicle !== false) params.set('veh', vehicle.vin);
-    ['metric', 'sort', 'dir', 'from', 'to', 'source', 'returnTo'].forEach(function (key) {
+    ['metric', 'sort', 'dir', 'from', 'to', 'source', 'returnTo', 'timeZone', 'timezone'].forEach(function (key) {
       if (query.get(key)) params.set(key, query.get(key));
     });
     if (vehicle.group) params.set('group', vehicle.group);
@@ -409,9 +404,9 @@
     period = periods[detail.periodTypeCode] || period;
     query.set('period', period);
     if (detail.startDate && detail.endDate) {
-      query.set('from', detail.startDate);
-      query.set('to', detail.endDate);
       updatePeriodRange(detail.startDate, detail.endDate);
+      query.set('from', periodInfo[period].from);
+      query.set('to', periodInfo[period].to);
     }
     history.replaceState(null, '', location.pathname + '?' + query.toString() + location.hash);
     renderPeriod();

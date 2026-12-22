@@ -101,14 +101,37 @@
   var VARIANT = d.variant === 'asis' ? 'asis' : 'tobe';
   var ACT = d.gnb || '';
   var ACTSUB = d.sub || '';
+  var includeOperationToday = VARIANT === 'tobe' && ACT === 'anlz'
+    && ['summary', 'detail', 'usage', 'oper', 'vehicleeff', 'lithium'].indexOf(ACTSUB) !== -1
+    && d.lithiumList !== 'true';
+  function operationDayAnchor() {
+    return window.MIQCommon.dates.operationToday(undefined, INITIAL_QUERY.get('timeZone') || INITIAL_QUERY.get('timezone'));
+  }
   /* Chart pages expose day/week/month only. Normalize old custom links before page scripts read them. */
+  var normalizedPeriod = false;
   if (d.periodPresets === 'dwm' && /^(c|custom)$/i.test(INITIAL_QUERY.get('period') || '')) {
-    var chartRange = window.MIQCommon.dates.operatingRange('m');
+    var chartRange = window.MIQCommon.dates.operatingRange('m', includeOperationToday ? operationDayAnchor() : undefined);
     INITIAL_QUERY.set('period', 'm');
     INITIAL_QUERY.set('from', chartRange.from);
     INITIAL_QUERY.set('to', chartRange.to);
-    history.replaceState(null, '', location.pathname + '?' + INITIAL_QUERY.toString() + location.hash);
+    normalizedPeriod = true;
   }
+  if (includeOperationToday) {
+    var entryMode = INITIAL_QUERY.get('period') || 'm';
+    var entryAliases = { day: 'd', week: 'w', month: 'm', custom: 'c' };
+    entryMode = entryAliases[entryMode] || entryMode;
+    if (/^[dwmc]$/.test(entryMode)) {
+      var entryRange = { period: entryMode, from: INITIAL_QUERY.get('from'), to: INITIAL_QUERY.get('to') };
+      var boundedEntry = window.MIQCommon.dates.limitOperationRange(entryRange, operationDayAnchor());
+      if (boundedEntry !== entryRange) {
+        INITIAL_QUERY.set('from', boundedEntry.from);
+        INITIAL_QUERY.set('to', boundedEntry.to);
+        normalizedPeriod = true;
+      }
+    }
+  }
+  if (normalizedPeriod) history.replaceState(null, '', location.pathname + '?' + INITIAL_QUERY.toString() + location.hash);
+  if (includeOperationToday) window.MIQ_ENTRY_QUERY = INITIAL_QUERY.toString();
   var roleRules = window.MIQCommon.roles;
   var MANAGEMENT_ROLES = roleRules.list();
   var MANAGEMENT_ROLE_CODES = MANAGEMENT_ROLES.map(function (role) { return role.code; });
@@ -1478,8 +1501,8 @@
       return dateRules.parse(value) || new Date(fallback.getTime());
     }
 
-    function yesterday() {
-      return dateRules.yesterday();
+    function periodAnchor() {
+      return includeOperationToday ? operationDayAnchor() : dateRules.yesterday();
     }
 
     function normalizeMode(value) {
@@ -1598,6 +1621,7 @@
           input.removeAttribute('disabled');
           input.removeAttribute('readonly');
           input.classList.add('is-enabled');
+          if (includeOperationToday) input.max = formatDate(periodAnchor());
         });
       }
 
@@ -1605,8 +1629,8 @@
         mode: activeMode(),
         from: startInput.value,
         to: endInput.value || startInput.value,
-        customFrom: startInput.value,
-        customTo: endInput.value || startInput.value
+        customFrom: includeOperationToday ? '' : startInput.value,
+        customTo: includeOperationToday ? '' : (endInput.value || startInput.value)
       };
 
       function writeRange(mode, from, to) {
@@ -1627,6 +1651,14 @@
         var from = dateRules.parse(startInput.value), to = dateRules.parse(endInput.value);
         var invalid = !from ? startInput : !to ? endInput : from > to ? startInput : null;
         var message = !from || !to ? '조회 시작일과 종료일을 모두 입력해 주세요.' : '조회 시작일은 종료일보다 늦을 수 없습니다.';
+        if (!invalid && includeOperationToday) {
+          var maxDate = formatDate(periodAnchor());
+          startInput.max = endInput.max = maxDate;
+          if (startInput.value > maxDate || endInput.value > maxDate) {
+            invalid = startInput.value > maxDate ? startInput : endInput;
+            message = ''; // Native date range validation uses the input's locale and max.
+          }
+        }
         if (!invalid && state.mode === 'c' && dateRules.dayCount(from, to) > 366) {
           invalid = endInput; message = '사용자설정 기간은 최대 366일까지 조회할 수 있습니다.';
         }
@@ -1661,8 +1693,12 @@
       function selectMode(mode) {
         if (mode === 'c') {
           writeRange('c', state.customFrom || state.from, state.customTo || state.to);
+          if (includeOperationToday) {
+            state.customFrom = state.from;
+            state.customTo = state.to;
+          }
         } else {
-          var rangeValue = presetRange(mode, yesterday());
+          var rangeValue = presetRange(mode, periodAnchor());
           writeRange(mode, rangeValue.from, rangeValue.to);
         }
       }
@@ -1708,13 +1744,16 @@
             state.from = input.value;
             state.to = input.value;
           } else if (mode === 'w') {
-            var changed = parseDate(input.value, yesterday());
+            var changed = parseDate(input.value, periodAnchor());
             var weekRange = dateRules.linkedWeek(changed, input === startInput ? 'start' : 'end');
+            if (includeOperationToday && input.value <= formatDate(periodAnchor())) {
+              weekRange = dateRules.limitOperationRange(Object.assign({ period: 'w' }, weekRange), periodAnchor());
+            }
             state.from = weekRange.from;
             state.to = weekRange.to;
           } else if (mode === 'm') {
-            var monthAnchor = parseDate(input.value, yesterday());
-            var selectedMonth = dateRules.monthRange(monthAnchor, yesterday());
+            var monthAnchor = parseDate(input.value, periodAnchor());
+            var selectedMonth = dateRules.monthRange(monthAnchor, periodAnchor());
             state.from = selectedMonth.from;
             state.to = selectedMonth.to;
           } else {
@@ -1735,6 +1774,9 @@
       });
 
       if (searchButton) {
+        if (includeOperationToday) searchButton.addEventListener('click', function (event) {
+          if (!validateDraft()) { event.preventDefault(); event.stopImmediatePropagation(); }
+        }, true);
         searchButton.addEventListener('click', function () {
           if (!validateDraft()) return;
           restoreState(true);
@@ -1761,15 +1803,17 @@
       var queryFrom = query.get('from');
       var queryTo = query.get('to');
       var hasQueryRange = /^\d{4}-\d{2}-\d{2}$/.test(queryFrom || '') && /^\d{4}-\d{2}-\d{2}$/.test(queryTo || '');
-      if (hasQueryMode && hasQueryRange) {
+      if ((hasQueryMode || includeOperationToday) && hasQueryRange
+          && (!includeOperationToday || (dateRules.parse(queryFrom) && dateRules.parse(queryTo) && queryFrom <= queryTo))) {
         writeRange(initialMode, queryFrom, initialMode === 'd' ? queryFrom : queryTo);
         if (initialMode === 'c') {
           state.customFrom = queryFrom;
           state.customTo = queryTo;
         }
       } else if (initialMode === 'c') {
-        state.customFrom = startInput.value;
-        state.customTo = endInput.value || startInput.value;
+        var initialCustom = includeOperationToday ? presetRange('m', periodAnchor()) : null;
+        state.customFrom = initialCustom ? initialCustom.from : startInput.value;
+        state.customTo = initialCustom ? initialCustom.to : (endInput.value || startInput.value);
         writeRange('c', state.customFrom, state.customTo);
       } else {
         selectMode(initialMode);

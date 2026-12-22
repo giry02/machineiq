@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8"/>
-<script src="../_shared/common-logic.js?v=aff17c13a4ce&amp;rev=aff17c13a4ce"></script>
+<script src="../_shared/common-logic.js?v=e79e55c6b8a3&amp;rev=aff17c13a4ce"></script>
 <link rel="stylesheet" href="../_shared/korean-layout.css?v=9e980f3cddea&amp;rev=495db444ef75"/>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -98,7 +98,7 @@
 <script defer blocking="render" src="../_shared/list-pagination.js?v=4b500130528b&amp;rev=4b500130528b"></script>
 <script defer blocking="render" src="../_shared/fleet.js?v=b0f68e558a52&amp;rev=b0f68e558a52"></script>
 <script src="../_shared/admin-context.js?v=5e577d4edd33"></script>
-<script defer blocking="render" src="../_shared/nav.js?v=85a22c29b6d9"></script>
+<script defer blocking="render" src="../_shared/nav.js?v=9bce81e3aeb5"></script>
 <script defer blocking="render" src="../_shared/lnb-tree.js?v=8d2ee7d078db&amp;rev=8d2ee7d078db"></script>
 <script defer blocking="render" src="../_shared/lithium-list-model.js?v=ad33389c02d5&amp;rev=ad33389c02d5"></script>
 <script type="module" blocking="render">
@@ -146,8 +146,9 @@
 
   /* ── 기간 정의 ── */
   var dateRules=MIQCommon.dates;
+  var latestDate=dateRules.operationToday(undefined, QUERY.get('timeZone') || QUERY.get('timezone'));
   var PERIOD = {};
-  ['d','w','m'].forEach(function(p,i){PERIOD[p]=Object.assign({label:['일','주','월'][i]},dateRules.operatingRange(p));});
+  ['d','w','m'].forEach(function(p,i){PERIOD[p]=Object.assign({label:['일','주','월'][i]},dateRules.operatingRange(p,latestDate));});
   var DAYS = { d: 1, w: 7, m: dateRules.dayCount(dateRules.parse(PERIOD.m.from),dateRules.parse(PERIOD.m.to)) };
 
   /* ══ 데모 데이터 ══════════════════════════════════════════════ */
@@ -268,7 +269,8 @@
   var period = PERIOD_ALIAS[QUERY.get('period')] || QUERY.get('period') || 'd';
   if (!PERIOD[period]) period = 'd';
   if(dateRules.parse(QUERY.get('from'))&&dateRules.parse(QUERY.get('to'))&&QUERY.get('from')<=QUERY.get('to')){
-    PERIOD[period].from=QUERY.get('from');PERIOD[period].to=period==='d'?QUERY.get('from'):QUERY.get('to');
+    var initialRange=dateRules.limitOperationRange({period:period,from:QUERY.get('from'),to:QUERY.get('to')},latestDate);
+    PERIOD[period].from=initialRange.from;PERIOD[period].to=period==='d'?initialRange.from:initialRange.to;
     DAYS[period]=dateRules.dayCount(dateRules.parse(PERIOD[period].from),dateRules.parse(PERIOD[period].to));
   }
 
@@ -457,7 +459,7 @@
     if(!PERIOD[p])return;
     if(from&&to){
       var start=dateRules.parse(from),end=dateRules.parse(to);
-      if(!start||!end||start>end)return;
+      if(!start||!end||start>end||start>latestDate||end>latestDate)return;
       PERIOD[p].from=from;PERIOD[p].to=p==='d'?from:to;
       DAYS[p]=dateRules.dayCount(start,dateRules.parse(PERIOD[p].to));
     }

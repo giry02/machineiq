@@ -8,7 +8,13 @@
   var FLEET = window.MIQ && Array.isArray(MIQ.FLEET_CATALOG) && MIQ.FLEET_CATALOG.length ? MIQ.FLEET_CATALOG : window.MIQ && MIQ.FLEET ? MIQ.FLEET : [];
   var MIN_OPERATING_MINUTES = 30;
   var monthRules = window.MIQUsageMonth;
-  var TODAY = monthRules.today(new Date());
+  var timeZone = QUERY.get('timeZone') || QUERY.get('timezone') || 'Asia/Seoul';
+  function observationWindow() {
+    try { return MIQMeeting.hourlyWindow(new Date(), timeZone); }
+    catch (error) { return MIQMeeting.hourlyWindow(new Date(), 'Asia/Seoul'); }
+  }
+  var asOf = observationWindow();
+  var TODAY = asOf.date;
   var monthInput = document.getElementById('usageMonth');
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var feedback = document.getElementById('metricsFeedback');
@@ -93,6 +99,7 @@
       from: state.from,
       to: state.to
     };
+    if (QUERY.has('timeZone') || QUERY.has('timezone')) values.timeZone = asOf.timeZone;
     Object.keys(extra || {}).forEach(function (key) { values[key] = extra[key]; });
     Object.keys(values).forEach(function (key) {
       var value = values[key];
@@ -111,16 +118,13 @@
     });
   }
 
-  function isUncollected(year, month, day) {
-    return monthRules.status(isoDate(year, month, day), TODAY) !== 'collected';
-  }
-
   function vehicleDay(vehicle, year, month, day) {
-    var date=isoDate(year,month,day),value=MIQObservations.aggregate(vehicle,date,date,TODAY);
+    var date=isoDate(year,month,day),value=MIQObservations.aggregate(vehicle,date,date,asOf);
     return value.known?{vehicle:vehicle,work:value.workMinutes,distance:value.distanceKm}:null;
   }
-  function dayAggregate(year, month, day) {
-    if (isUncollected(year, month, day)) return null;
+  function dayAggregate(year, month, day, includeToday) {
+    var status = monthRules.status(isoDate(year, month, day), TODAY);
+    if (status === 'future' || (status === 'pending' && !includeToday)) return null;
     var rows=state.rows.map(function(vehicle){return vehicleDay(vehicle,year,month,day);}).filter(Boolean);
     if(!rows.length)return null;
     var aggregate={rows:rows,work:0,distance:0,operating:0};
@@ -173,6 +177,7 @@
     var firstWeekday = new Date(state.year, state.month - 1, 1).getDay();
     var lastDay = monthLastDay(state.year, state.month);
     var html = '';
+    var todayAggregate = null;
 
     WEEKDAYS.forEach(function (weekday, index) {
       html += '<div class="cal__dow' + (index === 0 ? ' sun' : index === 6 ? ' sat' : '') + '">' + weekday + '</div>';
@@ -183,12 +188,14 @@
       var weekdayIndex = new Date(state.year, state.month - 1, day).getDay();
       var date = isoDate(state.year, state.month, day);
       var status = monthRules.status(date, TODAY);
-      var aggregate = dayAggregate(state.year, state.month, day);
+      var aggregate = dayAggregate(state.year, state.month, day, true);
+      if (status === 'pending') todayAggregate = aggregate;
+      var clickable = aggregate || status === 'pending';
       var dayClass = weekdayIndex === 0 ? ' sun' : weekdayIndex === 6 ? ' sat' : '';
       var cellClass = 'cal__day';
       if (status !== 'collected') cellClass += ' is-' + status;
       if (date === TODAY) cellClass += ' today';
-      html += '<div class="' + cellClass + '" data-date="' + date + '" data-status="' + status + '"' + (aggregate ? ' data-day="' + day + '" role="button" tabindex="0"' : '') + '>';
+      html += '<div class="' + cellClass + '" data-date="' + date + '" data-status="' + status + '"' + (clickable ? ' data-day="' + day + '" role="button" tabindex="0"' : '') + '>';
       html += '<div class="cal__d' + dayClass + '">' + day + '</div>';
       if (!aggregate) {
         html += '<div class="empty">' + monthRules.label(status) + '</div>';
@@ -212,16 +219,18 @@
       var record = totals.records.filter(function (item) {
         return item.year === state.year && item.month === state.month && item.day === day;
       })[0];
-      if (!record) return;
-      var label = isoDate(state.year, state.month, day) + ', 총 작업시간 ' + formatMinutesText(record.aggregate.work)
-        + ', 총 이동거리 ' + formatDistanceText(record.aggregate.distance) + ', 운영 장비 ' + record.aggregate.operating + '대. 상세 보기';
+      var date = isoDate(state.year, state.month, day);
+      var aggregate = date === TODAY ? todayAggregate : record && record.aggregate;
+      var label = date + ', 총 작업시간 ' + (aggregate ? formatMinutesText(aggregate.work) : '—')
+        + ', 총 이동거리 ' + (aggregate ? formatDistanceText(aggregate.distance) : '—')
+        + ', 운영 장비 ' + (aggregate ? aggregate.operating : '—') + '대. 상세 보기';
       MIQCommon.view.call(cell,"setAttribute",['aria-label',label]);
       MIQCommon.view.call(cell,"setAttribute",['data-chart-tip',label]);
-      cell.addEventListener('click', function () { openDay(day, record.aggregate); });
+      cell.addEventListener('click', function () { openDay(day, aggregate); });
       cell.addEventListener('keydown', function (event) {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          openDay(day, record.aggregate);
+          openDay(day, aggregate);
         }
       });
     });
@@ -262,17 +271,18 @@
     activeDay=day;activeDayAggregate=aggregate;
     var weekday = WEEKDAYS[new Date(state.year, state.month - 1, day).getDay()];
     MIQCommon.view.set(document.getElementById('dayModalTitle'),"textContent",isoDate(state.year, state.month, day) + ' (' + weekday + ') 운행시간 상세');
-    MIQCommon.view.set(document.getElementById('usageDaySummary'),"innerHTML",'<div class="cell"><div class="cell__v">' + formatMinutesHtml(aggregate.work) + '</div><div class="cell__k">총 작업시간</div></div>'
-      + '<div class="cell"><div class="cell__v">' + formatDistanceHtml(aggregate.distance) + '</div><div class="cell__k">총 이동거리</div></div>'
-      + '<div class="cell hl"><div class="cell__v">' + aggregate.operating + '<small>대</small></div><div class="cell__k">운영 장비 수 (30분 이상)</div></div>');
-    MIQCommon.view.set(document.getElementById('usageDayMeta'),"textContent",state.rows.length + '대 중 운영 ' + aggregate.operating + '대 · 작업시간 내림차순');
-    MIQCommon.view.set(document.getElementById('usageDayRows'),"innerHTML",dayPager.slice(aggregate.rows.slice().sort(function (left, right) { return right.work - left.work; }),String(day)).map(function (row) {
+    MIQCommon.view.set(document.getElementById('usageDaySummary'),"innerHTML",'<div class="cell"><div class="cell__v">' + (aggregate ? formatMinutesHtml(aggregate.work) : '—') + '</div><div class="cell__k">총 작업시간</div></div>'
+      + '<div class="cell"><div class="cell__v">' + (aggregate ? formatDistanceHtml(aggregate.distance) : '—') + '</div><div class="cell__k">총 이동거리</div></div>'
+      + '<div class="cell hl"><div class="cell__v">' + (aggregate ? aggregate.operating + '<small>대</small>' : '—') + '</div><div class="cell__k">운영 장비 수 (30분 이상)</div></div>');
+    var rows = aggregate ? aggregate.rows : [];
+    MIQCommon.view.set(document.getElementById('usageDayMeta'),"textContent",rows.length + '대 중 운영 ' + (aggregate ? aggregate.operating : '—') + '대 · 작업시간 내림차순');
+    MIQCommon.view.set(document.getElementById('usageDayRows'),"innerHTML",dayPager.slice(rows.slice().sort(function (left, right) { return right.work - left.work; }),String(day)).map(function (row) {
       var operating = row.work >= MIN_OPERATING_MINUTES;
       return '<tr><td class="strong"><a class="metrics-vehicle-link" href="' + escapeHtml(vehicleDetailHref(row.vehicle, day)) + '">' + escapeHtml(MIQCommon.vehicle.serial(row.vehicle.vin))
         + ' <span class="mute">' + escapeHtml(row.vehicle.model) + '</span></a></td><td>' + escapeHtml(row.vehicle.type) + '</td><td class="mute">' + escapeHtml(row.vehicle.group) + '</td>'
         + '<td class="r ' + (operating ? 'strong' : 'mute') + '">' + formatMinutesText(row.work) + '</td><td class="r ' + (operating ? '' : 'mute') + '">' + formatDistanceText(row.distance) + '</td>'
         + '<td class="c"><span class="usage-status' + (operating ? ' is-operating' : '') + '">' + (operating ? '운영' : '미운영') + '</span></td></tr>';
-    }).join(''));
+    }).join('') || '<tr><td colspan="6" role="status">조회 조건에 해당하는 차량이 없습니다.</td></tr>');
     document.getElementById('dayEfficiencyLink').href = contextualHref('../Operational%20Efficiency/operational-efficiency-tobe-option-b.html', {
       period: 'd',
       from: isoDate(state.year, state.month, day),
@@ -359,7 +369,7 @@
 
   var lastValidDraftMonth = state.from.slice(0, 7);
   function syncDraftMonth() {
-    var currentDate = monthRules.today(new Date());
+    var currentDate = monthRules.today(new Date(), timeZone);
     monthInput.max = currentDate.slice(0, 7);
     if (monthRules.parse(monthInput.value) && !monthRules.selectable(monthInput.value, currentDate)) {
       monthInput.value = lastValidDraftMonth;
@@ -373,7 +383,7 @@
   }
   function shiftDraftMonth(amount) {
     var next = monthRules.shift(monthInput.value, amount);
-    if (!monthRules.selectable(next, monthRules.today(new Date()))) return;
+    if (!monthRules.selectable(next, monthRules.today(new Date(), timeZone))) return;
     monthInput.value = next;
     syncDraftMonth();
   }
@@ -385,13 +395,15 @@
   document.getElementById('usagePrevMonth').addEventListener('click', function () { shiftDraftMonth(-1); });
   document.getElementById('usageNextMonth').addEventListener('click', function () { shiftDraftMonth(1); });
   document.getElementById('usageSearch').addEventListener('click', function () {
-    var currentDate = monthRules.today(new Date());
+    var nextWindow = observationWindow();
+    var currentDate = nextWindow.date;
     if (monthRules.parse(monthInput.value) && !monthRules.selectable(monthInput.value, currentDate)) {
       syncDraftMonth();
       return;
     }
     var range = monthRules.range(monthInput.value);
     if (!range) { setFeedback('조회할 연도와 월을 선택해 주세요.', true); monthInput.focus(); return; }
+    asOf = nextWindow;
     TODAY = currentDate;
     state.from = range.from;
     state.to = range.to;

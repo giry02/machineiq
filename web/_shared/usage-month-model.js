@@ -10,8 +10,15 @@
     if (!match || Number(match[1]) < 1000 || Number(match[2]) < 1 || Number(match[2]) > 12) return null;
     return { year: Number(match[1]), month: Number(match[2]) };
   }
-  function today(now) {
-    var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now || new Date());
+  function today(now, timeZone) {
+    var options = { timeZone: timeZone || 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' };
+    var formatter;
+    try { formatter = new Intl.DateTimeFormat('en-CA', options); }
+    catch (error) {
+      options.timeZone = 'Asia/Seoul';
+      formatter = new Intl.DateTimeFormat('en-CA', options);
+    }
+    var parts = formatter.formatToParts(now || new Date());
     var values = {}; parts.forEach(function (part) { values[part.type] = part.value; });
     return values.year + '-' + values.month + '-' + values.day;
   }

@@ -77,6 +77,19 @@
     return value;
   }
   function yesterday(reference) { return addDays(today(reference), -1); }
+  function operationToday(reference, timeZone) {
+    var instant = reference || new Date();
+    var options = { timeZone: timeZone || 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' };
+    var formatter;
+    try { formatter = new Intl.DateTimeFormat('en-CA', options); }
+    catch (error) {
+      options.timeZone = 'Asia/Seoul';
+      formatter = new Intl.DateTimeFormat('en-CA', options);
+    }
+    var values = {};
+    formatter.formatToParts(instant).forEach(function (part) { values[part.type] = part.value; });
+    return new Date(Number(values.year), Number(values.month) - 1, Number(values.day), 12);
+  }
   function dayCount(from, to) {
     function day(date) { return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()); }
     return Math.round((day(to) - day(from)) / 86400000) + 1;
@@ -86,6 +99,17 @@
     var end = anchor || yesterday();
     var start = mode === 'w' ? addDays(end, -6) : mode === 'm' ? new Date(end.getFullYear(), end.getMonth(), 1, 12) : end;
     return range(start, end);
+  }
+  // A direct link cannot query beyond the selected timezone's current calendar day.
+  function limitOperationRange(value, anchor) {
+    var end = anchor || operationToday();
+    var latest = formatDate(end);
+    var from = parseDate(value && value.from), to = parseDate(value && value.to);
+    if (!from || !to || value.from > value.to) return value;
+    if (value.from > latest || (value.period === 'w' && value.to > latest)) {
+      return Object.assign({}, value, operatingRange(value.period, end));
+    }
+    return value.to > latest ? Object.assign({}, value, { to: latest }) : value;
   }
   function linkedWeek(date, edge) {
     return edge === 'start' ? range(date, addDays(date, 6)) : range(addDays(date, -6), date);
@@ -240,7 +264,7 @@
       hideMaintenanceDetails: isCustomer
     },
     dates: { format: formatDate, parse: parseDate, addDays: addDays, today: today, yesterday: yesterday,
-      dayCount: dayCount, operatingRange: operatingRange, linkedWeek: linkedWeek, monthRange: monthRange, requestRange: requestRange },
+      dayCount: dayCount, operatingRange: operatingRange, operationToday: operationToday, limitOperationRange: limitOperationRange, linkedWeek: linkedWeek, monthRange: monthRange, requestRange: requestRange },
     search: { normalize: normalizeSearch, create: createSearch, bind: bindSearch },
     navigation: { menuHref: menuHref, serviceMenuHref: serviceMenuHref, listReturnHref: listReturnHref, vehicleDetailReturnHref: vehicleDetailReturnHref }
   };

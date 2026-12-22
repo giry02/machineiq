@@ -232,9 +232,8 @@
   function initEfficiency() {
     var vehicleRowsView = MIQCommon.view.call(body,"getAttribute",['data-efficiency-view']) === 'vehicle-rows';
     var dailyRowsView = vehicleRowsView || MIQCommon.view.call(body,"getAttribute",['data-efficiency-view']) === 'daily-rows';
-    var latestDate = new Date();
-    latestDate.setHours(12, 0, 0, 0);
-    latestDate.setDate(latestDate.getDate() - 1);
+    var dateRules = MIQCommon.dates;
+    var latestDate = dateRules.operationToday(undefined, QUERY.get('timeZone') || QUERY.get('timezone'));
     var weekStart = new Date(latestDate.getTime());
     weekStart.setDate(weekStart.getDate() - 6);
     var monthStart = new Date(latestDate.getFullYear(), latestDate.getMonth(), 1, 12, 0, 0, 0);
@@ -251,9 +250,12 @@
       selection: null
     };
     context.period = state.period;
-    if (QUERY.get('from') && QUERY.get('to') && PERIOD[state.period]) {
-      PERIOD[state.period].from = QUERY.get('from');
-      PERIOD[state.period].to = QUERY.get('to');
+    if (parseDate(QUERY.get('from')) && parseDate(QUERY.get('to')) && QUERY.get('from') <= QUERY.get('to') && PERIOD[state.period]) {
+      var initialRange = dateRules.limitOperationRange({
+        period: state.period, from: QUERY.get('from'), to: QUERY.get('to')
+      }, latestDate);
+      PERIOD[state.period].from = initialRange.from;
+      PERIOD[state.period].to = state.period === 'd' ? initialRange.from : initialRange.to;
     }
 
     var fromInput = document.getElementById('dFrom');

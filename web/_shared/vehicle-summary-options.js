@@ -17,10 +17,13 @@
     c:{label:'기간',range:['2026-05-01','2026-07-31']}
   };
   var dateRules=window.MIQCommon.dates;
+  var QUERY=new URLSearchParams(location.search);
+  function periodAnchor(){return favoriteSummary?dateRules.yesterday():dateRules.operationToday(undefined,QUERY.get('timeZone')||QUERY.get('timezone'))}
   ['d','w','m'].forEach(function(mode){
-    var range=dateRules.operatingRange(mode,dateRules.yesterday());
+    var range=dateRules.operatingRange(mode,periodAnchor());
     PERIOD[mode].range=[range.from,range.to]
   });
+  if(!favoriteSummary)PERIOD.c.range=PERIOD.m.range.slice();
   var VEHICLES=Array.isArray(MIQ.FLEET_CATALOG)&&MIQ.FLEET_CATALOG.length?MIQ.FLEET_CATALOG:MIQ.FLEET;
   var summaryPolicy=MIQCommon.roles.targetPolicy(document.body.dataset.managementRole);
   if(['dealer_staff','customer_staff'].indexOf(document.body.dataset.managementRole)>-1){
@@ -45,7 +48,6 @@
   }
   var TYPES=MIQ.TYPES;
   var DETAIL='../Vehicle%20Detail/vehicle-detail-tobe.html';
-  var QUERY=new URLSearchParams(location.search);
   var currentCompanyId=(summaryPolicy.group&&summaryPolicy.companyId)||QUERY.get('companyId')||'all';
   var scopeContext=window.MIQ_TARGET_CONTEXT||null;
   var currentMetric=QUERY.get('metric')||'';
@@ -73,7 +75,11 @@
   var initialToDate=new Date((initialTo||'')+'T00:00:00');
   var initialDays=Math.floor((initialToDate-initialFromDate)/86400000)+1;
   if(/^\d{4}-\d{2}-\d{2}$/.test(initialFrom||'')&&/^\d{4}-\d{2}-\d{2}$/.test(initialTo||'')&&initialDays>0&&initialDays<=366){
-    PERIOD[state.period].range=[initialFrom,initialTo];
+    if(favoriteSummary)PERIOD[state.period].range=[initialFrom,initialTo];
+    else{
+      var range=dateRules.limitOperationRange({period:state.period,from:initialFrom,to:initialTo},periodAnchor());
+      PERIOD[state.period].range=[range.from,range.to];
+    }
   }
   var summaryKpi=document.getElementById('summaryKpi');
   var optionToolbar=document.getElementById('optionToolbar');
@@ -156,6 +162,7 @@
     params.set('role',document.body.dataset.managementRole);
     var listQuery=listQueryParams();
     params.set('returnTo',location.pathname+'?'+listQuery.toString());
+    ['timeZone','timezone'].forEach(function(key){if(listQuery.get(key))params.set(key,listQuery.get(key))});
     params.set('veh',vehicle.vin);
     params.set('companyId',vehicle.companyId||currentCompanyId);
     params.set('period',state.period);
@@ -184,6 +191,11 @@
     var days=Math.floor((toDate-fromDate)/86400000)+1;
     if(days>366){
       MIQCommon.view.set(live,"textContent",'사용자설정 기간은 최대 366일까지 조회할 수 있습니다.');
+      if(inputs[1])inputs[1].focus();
+      return false
+    }
+    if(!favoriteSummary&&to>dateRules.format(periodAnchor())){
+      MIQCommon.view.set(live,"textContent",'조회 종료일은 '+dateRules.format(periodAnchor())+'까지 선택할 수 있습니다.');
       if(inputs[1])inputs[1].focus();
       return false
     }
@@ -556,7 +568,8 @@
     var to=dateRules.parse(detail.endDate);
     if(!from||!to||from>to)return;
     state.period=mode;
-    PERIOD[mode].range=[detail.startDate,detail.endDate];
+    var range=favoriteSummary?{from:detail.startDate,to:detail.endDate}:dateRules.limitOperationRange({period:mode,from:detail.startDate,to:detail.endDate},periodAnchor());
+    PERIOD[mode].range=[range.from,range.to];
     if(mode==='c')PERIOD.c.f=dateRules.dayCount(from,to)/30;
     render();
     MIQCommon.view.set(live,"textContent",PERIOD[state.period].label+' 기준으로 조회했습니다.')
