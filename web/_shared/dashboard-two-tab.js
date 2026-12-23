@@ -57,7 +57,7 @@
   function trendPill(){return pill(state.year+'년 월별','is-year');}
   function card(id,title,width,kind){
     var el=document.createElement('article');el.className='dc-card dc-span-'+width+' '+(kind||'');el.id=id;
-    MIQCommon.view.set(el,"innerHTML",'<header class="dc-head"><h2>'+icon(({dcFleet:'connection',dcAttention:'need',dcLive:'group',dcToday:'efficiency',dcSummary:'summary',dcEfficiency:'efficiency',dcFuel:'fuel',dcBattery:'battery',dcDistance:'distance',dcHours:'time',dcShock:'fault',dcPeriod:'group'})[id])+title+'</h2><span class="dc-card-meta"></span></header><div class="dc-body"></div><footer class="dc-foot"></footer>');return el;
+    MIQCommon.view.set(el,"innerHTML",'<header class="dc-head"><h2>'+icon(({dcFleet:'connection',dcAttention:'need',dcLive:'group',dcToday:'efficiency',dcSummary:'summary',dcEfficiency:'efficiency',dcBattery:'battery',dcDistance:'distance',dcHours:'time',dcShock:'fault',dcPeriod:'group'})[id])+title+'</h2><span class="dc-card-meta"></span></header><div class="dc-body"></div><footer class="dc-foot"></footer>');return el;
   }
   function setHTML(node,html){if(MIQCommon.view.get(node,"innerHTML")!==html){MIQCommon.view.set(node,"innerHTML",html);if(window.MIQDashboardMotion)MIQDashboardMotion.refresh();}}
   function write(el,html,meta,foot){setHTML(q('.dc-body',el),html);setHTML(q('.dc-card-meta',el),meta||'');setHTML(q('.dc-foot',el),foot||'');}
@@ -70,7 +70,7 @@
   function value(v,unit){return '<strong>'+fmt(v)+'</strong><small>'+esc(unit)+'</small>';}
   function icon(key){
     var aliases={eff:'efficiency',dist:'distance',hour:'time',batt:'battery'};key=aliases[key]||key;
-    var paths={time:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',distance:'<path d="M4 17V7h11l5 5v5M7 17h9M15 7v5h5"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',fuel:'<path d="M5 20V4h9v16M3 20h13M7 7h5M14 9h3l3 3v6a1 1 0 0 1-2 0v-4h-4"/>',battery:'<rect x="3" y="7" width="17" height="11" rx="2"/><path d="M20 11h2v3M11 9l-3 5h5l-3 4"/>',fault:'<path d="M12 3L2 21h20L12 3zM12 9v5M12 17v1"/>',need:'<path d="M14 3a6 6 0 0 0-7 8L2 16a3 3 0 0 0 4 4l5-5a6 6 0 0 0 8-7l-4 4-3-3 4-4z"/>'};
+    var paths={time:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',distance:'<path d="M4 17V7h11l5 5v5M7 17h9M15 7v5h5"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',battery:'<rect x="3" y="7" width="17" height="11" rx="2"/><path d="M20 11h2v3M11 9l-3 5h5l-3 4"/>',fault:'<path d="M12 3L2 21h20L12 3zM12 9v5M12 17v1"/>',need:'<path d="M14 3a6 6 0 0 0-7 8L2 16a3 3 0 0 0 4 4l5-5a6 6 0 0 0 8-7l-4 4-3-3 4-4z"/>'};
     Object.assign(paths,{
       efficiency:'<path d="M3 17a9 9 0 1 1 18 0M12 12l5-5M6 16h1M5 9l1 1M11 5v1M18 16h1"/><circle cx="12" cy="12" r="1.6"/>',
       connection:'<path d="M3 8a14 14 0 0 1 18 0M6 11a9 9 0 0 1 12 0M9 14a4.5 4.5 0 0 1 6 0"/><circle cx="12" cy="18" r="1"/>',
@@ -199,10 +199,10 @@
   }
   function periodCard(){
     var r=range(),list=scoped(),count=list.reduce(function(n,e){return n+e.count;},0);
-    var items=['eff','fault','dist','hour','fuel','batt'];
+    var items=['eff','fault','dist','hour','batt'];
     var provided=MIQObservations.aggregate(list.reduce(function(rows,e){return rows.concat(MIQObservations.select(e));},[]),r.from,r.to,now).knownVehicleCount;
     count=provided;
-    var html='<div class="dc-period-six">'+items.map(function(key){
+    var html='<div class="dc-period-six dc-period-five">'+items.map(function(key){
       if(key==='fault'){
         return '<a class="dc-kpi dc-fault-kpi" href="'+esc(pageLink('../Service/service-error-tobe.html',r))+'">'
           +'<span class="dc-metric-label">'+icon('fault')+'기간 고장 <span aria-hidden="true">›</span></span>'
@@ -211,7 +211,7 @@
       }
       var m=series.metric(key);
       var n=series.aggregate(list,m.key,r.from,r.to,now);
-      var note=m.agg==='sum'?'대당 '+fmt(count&&n!==null?n/count:null)+' '+m.unit:m.key==='batt'?'충전량 비율 · 평균':m.key==='fuel'?'시간당 소비량 · 평균':'선택 기간 평균';
+      var note=m.agg==='sum'?'대당 '+fmt(count&&n!==null?n/count:null)+' '+m.unit:m.key==='batt'?'충전량 비율 · 평균':'선택 기간 평균';
       var body='<span class="dc-metric-label">'+icon(m.key)+(m.rateLabel||m.label)+'</span><div class="dc-metric-number" data-metric="'+m.key+'">'+value(n,m.unit)+'</div><span class="dc-per-note">'+note+'</span>';
       return '<div class="dc-kpi '+(m.key==='eff'?'is-primary':'')+'">'+body+'</div>';
     }).join('')+'</div>';
@@ -234,11 +234,10 @@
     overviewLink(cards.today,href,'운영효율 보기');
   }
   function paintTrends(){
-    var eff=annual('eff'),fuel=annual('fuel'),batt=annual('batt'),dist=annual('dist'),hour=annual('hour');
+    var eff=annual('eff'),batt=annual('batt'),dist=annual('dist'),hour=annual('hour');
     function width(card){return Math.max(240,q('.dc-body',card).clientWidth-32);}
     function monthCaption(values,kind){var index=-1;values.forEach(function(v,i){if(v!==null)index=i;});return (index<0?'최근 월':(index+1)+'월')+' '+kind;}
     write(cards.efficiency,chartStat(monthCaption(eff,'평균'),lastValue(eff),'%')+svgChart(eff,'line','#ff3600','운영효율','%',{percent:true,width:width(cards.efficiency)}),trendPill(),'<span>'+trendNote()+'</span>');
-    write(cards.fuel,chartStat(monthCaption(fuel,'평균'),lastValue(fuel),'L/H','엔진 차량 · 시간당 소비량')+svgChart(fuel,'area','#ff3600','시간당 연료소비량','L/H',{width:width(cards.fuel)}),trendPill(),'<span>'+trendNote()+'</span>');
     var batteryValues=batt.filter(function(v){return v!==null;});
     var batteryMin=fmt(Math.min.apply(null,batteryValues)),batteryMax=fmt(Math.max.apply(null,batteryValues));
     var batteryRange=batteryValues.length?(batteryMin===batteryMax?'월평균 '+batteryMin+'% 수준':'월평균 범위 '+batteryMin+'–'+batteryMax+'%'):'';
@@ -338,13 +337,10 @@
     if(fromFooter)cards.period.scrollIntoView({block:'start'});
   }
   function usageTile(e){
-    var r=range(),values={};['eff','fuel','batt','dist','hour'].forEach(function(key){values[key]=series.aggregate([e],key,r.from,r.to,now);});
+    var r=range(),values={};['eff','batt','dist','hour'].forEach(function(key){values[key]=series.aggregate([e],key,r.from,r.to,now);});
     function per(key){return fmt(values[key]!==null&&e.count?values[key]/e.count:null);}
-    function metric(key,label,unit,iconKey,note){var definition=series.metric(key),full=definition.rateLabel||definition.label;
-      return '<div class="dc-usage-metric" data-metric="'+key+'" aria-label="'+esc(full+' '+fmt(values[key])+' '+unit)+'"><span class="dc-company-alert-label" title="'+esc(full)+'">'+icon(iconKey)+esc(label)+'</span><span class="dc-company-alert-value"><b>'+fmt(values[key])+'</b><small>'+unit+'</small></span><small class="dc-usage-note">'+note+'</small></div>';
-    }
-    function total(key,label,unit){return '<div class="dc-usage-total" data-metric="'+key+'"><span>'+icon(key)+label+'</span><div><b>'+fmt(values[key])+'</b><small>'+unit+'</small></div><small>대당 '+per(key)+' '+unit+'</small></div>';}
-    return '<li class="dc-company-tile dc-usage-tile" data-entity="'+esc(e.id)+'"><div class="dc-company-tile-head"><div class="dc-company-identity">'+entityName(e)+'</div><div class="dc-company-rate" data-metric="eff" aria-label="평균 운영효율 '+fmt(values.eff)+'%"><span>'+icon('efficiency')+'운영효율 · 평균</span><strong>'+fmt(values.eff)+'<small>%</small></strong></div></div><div class="dc-usage-totals" role="group" aria-label="운행 합계와 대당 값">'+total('dist','운행거리','Km')+total('hour','운행시간','H')+'</div><div class="dc-company-alerts dc-usage-energy-only" role="group" aria-label="에너지 평균">'+metric('fuel','연료 / H','L/H','fuel','평균')+metric('batt','충전량','%','battery','평균')+'</div></li>';
+    function total(key,label,unit){var note=key==='batt'?'평균':'대당 '+per(key)+' '+unit;return '<div class="dc-usage-total" data-metric="'+key+'"><span>'+icon(key)+label+'</span><div><b>'+fmt(values[key])+'</b><small>'+unit+'</small></div><small>'+note+'</small></div>';}
+    return '<li class="dc-company-tile dc-usage-tile" data-entity="'+esc(e.id)+'"><div class="dc-company-tile-head"><div class="dc-company-identity">'+entityName(e)+'</div><div class="dc-company-rate" data-metric="eff" aria-label="평균 운영효율 '+fmt(values.eff)+'%"><span>'+icon('efficiency')+'운영효율 · 평균</span><strong>'+fmt(values.eff)+'<small>%</small></strong></div></div><div class="dc-usage-totals dc-usage-totals-three" role="group" aria-label="조회 기간의 전체 · 대당 값 / 비율은 평균">'+total('dist','운행거리','Km')+total('hour','운행시간','H')+total('batt','충전량','%')+'</div></li>';
   }
   // Main two-tab dashboard: preserve the current role scope and shared data sources.
   var activeTab=['dashboard','groups'].includes(query.get('tab'))?query.get('tab'):'dashboard';
@@ -359,15 +355,15 @@
   q('.dashboard-titlebar').insertBefore(tablist,q('.dc-global-tools'));
   var grid=document.createElement('div');grid.className='dc-grid dr-panels';period.appendChild(grid);
   var panels={};definitions.forEach(function(d){var p=document.createElement('section');p.id='drPanel-'+d.key;p.className='dr-panel';p.dataset.screenId=d.id;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby','drTab-'+d.key);p.tabIndex=0;p.hidden=true;grid.appendChild(p);panels[d.key]=p;});
-  var cards={fleet:card('dcFleet','차량 연결 · 가동',2,'dc-short'),attention:card('dcAttention','정비 확인',2,'dc-short'),live:card('dcLive',dimension+'별 차량 현황',4,'dc-status-card'),today:card('dcToday','운영효율',1,'dc-today-card dwi-card'),summary:card('dcSummary','기간 운영 실적',4,'dc-summary-card'),efficiency:card('dcEfficiency','운영효율',1,'dc-trend-card'),fuel:card('dcFuel','시간당 연료소비량',1,'dc-trend-card'),battery:card('dcBattery','배터리 충전량',1,'dc-trend-card'),distance:card('dcDistance','운행거리',1,'dc-trend-card'),hours:card('dcHours','운행시간',1,'dc-trend-card'),period:card('dcPeriod',dimension+'별 사용량 · 효율',4,'dc-table-card')};
+  var cards={fleet:card('dcFleet','차량 연결 · 가동',2,'dc-short'),attention:card('dcAttention','정비 확인',2,'dc-short'),live:card('dcLive',dimension+'별 차량 현황',4,'dc-status-card'),today:card('dcToday','운영효율',1,'dc-today-card dwi-card'),summary:card('dcSummary','기간 운영 실적',4,'dc-summary-card'),efficiency:card('dcEfficiency','운영효율',1,'dc-trend-card'),battery:card('dcBattery','배터리 충전량',1,'dc-trend-card'),distance:card('dcDistance','운행거리',1,'dc-trend-card'),hours:card('dcHours','운행시간',1,'dc-trend-card'),period:card('dcPeriod',dimension+'별 사용량 · 효율',4,'dc-table-card')};
   // Existing realtime and period section IDs remain independent of the new tabs.
   ['fleet','attention','today','live'].forEach(function(key){cards[key].dataset.sectionId='MHMIQ-DASH-001-T01';});
   ['summary','period'].forEach(function(key){cards[key].dataset.sectionId='MHMIQ-DASH-001-T02';});
   var overview=document.createElement('div');overview.className='dc-overview-row';panels.dashboard.appendChild(overview);
   ['fleet','attention','today'].forEach(function(k){overview.appendChild(cards[k]);});
   var trends=document.createElement('section');trends.className='dc-trends';trends.setAttribute('aria-labelledby','dcTrendsTitle');
-  trends.innerHTML='<header class="dc-trends-head"><div><h2 id="dcTrendsTitle">'+icon('trend')+'월별 운영 흐름</h2><span id="dcTrendRange"></span></div><form id="dcYearForm"><label>'+icon('calendar')+'연도 <select id="dcYear" aria-label="추이 연도">'+[state.year,state.year-1,state.year-2].map(function(y){return '<option>'+y+'</option>';}).join('')+'</select></label><button type="submit">'+icon('search')+'연도 조회</button></form></header><div class="dc-trends-grid dc-trends-grid-five"></div>';
-  ['efficiency','distance','hours','fuel','battery'].forEach(function(k){q('.dc-trends-grid',trends).appendChild(cards[k]);});
+  trends.innerHTML='<header class="dc-trends-head"><div><h2 id="dcTrendsTitle">'+icon('trend')+'월별 운영 흐름</h2><span id="dcTrendRange"></span></div><form id="dcYearForm"><label>'+icon('calendar')+'연도 <select id="dcYear" aria-label="추이 연도">'+[state.year,state.year-1,state.year-2].map(function(y){return '<option>'+y+'</option>';}).join('')+'</select></label><button type="submit">'+icon('search')+'연도 조회</button></form></header><div class="dc-trends-grid dc-trends-grid-four"></div>';
+  ['efficiency','distance','hours','battery'].forEach(function(k){q('.dc-trends-grid',trends).appendChild(cards[k]);});
   panels.dashboard.appendChild(trends);
   period.removeAttribute('aria-labelledby');period.setAttribute('aria-label','대시보드 탭별 현황');
   var queryHeading=q('.period-heading',period),querySlots={};
