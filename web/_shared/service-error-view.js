@@ -11,7 +11,7 @@
     return [
       '<span class="state '+(item.errorState==='current'?'now':'past')+'">'+(item.errorState==='current'?'현재':'과거')+'</span>',
       '<span class="type'+(item.category==='배터리'?' battery':'')+'">'+esc(item.category||'차량')+'</span>',
-      '<div class="errcode"><span class="errcode__main">'+esc(item.code)+' <span class="level '+esc(item.level)+'">'+esc((item.level||'').toUpperCase())+'</span></span><span class="errcode__sub">'+esc(item.spn||'—')+' / '+esc(item.fmi||'—')+'</span></div>',
+      '<div class="errcode"><span class="errcode__main">'+esc(item.code)+' <span class="level '+esc(item.level)+'">'+esc((item.level||'').toUpperCase())+'</span></span><span class="errcode__sub">'+esc(item.spn == null || item.spn === '' ? '—' : item.spn)+' / '+esc(item.fmi == null || item.fmi === '' ? '—' : item.fmi)+'</span></div>',
       esc(item.description),
       '<div class="meta-stack"><strong>'+esc(item.dateTime||item.date)+'</strong><span>완료 '+esc(item.completedAt||'-')+'</span></div>',
       item.hasDocument===false?'-':sampleDocumentLink(item)

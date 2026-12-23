@@ -52,12 +52,12 @@
     ['supply', 'FBA32_032068', '2026-06-01'],
     ['supply', 'FBA32_032068', '2026-06-01'],
     ['supply', 'FBA32_032068', '2026-06-01'],
-    ['error', 'FBA32_224250271', '2026-07-25', 'current'],
-    ['error', 'FBA32_032068', '2026-07-20', 'past'],
-    ['error', 'FBA32_224250271', '2026-07-24', 'current'],
-    ['error', 'FBA32_032042', '2026-07-15', 'past'],
-    ['error', 'FBA32_032068', '2026-07-12', 'past'],
-    ['error', 'FBA32_224250383', '2026-07-26', 'current'],
+    ['error', 'FBA32_224250271', '2026-07-25', 'current', '차량', '523', '3'],
+    ['error', 'FBA32_032068', '2026-07-20', 'past', '차량', '157', '2'],
+    ['error', 'FBA32_224250271', '2026-07-24', 'current', '차량', '-', '-'],
+    ['error', 'FBA32_032042', '2026-07-15', 'past', '차량', '-', '-'],
+    ['error', 'FBA32_032068', '2026-07-12', 'past', '차량', '-', '-'],
+    ['error', 'FBA32_224250383', '2026-07-26', 'current', '배터리', '-', '-'],
     ['supply', 'FBA32_224250271', '2026-06-01'],
     ['supply', 'FBA32_DEMO_CS01', '2026-06-01'],
     ['supply', 'FBA32_DEMO_CS01', '2026-06-01']
@@ -73,7 +73,8 @@
       supplyCycle: supply ? supply.cycle : undefined,
       supplyUsed: supply ? supply.used : undefined,
       supplyState: supply ? supplyStatus(supply.cycle, supply.used).state : '',
-      errorState: row[0] === 'error' ? row[3] : ''
+      errorState: row[0] === 'error' ? row[3] : '',
+      category: row[4], spn: row[5], fmi: row[6]
     };
   });
 
@@ -101,8 +102,19 @@
   function count(kind, filter) {
     return records.filter(function (record) { return record.kind === kind && matches(record, filter || {}); }).length;
   }
+  function explicitZero(value) {
+    return value === 0 || (typeof value === 'string' && /^0+(?:\.0+)?$/.test(value.trim()));
+  }
+  function isValidError(record) {
+    return !(record.category === '차량' && explicitZero(record.spn) && explicitZero(record.fmi));
+  }
   function totals(filter) {
-    return { maintenance: count('maintenance', filter), supply: count('supply', filter), error: count('error', filter) };
+    // Service overview and badges count unresolved valid faults; history includes resolved faults.
+    var unresolved = Object.assign({}, filter, { errorState: 'current' });
+    var error = records.filter(function (record) {
+      return record.kind === 'error' && isValidError(record) && matches(record, unresolved);
+    }).length;
+    return { maintenance: count('maintenance', filter), supply: count('supply', filter), error: error };
   }
   function replace(kind, infos) {
     if (kinds.indexOf(kind) < 0) throw new RangeError('Unknown service record kind: ' + kind);
@@ -123,7 +135,10 @@
         supplyCycle: kind === 'supply' ? info.supplyCycle : undefined,
         supplyUsed: kind === 'supply' ? info.supplyUsed : undefined,
         supplyState: kind === 'supply' ? (info.supplyCycle !== undefined && info.supplyUsed !== undefined ? supplyStatus(info.supplyCycle, info.supplyUsed).state : text(info.supplyState)) : '',
-        errorState: kind === 'error' ? text(info.errorState) : ''
+        errorState: kind === 'error' ? text(info.errorState) : '',
+        category: kind === 'error' ? info.category : undefined,
+        spn: kind === 'error' ? info.spn : undefined,
+        fmi: kind === 'error' ? info.fmi : undefined
       };
     });
     var retained = records.filter(function (record) { return record.kind !== kind; });
@@ -139,7 +154,7 @@
       serviceOnly: true, catalogOnly: true, conn: null, km: null, min: null, shock: null,
       cumKm: null, cumH: null, soc: null }, sourceVehicles[key]);
   }
-  var api = { records: records, count: count, totals: totals, replace: replace, supplyStatus: supplyStatus, supplyPreview: supplyPreview, supplyItems: supplyItems, vehicleIdentity: vehicleIdentity };
+  var api = { records: records, count: count, totals: totals, isValidError: isValidError, replace: replace, supplyStatus: supplyStatus, supplyPreview: supplyPreview, supplyItems: supplyItems, vehicleIdentity: vehicleIdentity };
   root.MIQServiceRecords = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

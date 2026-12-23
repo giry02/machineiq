@@ -140,7 +140,14 @@
       info.vin = vehicle && vehicle.querySelector('strong') ? MIQCommon.view.get(vehicle.querySelector('strong'),"textContent").trim() : '';
       info.model = vehicle && vehicle.querySelector('span') ? MIQCommon.view.get(vehicle.querySelector('span'),"textContent").trim() : '';
       info.date = c[6] ? dateOnly(MIQCommon.view.get(c[6],"textContent")) : '';
-      info.errorState = c[2] && normalize(MIQCommon.view.get(c[2],"textContent")).indexOf(normalize('현재')) > -1 ? 'current' : 'past';
+      var status = c[2] && c[2].querySelector('.state');
+      info.errorState = status && status.classList.contains('now') ? 'current' :
+        status && status.classList.contains('past') ? 'past' : '';
+      var category = c[3] && c[3].querySelector('.type');
+      if (category) info.category = category.classList.contains('battery') ? '배터리' : '차량';
+      var codes = c[4] && c[4].querySelector('.errcode__sub');
+      var values = codes ? MIQCommon.view.get(codes,"textContent").split('/') : [];
+      if (values.length === 2) { info.spn = values[0].trim(); info.fmi = values[1].trim(); }
     }
     info.vin = row.dataset.vin || info.vin;
     var catalogVehicle = catalogVehicleForVin(info.vin);
@@ -514,6 +521,7 @@
 
   function isVisible(info) {
     if (!matchesCompany(info)) return false;
+    if (page === 'error' && !MIQServiceRecords.isValidError(info)) return false;
     if (mapSupplyItems !== null && !mapSupplyItems.has(JSON.stringify([normalize(info.vin), info.supplyName]))) return false;
     if (page === 'supply' && info.supplyState !== 'need' && info.supplyState !== 'soon') return false;
     if (filterState.vehicle && normalize(info.vin) !== normalize(filterState.vehicle)) return false;
@@ -621,7 +629,7 @@
     if (page !== 'all') return;
     rows.forEach(function (row) {
       var info = rowInfo(row);
-      var totals = MIQServiceRecords.totals({ vehicle: info.vin, from: filterState.from, to: filterState.to });
+      var totals = MIQServiceRecords.totals(Object.assign({}, serviceScopeFilter(), { vehicle: info.vin }));
       MIQCommon.view.set(row.cells[4],"textContent",totals.maintenance);
       MIQCommon.view.set(row.cells[5],"textContent",totals.supply);
       MIQCommon.view.set(row.cells[6],"textContent",totals.error);
