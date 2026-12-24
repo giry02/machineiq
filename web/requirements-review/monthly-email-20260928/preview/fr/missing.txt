@@ -6,7 +6,6 @@ Aucune donnée collectée n’est disponible pour cette période. Les valeurs ab
 Comparaison mensuelle
 Taux d’utilisation: — (Aucune donnée) → — (Aucune donnée) / Écart — (Aucune donnée)
 Efficacité opérationnelle: — (Aucune donnée) → — (Aucune donnée) / Écart — (Aucune donnée)
-Carburant consommé par heure: — (Aucune donnée) → — (Aucune donnée) / Écart — (Aucune donnée)
 Niveau de charge de la batterie: — (Aucune donnée) → — (Aucune donnée) / Écart — (Aucune donnée)
 Distance parcourue: — (Aucune donnée) → — (Aucune donnée) / Écart — (Aucune donnée)
 Heures de fonctionnement: — (Aucune donnée) → — (Aucune donnée) / Écart — (Aucune donnée)

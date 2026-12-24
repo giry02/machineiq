@@ -6,7 +6,6 @@ Los ceros confirmados se mantienen. Las tasas sin base de cálculo se muestran c
 Comparación mensual
 Utilización: — (No calculable) → — (No calculable) / Cambio — (No calculable)
 Eficiencia operativa: — (No calculable) → — (No calculable) / Cambio — (No calculable)
-Consumo de combustible por hora: 0 L/h → 0 L/h / Cambio 0 L/h
 Nivel de carga de la batería: 0 % → 0 % / Cambio 0 pp
 Distancia recorrida: 0 km → 0 km / Cambio 0 km
 Tiempo de funcionamiento: 0 h → 0 h / Cambio 0 h

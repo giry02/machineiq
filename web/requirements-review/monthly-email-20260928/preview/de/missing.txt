@@ -6,7 +6,6 @@ Für diesen Zeitraum liegen keine erfassten Daten vor. Fehlende Werte werden nic
 Monatsvergleich
 Auslastung: — (Keine Daten) → — (Keine Daten) / Änderung — (Keine Daten)
 Betriebseffizienz: — (Keine Daten) → — (Keine Daten) / Änderung — (Keine Daten)
-Kraftstoffverbrauch pro Stunde: — (Keine Daten) → — (Keine Daten) / Änderung — (Keine Daten)
 Batterieladestand: — (Keine Daten) → — (Keine Daten) / Änderung — (Keine Daten)
 Fahrstrecke: — (Keine Daten) → — (Keine Daten) / Änderung — (Keine Daten)
 Betriebszeit: — (Keine Daten) → — (Keine Daten) / Änderung — (Keine Daten)

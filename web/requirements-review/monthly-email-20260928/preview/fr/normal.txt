@@ -6,7 +6,6 @@ Résultats agrégés pour la période du rapport.
 Comparaison mensuelle
 Taux d’utilisation: 48 % → 50 % / Écart +2 pp
 Efficacité opérationnelle: 80 % → 82 % / Écart +2 pp
-Carburant consommé par heure: 4,6 L/h → 4,2 L/h / Écart -0,4 L/h
 Niveau de charge de la batterie: 55 % → 58 % / Écart +3 pp
 Distance parcourue: 1 100 km → 1 216 km / Écart +116 km
 Heures de fonctionnement: 480 h → 500 h / Écart +20 h

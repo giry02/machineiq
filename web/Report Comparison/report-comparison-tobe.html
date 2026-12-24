@@ -95,7 +95,7 @@
    업체별 비교 Mock-up 인터랙션 (리포트 · LNB 없음)
      1) 업체를 최대 3개까지 추가 · 제거 (중복 선택 불가 · 업체별 색상 고정)
      2) 기간 : 일 / 주 / 월 — 다른 화면과 동일한 구성
-     3) 지표 5종 : 운영효율 · 연료소비량 · 배터리 충전량 · 운행거리 · 운행시간
+     3) 지표 4종 : 운영효율 · 배터리 충전량 · 운행거리 · 운행시간
      4) 표 = 기간 집계값(합계 또는 평균) · 차트 = 구간별 추이 (hover 로 전체 업체 비교)
    ══════════════════════════════════════════════════════════════ */
 (function () {
@@ -107,7 +107,7 @@
   var COLORS = ['#ff3600', '#333333', '#8a8f98'];
   var MAX = SCOPE.readOnly ? 1 : Math.min(3, COMPANIES.length);
 
-  var METRICS = MIQReportSeries.metrics.filter(function (m) { return m.key !== 'shock'; });
+  var METRICS = MIQReportSeries.metrics.filter(function (m) { return m.key !== 'shock' && m.key !== 'fuel'; });
   var PAGE_QUERY = new URLSearchParams(location.search);
   var PERIOD = MIQReportSeries.periods(PAGE_QUERY);
   var initialPeriod = { day: 'd', week: 'w', month: 'm', custom: 'c' }[PAGE_QUERY.get('period')] || PAGE_QUERY.get('period') || 'm';
@@ -148,7 +148,7 @@
   /* ── ① 비교 표 ── */
   function renderTable() {
     MIQCommon.view.set(document.getElementById('cmpHead'),"innerHTML","<th>업체</th>"
-      + METRICS.map(function (m) { return "<th>" + m.label + (m.key === 'fuel' ? '/H' : '') + "</th>"; }).join(''));
+      + METRICS.map(function (m) { return "<th>" + m.label + "</th>"; }).join(''));
 
     var data = state.cos.map(function (co) {
       var row = { co: co, v: {} };
@@ -402,7 +402,7 @@
         <thead><tr id="cmpHead"></tr></thead>
         <tbody id="cmpBody"></tbody>
       </table>
-      <div class="tbl-note">지표별로 가장 좋은 값을 <b>최적 배지와 옅은 브랜드 강조</b>로 표시합니다. 연료소비량은 낮을수록 좋은 지표입니다.</div>
+      <div class="tbl-note">지표별로 가장 좋은 값을 <b>최적 배지와 옅은 브랜드 강조</b>로 표시합니다.</div>
     </div>
 
     <!-- ═══════ ② 지표별 추이 비교 ═══════ -->
@@ -426,8 +426,8 @@
       <ul>
         <li><span class="tag-asis">삭제</span> <b>좌측 내비게이션 제거</b> — 리포트는 업체 단위 화면이므로 상단에서 업체를 고르고 화면 전체 폭을 데이터에 사용합니다.</li>
         <li><span class="tag-new">신규</span> <b>비교 업체는 최대 3개</b> — ＋ / － 로 추가 · 제거하며, 이미 고른 업체는 다른 칸에서 선택할 수 없습니다. 업체마다 색을 부여해 표 · 범례 · 그래프가 같은 색으로 연결됩니다.</li>
-        <li><span class="tag-new">신규</span> <b>지표를 5종으로 확정</b> — 운영효율 · 연료소비량 · 배터리 충전량 · 운행거리 · 운행시간. 근로시간 기반 <b>운영률 · 토/일요일 근무 · 배터리 충전 횟수는 제거</b>했습니다.</li>
-        <li><span class="tag-new">신규</span> <b>지표별 최우수 업체 강조</b> — 표에서 가장 좋은 값을 색으로 구분하고, 낮을수록 좋은 지표(연비)는 기준을 반대로 적용합니다.</li>
+        <li><span class="tag-new">신규</span> <b>지표를 4종으로 확정</b> — 운영효율 · 배터리 충전량 · 운행거리 · 운행시간. 근로시간 기반 <b>운영률 · 토/일요일 근무 · 배터리 충전 횟수는 제거</b>했습니다.</li>
+        <li><span class="tag-new">신규</span> <b>지표별 최우수 업체 강조</b> — 표에서 가장 좋은 값을 색으로 구분합니다.</li>
         <li><span class="tag-new">신규</span> <b>월 조회에서 가로 스크롤 제거</b> + <b>hover 툴팁</b> — 한 시점의 모든 업체 값을 한 번에 비교합니다. 집계 전 구간은 선을 잇지 않습니다.</li>
         <li><span class="tag-keep">유지</span> 업체 추가 · 제거 방식, 우측 상단 <b>일 / 주 / 월</b> 기간 조회, 지표 탭 전환, 업체별 라인 비교.</li>
       </ul>

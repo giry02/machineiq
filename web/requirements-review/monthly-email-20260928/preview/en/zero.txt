@@ -6,7 +6,6 @@ Confirmed zero values remain zero. Rates without a calculation basis are shown a
 Month comparison
 Utilization: — (Not calculable) → — (Not calculable) / Change — (Not calculable)
 Operating efficiency: — (Not calculable) → — (Not calculable) / Change — (Not calculable)
-Fuel consumption per hour: 0 L/h → 0 L/h / Change 0 L/h
 Battery charge level: 0 % → 0 % / Change 0 pp
 Distance traveled: 0 km → 0 km / Change 0 km
 Operating time: 0 h → 0 h / Change 0 h

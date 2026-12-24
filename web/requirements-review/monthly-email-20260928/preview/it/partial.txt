@@ -6,7 +6,6 @@ Sono stati raccolti solo dati parziali. I valori riguardano tali dati; le variaz
 Confronto mensile
 Utilizzo: 48 % → 50 % (Dati parziali) / Variazione — (Nessun dato)
 Efficienza operativa: 80 % → 82 % (Dati parziali) / Variazione — (Nessun dato)
-Consumo di carburante orario: 4,6 L/h → 4,2 L/h (Dati parziali) / Variazione — (Nessun dato)
 Livello di carica della batteria: 55 % → — (Nessun dato) / Variazione — (Nessun dato)
 Distanza percorsa: 1100 km → 1216 km (Dati parziali) / Variazione — (Nessun dato)
 Tempo di funzionamento: 480 h → 500 h (Dati parziali) / Variazione — (Nessun dato)

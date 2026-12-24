@@ -6,7 +6,6 @@ Solo se recopilaron datos parciales. Los valores cubren esos datos; se omiten lo
 Comparación mensual
 Utilización: 48 % → 50 % (Datos parciales) / Cambio — (Sin datos)
 Eficiencia operativa: 80 % → 82 % (Datos parciales) / Cambio — (Sin datos)
-Consumo de combustible por hora: 4,6 L/h → 4,2 L/h (Datos parciales) / Cambio — (Sin datos)
 Nivel de carga de la batería: 55 % → — (Sin datos) / Cambio — (Sin datos)
 Distancia recorrida: 1100 km → 1216 km (Datos parciales) / Cambio — (Sin datos)
 Tiempo de funcionamiento: 480 h → 500 h (Datos parciales) / Cambio — (Sin datos)

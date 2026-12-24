@@ -6,7 +6,6 @@ Risultati aggregati per il periodo del report.
 Confronto mensile
 Utilizzo: 48 % → 50 % / Variazione +2 pp
 Efficienza operativa: 80 % → 82 % / Variazione +2 pp
-Consumo di carburante orario: 4,6 L/h → 4,2 L/h / Variazione -0,4 L/h
 Livello di carica della batteria: 55 % → 58 % / Variazione +3 pp
 Distanza percorsa: 1100 km → 1216 km / Variazione +116 km
 Tempo di funzionamento: 480 h → 500 h / Variazione +20 h

@@ -6,7 +6,6 @@ There is no prior-month data for comparison. Only available current-month values
 Month comparison
 Utilization: — (No prior month) → 50 % / Change — (No prior month)
 Operating efficiency: — (No prior month) → 82 % / Change — (No prior month)
-Fuel consumption per hour: — (No prior month) → 4.2 L/h / Change — (No prior month)
 Battery charge level: — (No prior month) → 58 % / Change — (No prior month)
 Distance traveled: — (No prior month) → 1,216 km / Change — (No prior month)
 Operating time: — (No prior month) → 500 h / Change — (No prior month)

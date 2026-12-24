@@ -6,7 +6,6 @@ Bestätigte Nullwerte bleiben null. Quoten ohne Berechnungsgrundlage werden als 
 Monatsvergleich
 Auslastung: — (Nicht berechenbar) → — (Nicht berechenbar) / Änderung — (Nicht berechenbar)
 Betriebseffizienz: — (Nicht berechenbar) → — (Nicht berechenbar) / Änderung — (Nicht berechenbar)
-Kraftstoffverbrauch pro Stunde: 0 L/h → 0 L/h / Änderung 0 L/h
 Batterieladestand: 0 % → 0 % / Änderung 0 Pp.
 Fahrstrecke: 0 km → 0 km / Änderung 0 km
 Betriebszeit: 0 h → 0 h / Änderung 0 h

@@ -6,7 +6,6 @@ Les zéros confirmés restent affichés. Les taux sans base de calcul sont indiq
 Comparaison mensuelle
 Taux d’utilisation: — (Non calculable) → — (Non calculable) / Écart — (Non calculable)
 Efficacité opérationnelle: — (Non calculable) → — (Non calculable) / Écart — (Non calculable)
-Carburant consommé par heure: 0 L/h → 0 L/h / Écart 0 L/h
 Niveau de charge de la batterie: 0 % → 0 % / Écart 0 pp
 Distance parcourue: 0 km → 0 km / Écart 0 km
 Heures de fonctionnement: 0 h → 0 h / Écart 0 h

@@ -6,7 +6,6 @@ Aggregierte Ergebnisse für den Berichtszeitraum.
 Monatsvergleich
 Auslastung: 48 % → 50 % / Änderung +2 Pp.
 Betriebseffizienz: 80 % → 82 % / Änderung +2 Pp.
-Kraftstoffverbrauch pro Stunde: 4,6 L/h → 4,2 L/h / Änderung -0,4 L/h
 Batterieladestand: 55 % → 58 % / Änderung +3 Pp.
 Fahrstrecke: 1.100 km → 1.216 km / Änderung +116 km
 Betriebszeit: 480 h → 500 h / Änderung +20 h

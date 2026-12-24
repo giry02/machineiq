@@ -6,7 +6,6 @@ Es wurden nur Teildaten erfasst. Die Werte beziehen sich auf diese Daten; Änder
 Monatsvergleich
 Auslastung: 48 % → 50 % (Teildaten) / Änderung — (Keine Daten)
 Betriebseffizienz: 80 % → 82 % (Teildaten) / Änderung — (Keine Daten)
-Kraftstoffverbrauch pro Stunde: 4,6 L/h → 4,2 L/h (Teildaten) / Änderung — (Keine Daten)
 Batterieladestand: 55 % → — (Keine Daten) / Änderung — (Keine Daten)
 Fahrstrecke: 1.100 km → 1.216 km (Teildaten) / Änderung — (Keine Daten)
 Betriebszeit: 480 h → 500 h (Teildaten) / Änderung — (Keine Daten)

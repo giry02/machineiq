@@ -6,7 +6,6 @@ Resultados agregados del periodo del informe.
 Comparación mensual
 Utilización: 48 % → 50 % / Cambio +2 pp
 Eficiencia operativa: 80 % → 82 % / Cambio +2 pp
-Consumo de combustible por hora: 4,6 L/h → 4,2 L/h / Cambio -0,4 L/h
 Nivel de carga de la batería: 55 % → 58 % / Cambio +3 pp
 Distancia recorrida: 1100 km → 1216 km / Cambio +116 km
 Tiempo de funcionamiento: 480 h → 500 h / Cambio +20 h

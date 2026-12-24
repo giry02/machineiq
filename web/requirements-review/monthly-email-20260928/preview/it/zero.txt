@@ -6,7 +6,6 @@ Gli zeri confermati restano visibili. Le percentuali senza base di calcolo sono 
 Confronto mensile
 Utilizzo: — (Non calcolabile) → — (Non calcolabile) / Variazione — (Non calcolabile)
 Efficienza operativa: — (Non calcolabile) → — (Non calcolabile) / Variazione — (Non calcolabile)
-Consumo di carburante orario: 0 L/h → 0 L/h / Variazione 0 L/h
 Livello di carica della batteria: 0 % → 0 % / Variazione 0 pp
 Distanza percorsa: 0 km → 0 km / Variazione 0 km
 Tempo di funzionamento: 0 h → 0 h / Variazione 0 h

@@ -6,7 +6,6 @@ No collected data is available for this period. Missing values are not shown as 
 Month comparison
 Utilization: — (No data) → — (No data) / Change — (No data)
 Operating efficiency: — (No data) → — (No data) / Change — (No data)
-Fuel consumption per hour: — (No data) → — (No data) / Change — (No data)
 Battery charge level: — (No data) → — (No data) / Change — (No data)
 Distance traveled: — (No data) → — (No data) / Change — (No data)
 Operating time: — (No data) → — (No data) / Change — (No data)

@@ -6,7 +6,6 @@ Es liegen keine Vergleichsdaten zum Vormonat vor. Nur verfügbare Werte des aktu
 Monatsvergleich
 Auslastung: — (Kein Vormonat) → 50 % / Änderung — (Kein Vormonat)
 Betriebseffizienz: — (Kein Vormonat) → 82 % / Änderung — (Kein Vormonat)
-Kraftstoffverbrauch pro Stunde: — (Kein Vormonat) → 4,2 L/h / Änderung — (Kein Vormonat)
 Batterieladestand: — (Kein Vormonat) → 58 % / Änderung — (Kein Vormonat)
 Fahrstrecke: — (Kein Vormonat) → 1.216 km / Änderung — (Kein Vormonat)
 Betriebszeit: — (Kein Vormonat) → 500 h / Änderung — (Kein Vormonat)

@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap"/>
 <link rel="stylesheet" href="../_shared/mockup.css?v=aa69f3a4a0bf&amp;rev=aa69f3a4a0bf"/>
 <style>
-/* ── 페이지 전용 : 지표 카드 6종 · 지표 전환 · 일자별 막대(hover) ── */
+/* ── 페이지 전용 : 지표 카드 4종 · 지표 전환 · 일자별 막대(hover) ── */
 .filter-bar .inp--sm{width:116px;flex:0 0 auto;text-align:center}
 .filter-bar .sep{font-size:12px;color:#999}
 .filter-bar .co-sel{width:auto;min-width:200px}
@@ -31,7 +31,7 @@
 .kpi__bar{width:100%;border-radius:2px 2px 0 0;min-height:4px}
 .kpi__b.prev .kpi__bar{background:#e3e5e8}
 .kpi__b.cur .kpi__bar{background:#7893b3}
-/* 수치는 막대 위가 아니라 아래 목록으로 분리 → 6칸 배치에서도 겹치지 않는다 */
+/* 수치는 막대 위가 아니라 아래 목록으로 분리 → 4칸 배치에서도 겹치지 않는다 */
 .kpi__vals{margin-top:12px;border-top:1px solid #f4f5f6;padding-top:10px;display:flex;flex-direction:column;gap:5px}
 .kpi__row{display:flex;align-items:baseline;gap:8px;font-size:12px}
 .kpi__row .k{display:inline-flex;align-items:center;gap:5px;color:#999}
@@ -94,7 +94,7 @@
 /* ══════════════════════════════════════════════════════════════
    업체별 현황 Mock-up 인터랙션 (리포트 · LNB 없음)
      1) 업체 선택 + 기간(일 / 주 / 월)
-     2) 지표 5종 : 운영효율 · 연료소비량 · 배터리 충전량 · 운행거리 · 운행시간
+     2) 지표 4종 : 운영효율 · 배터리 충전량 · 운행거리 · 운행시간
      3) 카드 = 일자별 값의 합계(건 · Km · H) 또는 평균(% · L/H) → 차트와 값이 일치
      4) 막대는 폭을 좁혀 스크롤 없이 표시하고, 수치는 hover 툴팁으로 제공
    ══════════════════════════════════════════════════════════════ */
@@ -104,7 +104,7 @@
   var SCOPE = window.MIQReportScope;
   var COMPANIES = SCOPE.items;
   MIQCommon.view.set(document.getElementById('coSel'),"innerHTML",COMPANIES.map(function(c){return '<option>'+c+'</option>';}).join(''));
-  var METRICS = MIQReportSeries.metrics.filter(function (m) { return m.key !== 'shock'; });
+  var METRICS = MIQReportSeries.metrics.filter(function (m) { return m.key !== 'shock' && m.key !== 'fuel'; });
   var PAGE_QUERY = new URLSearchParams(location.search);
   var PERIOD = MIQReportSeries.periods(PAGE_QUERY);
   var initialPeriod = { day: 'd', week: 'w', month: 'm', custom: 'c' }[PAGE_QUERY.get('period')] || PAGE_QUERY.get('period') || 'm';
@@ -139,7 +139,7 @@
       var max = Math.max(d.cur, d.prev) || 1;
       var hp = d.prev===null?0:Math.max(4, d.prev / max * 88), hc = d.cur===null?0:Math.max(4, d.cur / max * 88);
       return "<div class='kpi' data-k='" + mm.key + "'>"
-        + "<div class='kpi__t'>" + mm.label + (mm.key === 'fuel' ? '/H' : '') + "</div>"
+        + "<div class='kpi__t'>" + mm.label + "</div>"
         + "<div class='kpi__d " + cls + "'>" + (comparable?arrow+' '+fmt(Math.abs(diff),Object.assign({},mm,{unit:mm.unit==='%'?'%p':mm.unit})):'—') + "</div>"
         + "<div class='kpi__bars' " + MIQCharts.tipAttrs(mm.label + '\n' + PERIOD[state.period].from + ' ~ ' + PERIOD[state.period].to + '\n' + PERIOD[state.period].prev + ' ' + fmt(d.prev, mm) + '\n' + PERIOD[state.period].cur + ' ' + fmt(d.cur, mm)) + ">"
         + "<div class='kpi__b prev'><span class='kpi__bar' style='height:" + hp.toFixed(1) + "px'></span></div>"
@@ -339,7 +339,7 @@
       <button class="btn btn--sm btn--dark" type="button" id="btnSearch">조회</button>
     </div>
 
-    <!-- ═══════ ① 지표 6종 (이전 기간 대비) ═══════ -->
+    <!-- ═══════ ① 지표 4종 (이전 기간 대비) ═══════ -->
     <div class="kpi-grid" id="kpiGrid"></div>
 
     <!-- ═══════ ② 지표별 일자 추이 ═══════ -->
@@ -365,10 +365,10 @@
       <ul>
         <li><span class="tag-new">개선</span> <b>본문 업체 선택</b> — 전역 조회 대상을 제거하고 기간 조회 바로 아래에서 단일 업체를 선택합니다.</li>
         <li><span class="tag-asis">삭제</span> <b>지표 카드 하단 표 제거</b> — 카드와 같은 값을 반복하던 전월/금월 표를 없애고, 세부 수치는 차트 <b>hover</b>로 확인합니다. 운영률·배터리 충전 횟수처럼 해석이 모호한 항목도 함께 정리했습니다.</li>
-        <li><span class="tag-new">신규</span> <b>제공 지표를 5종으로 확정</b> — 운영효율 · 연료소비량 · 배터리 충전량 · 운행거리 · 운행시간.</li>
-        <li><span class="tag-new">신규</span> <b>카드 값과 차트 값의 정합</b> — 카드 수치는 일자별 값의 합계(거리 · 시간) 또는 평균(효율 · 연비 · 충전량)으로 계산해 차트와 어긋나지 않습니다.</li>
+        <li><span class="tag-new">신규</span> <b>제공 지표를 4종으로 확정</b> — 운영효율 · 배터리 충전량 · 운행거리 · 운행시간.</li>
+        <li><span class="tag-new">신규</span> <b>카드 값과 차트 값의 정합</b> — 카드 수치는 일자별 값의 합계(거리 · 시간) 또는 평균(효율 · 충전량)으로 계산해 차트와 어긋나지 않습니다.</li>
         <li><span class="tag-new">신규</span> <b>월 조회에서 가로 스크롤 제거</b> — 막대 폭을 좁혀 31일을 화면 너비에 맞추고, <b>막대 위 수치 라벨 대신 hover 툴팁</b>으로 전월 · 금월 · 증감을 보여줍니다.</li>
-        <li><span class="tag-keep">유지</span> 업체 선택, 우측 상단 <b>일 / 주 / 월</b> 기간 조회, 지표 5종 탭 전환, 전월 대비 증감 배지.</li>
+        <li><span class="tag-keep">유지</span> 업체 선택, 우측 상단 <b>일 / 주 / 월</b> 기간 조회, 지표 4종 탭 전환, 전월 대비 증감 배지.</li>
       </ul>
     </div></template>
   </main>

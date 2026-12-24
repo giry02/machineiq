@@ -6,7 +6,6 @@ No hay datos del mes anterior para comparar. Solo se muestran los valores dispon
 Comparación mensual
 Utilización: — (Sin mes anterior) → 50 % / Cambio — (Sin mes anterior)
 Eficiencia operativa: — (Sin mes anterior) → 82 % / Cambio — (Sin mes anterior)
-Consumo de combustible por hora: — (Sin mes anterior) → 4,2 L/h / Cambio — (Sin mes anterior)
 Nivel de carga de la batería: — (Sin mes anterior) → 58 % / Cambio — (Sin mes anterior)
 Distancia recorrida: — (Sin mes anterior) → 1216 km / Cambio — (Sin mes anterior)
 Tiempo de funcionamiento: — (Sin mes anterior) → 500 h / Cambio — (Sin mes anterior)
