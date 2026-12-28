@@ -7,11 +7,11 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "89ee44cbd2157bc735b3caf549fd912c564d1d9157e25dcba4d02d286d29882e"
+      "sha256": "e8e6a7443e4db018e10df0821084ec9a62a1fb2f6a48737caff5d17972d79e73"
     },
     {
       "path": "customer.js",
-      "sha256": "4d38bd433170287c4d2c89dd014be4ac57ac42a091a562c9e3c77862b2d4870a"
+      "sha256": "86984267c97833a6fcc406bbed8e858aed21c4f48e28422bd71c4dd77d7b2fd2"
     },
     {
       "path": "customer.css",

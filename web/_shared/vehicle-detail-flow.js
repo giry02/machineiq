@@ -145,8 +145,10 @@
         MIQCommon.view.set(conn,"textContent",'수집 전');
       }
     }
-    var energy = document.querySelector('.batt-mini');
-    if (energy) {
+    var energy = document.querySelector('.veh-head .batt-mini');
+    if (energy && role === 'internal' && vehicle.type === '엔진') {
+      energy.remove();
+    } else if (energy) {
       var label = energy.querySelector('.batt-mini__label');
       var cell = energy.querySelector('.batt-mini__cell');
       var fill = energy.querySelector('.batt-mini__fill');

@@ -10,6 +10,7 @@
   if(!root||!period)return;
   var role=MIQCommon.roles.resolve(document.body.dataset.managementRole);
   var companyMode=MIQCommon.roles.dashboardDimension(role)==='company';
+  var portalSearch=companyMode&&role==='internal';
   var staff=MIQCommon.roles.hideDashboardComparison(role),dimension=companyMode?'업체':'그룹';
   var fleet=MIQCommon.roles.filterVehicles(role,MIQ_MOCK_DATA.fleet.vehicles);
   if(window.MIQCustomerAccess && MIQCustomerAccess.guardDashboard(role,fleet))return;
@@ -28,7 +29,7 @@
   var now=MIQMeeting.hourlyWindow(new Date(),'Asia/Seoul');
   var cutoff=new Date(new Date(now.date+'T00:00:00Z').getTime()-86400000).toISOString().slice(0,10);
   // Selected second preview: company status links and period usage cards without variant switching.
-  var state={scope:'',year:+now.date.slice(0,4),livePage:1,periodPage:1,liveQuery:'',periodQuery:'',sort:'name',liveExpanded:false,periodExpanded:false,periodSort:'name'};
+  var state={scope:'',year:+now.date.slice(0,4),livePage:1,periodPage:1,liveQuery:'',liveKeyword:'',periodQuery:'',sort:'name',liveExpanded:false,periodExpanded:false,periodSort:'name'};
   var entitySearches=[];
   var query=new URLSearchParams(location.search),initialEntity=entities.find(function(e){return companyMode?e.id===query.get('companyId'):e.name===query.get('group');});
   if(initialEntity)state.scope=initialEntity.id;
@@ -246,6 +247,9 @@
     write(cards.hours,chartStat(monthCaption(hour,'합계'),lastValue(hour),'H')+svgChart(hour,'bar','#647786','운행시간','H',{width:width(cards.hours)}),trendPill(),'<span>'+trendNote()+'</span>');
     MIQCommon.view.set(q('#dcTrendRange'),"textContent",state.year+'년 · '+trendNote());
   }
+  function suggestEntities(rows,value){
+    return MIQDashboardCompanies.suggest(rows.map(function(e){return {companyId:e.id,companyName:e.name};}),value);
+  }
   function filterRows(kind){
     var search=state[kind+'Query'];
     if(kind==='period'){
@@ -258,7 +262,12 @@
         var av=rank(a),bv=rank(b);return av===null?(bv===null?tie:1):bv===null?-1:bv-av||tie;
       });
     }
-    return scoped().filter(function(e){return !search||e.id===search;}).sort(function(a,b){
+    var liveRows=scoped();
+    if(state.liveKeyword){
+      var matches=new Set(suggestEntities(liveRows,state.liveKeyword).map(function(row){return row.companyId;}));
+      liveRows=liveRows.filter(function(e){return matches.has(e.id);});
+    }
+    return liveRows.filter(function(e){return !search||e.id===search;}).sort(function(a,b){
       return state.sort==='vehicles'?b.count-a.count||a.name.localeCompare(b.name,'ko'):state.sort==='need'?rowStats(b).need-rowStats(a).need||b.count-a.count:a.name.localeCompare(b.name,'ko');
     });
   }
@@ -390,21 +399,49 @@
     input.placeholder=dimension+'명 2글자 이상 입력';input.autocomplete='off';MIQCommon.view.call(input,"setAttribute",['role','combobox']);MIQCommon.view.call(input,"setAttribute",['aria-autocomplete','list']);MIQCommon.view.call(input,"setAttribute",['aria-expanded','false']);
     var list=document.createElement('div');list.className='dc-entity-suggestions';list.id=el.id+'Suggestions';MIQCommon.view.call(list,"setAttribute",['role','listbox']);MIQCommon.view.call(list,"setAttribute",['aria-label',dimension+' 검색 후보']);list.hidden=true;box.appendChild(list);MIQCommon.view.call(input,"setAttribute",['aria-controls',list.id]);
     var submit=document.createElement('button');submit.type='submit';submit.className='dc-entity-submit';MIQCommon.view.set(submit,"innerHTML",icon('search')+'검색');form.appendChild(submit);
-    var selected='',candidates=[],active=-1;
-    function close(){list.hidden=true;MIQCommon.view.call(input,"setAttribute",['aria-expanded','false']);input.removeAttribute('aria-activedescendant');active=-1;}
-    function sync(){submit.disabled=!!input.value.trim()&&!selected;}
-    function choose(candidate){selected=candidate.companyId;input.value=candidate.companyName;close();sync();input.focus();}
+    var keywordSearch=portalSearch&&kind==='live';
+    var selected='',candidates=[],active=-1,composing=false,prompt;
+    if(portalSearch){
+      prompt=document.createElement('div');prompt.className='dc-entity-suggestions';prompt.hidden=true;
+      var message=document.createElement('p');message.id=el.id+'SearchPrompt';message.setAttribute('role','status');
+      MIQCommon.view.set(message,"textContent",input.placeholder);prompt.appendChild(message);box.appendChild(prompt);
+    }
+    function searchLength(){
+      var value=input.value.trim().replace(/\s/g,'');
+      return Array.from(portalSearch?value.normalize('NFKC'):value).length;
+    }
+    function shortSearch(){return !!input.value.trim()&&searchLength()<2;}
+    function close(){
+      list.hidden=true;MIQCommon.view.call(input,"setAttribute",['aria-expanded','false']);input.removeAttribute('aria-activedescendant');active=-1;
+      if(prompt){prompt.hidden=true;input.removeAttribute('aria-describedby');}
+    }
+    function sync(){submit.disabled=keywordSearch?shortSearch():!!input.value.trim()&&!selected;}
+    function choose(candidate){
+      if(composing)input.blur();
+      composing=false;selected=candidate.companyId;input.value=candidate.companyName;close();sync();input.focus();
+    }
     function show(){
-      candidates=MIQDashboardCompanies.suggest(scoped().map(function(e){return {companyId:e.id,companyName:e.name};}),input.value);list.replaceChildren();active=-1;input.removeAttribute('aria-activedescendant');
-      if(Array.from(input.value.trim().replace(/\s/g,'')).length<2){close();return;}
+      candidates=suggestEntities(scoped(),input.value);list.replaceChildren();active=-1;input.removeAttribute('aria-activedescendant');
+      if(searchLength()<2){
+        close();
+        if(prompt&&!composing&&shortSearch()){prompt.hidden=false;input.setAttribute('aria-describedby',message.id);}
+        return;
+      }
+      if(composing&&!candidates.length){close();return;}
+      if(prompt){prompt.hidden=true;input.removeAttribute('aria-describedby');}
       candidates.forEach(function(candidate,index){var option=document.createElement('button');option.type='button';option.tabIndex=-1;option.id=list.id+'-'+index;MIQCommon.view.call(option,"setAttribute",['role','option']);MIQCommon.view.call(option,"setAttribute",['aria-selected','false']);MIQCommon.view.call(option,"setAttribute",['translate','no']);MIQCommon.view.set(option,"textContent",candidate.companyName);option.addEventListener('mousedown',function(event){event.preventDefault();});option.addEventListener('click',function(){choose(candidate);});list.appendChild(option);});
       if(!candidates.length){var empty=document.createElement('p');MIQCommon.view.set(empty,"textContent",'일치하는 '+(companyMode?'업체가':'그룹이')+' 없습니다.');list.appendChild(empty);}
       list.hidden=false;MIQCommon.view.call(input,"setAttribute",['aria-expanded','true']);
     }
-    input.addEventListener('input',function(){selected='';sync();show();});
+    function updateInput(){selected='';sync();show();}
+    if(portalSearch){
+      input.addEventListener('compositionstart',function(){composing=true;show();});
+      input.addEventListener('compositionend',function(){composing=false;updateInput();});
+    }
+    input.addEventListener('input',function(event){if(portalSearch&&event.isComposing)composing=true;updateInput();});
     input.addEventListener('focus',function(){if(!selected&&input.value.trim())show();});
     input.addEventListener('keydown',function(event){
-      if(event.isComposing||event.keyCode===229)return;
+      if(composing||event.isComposing||event.keyCode===229)return;
       if(event.key==='Escape'){close();return;}
       if(event.key==='ArrowDown'||event.key==='ArrowUp'){
         event.preventDefault();if(list.hidden)show();if(!candidates.length)return;
@@ -412,10 +449,24 @@
         all('[role="option"]',list).forEach(function(option,i){MIQCommon.view.call(option,"setAttribute",['aria-selected',String(i===active)]);if(i===active){MIQCommon.view.call(input,"setAttribute",['aria-activedescendant',option.id]);option.scrollIntoView({block:'nearest'});}});
       }else if(event.key==='Enter'&&!list.hidden){event.preventDefault();if(active>=0)choose(candidates[active]);}
     });
-    form.addEventListener('submit',function(event){event.preventDefault();if(input.value.trim()&&(!selected||!scoped().some(function(e){return e.id===selected;}))){selected='';sync();show();return;}state[kind+'Query']=input.value.trim()?selected:'';state[kind+'Page']=1;close();kind==='live'?paintLive():paintPeriod();});
+    form.addEventListener('submit',function(event){
+      event.preventDefault();
+      if(composing||(portalSearch&&shortSearch()))return;
+      var value=input.value.trim();
+      if(value&&(selected?!scoped().some(function(e){return e.id===selected;}):!keywordSearch)){
+        selected='';sync();show();return;
+      }
+      state[kind+'Query']=value?selected:'';
+      if(keywordSearch)state.liveKeyword=selected?'':value;
+      state[kind+'Page']=1;close();kind==='live'?paintLive():paintPeriod();
+    });
     form.addEventListener('focusout',function(event){if(!box.contains(event.relatedTarget))close();});
     document.addEventListener('click',function(event){if(!box.contains(event.target))close();});
-    entitySearches.push(function(){selected='';state[kind+'Query']='';input.value='';close();sync();});
+    entitySearches.push(function(){
+      composing=false;selected='';state[kind+'Query']='';input.value='';
+      if(keywordSearch)state.liveKeyword='';
+      close();sync();
+    });
     sync();
   }
   ['live','period'].forEach(function(kind){
