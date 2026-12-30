@@ -22,3 +22,7 @@ GitHub 검토본 전용. 콘솔 어드민의 **현황관리 → 수집 원천 �
 - 상세에는 원본 DDL 순서로 `컬럼명 / 값 / 단위`를 표시한다. `equipment_hour_data` 54개 중 47개, `lithium_hour_data` 30개 중 30개, `equipment_working` 62개 중 47개를 표시한다. 충격 카운터, 위치 좌표 암호문, NFC 관련 컬럼·값은 제외했다.
 - `이벤트`나 `수신 시각`을 시안 전용 필드로 추가하지 않는다. `started_at`, `measured_at`, `created_at`, `updated_at` 등 실제 컬럼은 별도로 표시한다. `0`, `NULL`, 빈 문자열을 구분하며, 집계·환산을 하지 않는다. 단위가 확인되지 않는 수치는 `미확인`으로 표시한다.
 - DDL 컬럼명·순서와 전체 합성 행을 대조한 자동 검증 7건 통과. 로컬 브라우저에서 세 상세의 표시 개수, 모달 내부 스크롤, 제외 컬럼 미표시, 리튬 SOC `0`/`NULL`을 확인했다. 개발 서버·DB에 대한 작업은 없다.
+
+## 상세 컬럼의 한글 논리명 병기
+
+[직전 게시본 `3e77ae2`](https://giry02.github.io/machineiq/web/Admin/raw-sources.html?role=internal&portal=admin&lang=ko&v=3e77ae2)의 `MHMIQ-ADM-019-P01`에 한해 표시 순서를 `물리 컬럼명 / 논리 컬럼명 / 값 / 단위`로 확장했다. 한글명은 세 테이블의 실제 스키마와 수집 매퍼의 의미를 따른다. 예: `working_seconds` → 작업 시간, `state_of_charge` → 배터리 잔량, `measured_at` → 측정 시각. 기존 목록, 값, 단위, 컬럼 순서, 숨김 범위는 변경하지 않는다.

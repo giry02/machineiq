@@ -43,12 +43,12 @@
   function showDetail(spec, row) {
     var values = rawDetails(spec.key, row);
     var body = '<div class="tbl-wrap"><table class="tbl raw-source-detail-table"><caption class="ops-sr-only">' +
-      e(spec.source) + ' 원천 컬럼</caption><colgroup><col style="width:45%"><col style="width:35%"><col style="width:20%"></colgroup>' +
-      '<thead><tr><th scope="col">컬럼명</th><th scope="col">값</th><th scope="col">단위</th></tr></thead><tbody>' +
+      e(spec.source) + ' 원천 컬럼</caption><colgroup><col style="width:31%"><col style="width:29%"><col style="width:25%"><col style="width:15%"></colgroup>' +
+      '<thead><tr><th scope="col">물리 컬럼명</th><th scope="col">논리 컬럼명</th><th scope="col">값</th><th scope="col">단위</th></tr></thead><tbody>' +
       schema[spec.key].map(function (column) {
         var name = column[0], value = values[name];
         var rawValue = value === null ? 'NULL' : value === '' ? '""' : String(value);
-        return '<tr><th scope="row"><code>' + e(name) + '</code></th><td>' + e(rawValue) + '</td><td>' + e(column[1]) + '</td></tr>';
+        return '<tr><th scope="row"><code>' + e(name) + '</code></th><td>' + e(column[2]) + '</td><td>' + e(rawValue) + '</td><td>' + e(column[1]) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     var detail = O.modal({title:spec.title + ' 상세', body:body, submitLabel:'닫기', wide:true});
     if (detail) detail.form.dataset.screenId = 'MHMIQ-ADM-019-P01';

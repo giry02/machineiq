@@ -21,9 +21,10 @@ for (const [key, file, count] of tables) {
     assert.equal(new Set(names).size, count);
     assert.equal(names.some(name => excluded.test(name)), false);
     for (const name of ['event_code', 'received_at', 'vehicle_id']) assert.ok(!names.includes(name));
-    for (const [name, unit] of schema[key]) {
+    for (const [name, unit, label] of schema[key]) {
       assert.match(name, /^[a-z][a-z_0-9]*$/);
       assert.ok(typeof unit === 'string' && unit.trim());
+      assert.match(label, /[가-힣]/, `${key}.${name} has a Korean logical label`);
     }
     for (const row of listFixtures[key]) {
       const values = detail(key, row);
@@ -53,4 +54,13 @@ test('detail preserves known zero, missing data, decimal, and separate event tim
   const keyOff = detail('events', listFixtures.events.find(row => row.eventCode === 'KEYOFF'));
   assert.ok(keyOn.started_at && !keyOn.measured_at);
   assert.ok(!keyOff.started_at && keyOff.measured_at);
+});
+
+test('logical names distinguish operational data from record timestamps and IDs', () => {
+  const label = (table, key) => schema[table].find(([name]) => name === key)[2];
+  assert.equal(label('hour', 'working_seconds'), '작업 시간');
+  assert.equal(label('lithium', 'state_of_charge'), '배터리 잔량');
+  assert.equal(label('events', 'measured_at'), '측정 시각');
+  const eventTimes = ['started_at','key_on_at','measured_at','created_at','updated_at'];
+  assert.equal(new Set(eventTimes.map(key => label('events', key))).size, eventTimes.length);
 });
