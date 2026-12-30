@@ -6,27 +6,28 @@
   var view = root.MIQCommon.view;
   var e = O.esc;
   var fixtures = root.MIQAdminRawSourceFixtures;
+  var schema = root.MIQAdminRawSourceSchema;
+  var rawDetails = root.MIQAdminRawSourceDetails;
   var fields = {
     terminalId: '단말 ID', vehicleId: '차량 ID', workingSeconds: '작업시간 (초)', idleSeconds: '대기시간 (초)',
-    travelSeconds: '주행시간 (초)', distanceMeters: '이동거리 (m)', odometerKm: '계기판 누적거리 (km)',
-    batteryGauge: '배터리 게이지', soc: '배터리 잔량 (%)', packVoltage: '팩 전압 (V)', packCurrent: '팩 전류 (A)',
-    minTemperature: '최저 온도 (°C)', maxTemperature: '최고 온도 (°C)', chargeValue: '충전량 (원시값)',
-    dischargeValue: '방전량 (원시값)', eventCode: '이벤트', keyOnAt: '시동 시각 (UTC)',
-    processStatus: '처리 상태 (원시값)', distanceRaw: '이동거리 (원시값)'
+    travelSeconds: '주행시간 (초)', distanceMeters: '이동거리 (m)',
+    soc: '배터리 잔량 (%)', packVoltage: '팩 전압 (V)', packCurrent: '팩 전류 (A)',
+    minTemperature: '최저 온도 (°C)', maxTemperature: '최고 온도 (°C)',
+    eventCode: '이벤트', keyOnAt: '시동 시각 (UTC)', processStatus: '처리 상태 (원시값)'
   };
   var tabSpecs = [
     {key:'hour', title:'차량 시간별 운행', source:'equipment_hour_data', time:'수집 시각 (UTC)', screen:'T01',
-      list:['workingSeconds','idleSeconds','travelSeconds','distanceMeters'], details:['odometerKm','batteryGauge']},
+      list:['workingSeconds','idleSeconds','travelSeconds','distanceMeters']},
     {key:'lithium', title:'리튬 배터리 시간별 기록', source:'lithium_hour_data', time:'측정 시각 (UTC)', screen:'T02',
-      list:['soc','packVoltage','packCurrent','minTemperature','maxTemperature'], details:['chargeValue','dischargeValue']},
+      list:['soc','packVoltage','packCurrent','minTemperature','maxTemperature']},
     {key:'events', title:'차량 가동 이벤트', source:'equipment_working', time:'이벤트 시각 (UTC)', screen:'T03',
-      list:['eventCode','keyOnAt','processStatus'], details:['workingSeconds','idleSeconds','distanceRaw']}
+      list:['eventCode','keyOnAt','processStatus']}
   ];
   var eventLabels = {KEYON:'시동 (KEYON)', TEN:'10분 수집 (TEN)', KEYOFF:'시동 종료 (KEYOFF)'};
 
   function format(key, value) {
     if (value == null || value === '') return '—';
-    if (key === 'utcTime' || key === 'receivedAt' || key === 'keyOnAt') return value.replace('T',' ').replace(/Z$/,'');
+    if (key === 'utcTime' || key === 'keyOnAt') return value.replace('T',' ').replace(/Z$/,'');
     if (key === 'eventCode') return Object.hasOwn(eventLabels, value) ? eventLabels[value] : value;
     return typeof value === 'number' ? value.toLocaleString('ko-KR') : value;
   }
@@ -40,12 +41,16 @@
   }
 
   function showDetail(spec, row) {
-    var keys = ['id','utcTime','receivedAt','terminalId','vehicleId'].concat(spec.list, spec.details);
-    var labels = Object.assign({id:'기록 ID', utcTime:spec.time, receivedAt:'수신 시각 (UTC)'}, fields);
-    var body = '<dl class="ops-dl">' + keys.map(function (key) {
-      return '<dt>' + e(labels[key]) + '</dt><dd>' + e(format(key, row[key])) + '</dd>';
-    }).join('') + '</dl>';
-    var detail = O.modal({title:spec.title + ' 상세', body:body, submitLabel:'닫기'});
+    var values = rawDetails(spec.key, row);
+    var body = '<div class="tbl-wrap"><table class="tbl raw-source-detail-table"><caption class="ops-sr-only">' +
+      e(spec.source) + ' 원천 컬럼</caption><colgroup><col style="width:45%"><col style="width:35%"><col style="width:20%"></colgroup>' +
+      '<thead><tr><th scope="col">컬럼명</th><th scope="col">값</th><th scope="col">단위</th></tr></thead><tbody>' +
+      schema[spec.key].map(function (column) {
+        var name = column[0], value = values[name];
+        var rawValue = value === null ? 'NULL' : value === '' ? '""' : String(value);
+        return '<tr><th scope="row"><code>' + e(name) + '</code></th><td>' + e(rawValue) + '</td><td>' + e(column[1]) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    var detail = O.modal({title:spec.title + ' 상세', body:body, submitLabel:'닫기', wide:true});
     if (detail) detail.form.dataset.screenId = 'MHMIQ-ADM-019-P01';
   }
 
