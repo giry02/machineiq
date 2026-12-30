@@ -17,6 +17,7 @@
       { key: 'interfaces', label: '인터페이스 이력', tobe: 'interfaces.html' },
       { key: 'alerts', label: 'ALERT 현황', tobe: 'alerts.html' },
       { key: 'reception', label: '데이터 수신 현황', tobe: 'data-reception.html' },
+      { key: 'raw-sources', label: '수집 원천 데이터', tobe: 'raw-sources.html' },
       { key: 'users', label: '전체 사용자', tobe: 'all-users.html' }
     ] },
     { key: 'ops', label: '운영관리', dir: 'Operations', subs: [
