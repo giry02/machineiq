@@ -93,18 +93,26 @@
     var attempts = Number(storageGet(sessionStorage, 'miq-login-attempts') || 0);
     var savedIdentifier = storageGet(localStorage, 'miq-saved-identifier');
     var temporaryPassword = storageGet(sessionStorage, 'miq-temporary-password');
+    var consoleLogin = body.dataset.loginPortal === 'admin';
+    var recovery = consoleLogin && window.MIQLoginRecoveryUI ? window.MIQLoginRecoveryUI.attach({
+      alert: setAlert, clearErrors: clearErrors, error: errorFor, openForced: openForcedChange
+    }) : null;
+    if (consoleLogin && !recovery) {
+      setAlert(status, '인증 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', 'danger');
+      return;
+    }
 
     if (savedIdentifier) {
       identifier.value = savedIdentifier;
       remember.checked = true;
     }
-    if (temporaryPassword) password.value = temporaryPassword;
+    if (temporaryPassword && !recovery) password.value = temporaryPassword;
 
     function renderAttempts() {
       var remaining = Math.max(0, 5 - attempts);
       MIQCommon.view.set(retry,"innerHTML",attempts ? '<span>로그인 실패 <strong data-i18n-key="auth.attemptCount" data-count="'+attempts+'">' + attempts + '회</strong></span><span data-i18n-key="auth.remainingAttempts" data-count="'+remaining+'">남은 시도 ' + remaining + '회</span>' : '');
-      retry.hidden = attempts === 0;
-      var locked = attempts >= 5;
+      retry.hidden = !!recovery || attempts === 0;
+      var locked = !recovery && attempts >= 5;
       identifier.disabled = locked;
       password.disabled = locked;
       remember.disabled = locked;
@@ -123,7 +131,7 @@
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       clearErrors(form);
-      if (attempts >= 5) return;
+      if (!recovery && attempts >= 5) return;
       var idValue = identifier.value.trim();
       var passwordValue = password.value;
       var valid = true;
@@ -136,6 +144,11 @@
         valid = false;
       }
       if (!valid) { focusFirstInvalid(form); return; }
+
+      if (recovery) {
+        recovery.login({ identifier: idValue, password: passwordValue });
+        return;
+      }
 
       var accepted = passwordValue === 'password12!@' || (temporaryPassword && passwordValue === temporaryPassword);
       if (!accepted) {
@@ -181,11 +194,15 @@
           errorFor(confirm, '새 비밀번호가 일치하지 않습니다.');
           ok = false;
         }
-        if (temporaryPassword && next.value === temporaryPassword) {
+        if (!recovery && temporaryPassword && next.value === temporaryPassword) {
           errorFor(next, '임시 비밀번호와 다른 비밀번호를 입력해 주세요.');
           ok = false;
         }
         if (!ok) { focusFirstInvalid(forcedForm); return; }
+        if (recovery) {
+          if (recovery.handlesForcedChange()) recovery.changePassword(next.value);
+          return;
+        }
         storageRemove(sessionStorage, 'miq-temporary-password');
         storageRemove(sessionStorage, 'miq-force-password-change');
         setAlert(one('#forcedPasswordStatus'), '비밀번호가 변경되었습니다. 대시보드로 이동합니다.', 'success');
@@ -194,7 +211,7 @@
     }
 
     renderAttempts();
-    if (storageGet(sessionStorage, 'miq-force-password-change') === 'true' && temporaryPassword) openForcedChange();
+    if (!recovery && storageGet(sessionStorage, 'miq-force-password-change') === 'true' && temporaryPassword) openForcedChange();
   }
 
   function initPasswordRecovery() {
@@ -1050,7 +1067,10 @@
   function init() {
 
     bindPasswordToggles(doc);
-    if (body.dataset.authPage === 'login') initLogin();
+    if (body.dataset.authPage === 'login') {
+      if (window.MIQConsoleLoginReady) window.MIQConsoleLoginReady.then(initLogin, initLogin);
+      else initLogin();
+    }
     if (body.dataset.authPage === 'find-password') initPasswordRecovery();
     if (body.dataset.authPage === 'registration') initRegistration();
     if (body.dataset.accountPage === 'true') initAccount();

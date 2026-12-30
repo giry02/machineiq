@@ -1,0 +1,24 @@
+/* Auth extension: reuses existing aae typography, controls, colors and radius. */
+#loginForm[hidden], #loginLinks[hidden], #internalEmailPanel[hidden], #forcedPasswordPanel[hidden] { display: none; }
+#internalEmployeeNotice { margin: 0 0 16px; }
+#authPrototypeNotice { margin: 12px 0 0; }
+#internalEmailPanel .aae-login-tools { margin-top: 12px; }
+#internalEmailPanel .aae-card__desc strong { color: var(--aae-ink); overflow-wrap: anywhere; }
+#internalAuthClock { color: var(--aae-brand-dark); }
+#dormantRecoveryDialog {
+  margin: auto;
+  width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
+  padding: 0; border: 1px solid var(--aae-line); border-radius: var(--aae-radius);
+  color: var(--aae-ink); background: var(--aae-surface); box-shadow: var(--aae-shadow);
+  font: inherit; overflow: auto;
+}
+#dormantRecoveryDialog::backdrop { background: rgba(0,0,0,.42); }
+#dormantRecoveryDialog .aae-card__head { margin: 0; padding: 16px 20px; border-bottom: 1px solid var(--aae-line-soft); }
+.aae-recovery-dialog-body { padding: 20px; }
+.aae-recovery-dialog-body p { margin: 0 0 12px; font-size: 13px; line-height: 20px; }
+.aae-recovery-dialog-body strong { overflow-wrap: anywhere; }
+.aae-recovery-dialog-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:14px 20px; border-top:1px solid var(--aae-line-soft); background:#fcfcfc; }
+.aae-recovery-dialog-actions [hidden] { display:none; }
+
+body[data-login-portal="admin"] .aae-login-disclosure #internalEmployeeNotice { margin: 0 0 6px; }
+body[data-login-portal="admin"] #internalEmployeeNotice:lang(ko) { white-space: pre-line; }

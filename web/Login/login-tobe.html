@@ -116,6 +116,77 @@
 </div>
 <script src="../_shared/prelogin-shell.js?v=6953254cd6f4"></script>
 <script src="../_shared/footer-legal.js?v=a575536607f0"></script>
-<script src="../_shared/auth-account-enhancements.js?v=8ad146e8a98c"></script>
+<template id="consoleLoginPreview">
+        <section id="internalEmailPanel" data-screen-id="MHMIQ-AUTH-003-T02" hidden aria-labelledby="internalEmailTitle">
+          <div class="aae-card__head">
+            <h2 class="aae-card__title" id="internalEmailTitle">이메일 인증</h2>
+            <p class="aae-card__desc">등록 이메일 <strong id="internalMaskedEmail"></strong>로 받은 인증번호를 입력해 주세요.</p>
+          </div>
+          <form class="aae-form" id="internalAuthForm" novalidate>
+            <div class="aae-field">
+              <label class="aae-label" for="internalAuthCode">인증번호 <span class="aae-required" aria-hidden="true">*</span></label>
+              <input class="aae-control" id="internalAuthCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" aria-describedby="internalAuthClock internalAuthCodeError" required/>
+              <span class="aae-help" id="internalAuthClock"></span>
+              <span class="aae-error" id="internalAuthCodeError" data-error-for="internalAuthCode"></span>
+            </div>
+            <div class="aae-alert" id="internalAuthStatus" role="status" aria-live="polite" hidden></div>
+            <button class="aae-button aae-button--primary aae-button--wide" id="internalVerify" type="submit">인증 후 계속</button>
+          </form>
+          <div class="aae-login-tools">
+            <button class="aae-button" id="internalCancel" type="button">취소</button>
+            <button class="aae-button" id="internalResend" type="button">재발송</button>
+          </div>
+        </section>
+        <div class="aae-alert" id="authPrototypeNotice" hidden>로컬 흐름 시연입니다. 실제 인증·메일 발송·비밀번호·계정 상태 변경은 수행하지 않습니다.</div>
+<dialog id="dormantRecoveryDialog" data-screen-id="MHMIQ-AUTH-003-P01" aria-labelledby="dormantRecoveryTitle" aria-describedby="dormantRecoveryDescription">
+  <div class="aae-card__head"><h2 class="aae-card__title" id="dormantRecoveryTitle">휴면계정 안내</h2></div>
+  <div class="aae-recovery-dialog-body">
+    <p id="dormantRecoveryDescription">휴면계정입니다. 등록된 이메일로 임시 비밀번호를 받을 수 있습니다. 받으시겠습니까?</p>
+    <p>등록 이메일 <strong id="dormantMaskedEmail"></strong></p>
+    <p class="aae-help">임시 비밀번호로 로그인한 후 새 비밀번호를 설정해야 합니다.</p>
+    <div class="aae-alert" id="dormantRecoveryStatus" role="status" aria-live="polite" hidden></div>
+    <p class="aae-help">로컬 시연 화면이며 실제 메일 발송·계정 변경은 수행하지 않습니다.</p>
+  </div>
+  <div class="aae-recovery-dialog-actions">
+    <button class="aae-button" id="dormantCancel" type="button">취소</button>
+    <button class="aae-button aae-button--primary" id="dormantSend" type="button">임시 비밀번호 받기</button>
+    <button class="aae-button aae-button--primary" id="dormantBack" type="button" hidden>로그인으로 돌아가기</button>
+  </div>
+</dialog>
+</template>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  if (params.get('portal') !== 'admin') return;
+
+  document.body.dataset.loginPortal = 'admin';
+  var review = document.getElementById('consoleLoginPreview').content;
+  var form = document.getElementById('loginForm');
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+  document.getElementById('loginSubmit').disabled = true;
+  var disclosure = document.getElementById('loginDisclosure');
+  var notice = document.getElementById('loginAccessNotice');
+  notice.id = 'internalEmployeeNotice';
+  notice.setAttribute('role', 'note');
+  form.after(review.querySelector('#internalEmailPanel'));
+  disclosure.after(review.querySelector('#authPrototypeNotice'));
+  document.body.append(review.querySelector('#dormantRecoveryDialog'));
+  document.getElementById('loginLinks').hidden = true;
+  var headerLogin = document.querySelector('.miq-auth-login');
+  if (headerLogin) headerLogin.remove();
+  var headerBrand = document.querySelector('.miq-auth-brand');
+  if (headerBrand) headerBrand.href = location.pathname + location.search;
+
+  var styles = document.createElement('link');
+  styles.rel = 'stylesheet';
+  styles.href = '../_shared/login-recovery.css?v=b7e31d6527e0';
+  document.head.append(styles);
+  window.MIQConsoleLoginReady = Promise.all([
+    import('../_shared/i18n/internal-security-notice.generated.js?v=9ce45627c06e'),
+    import('../_shared/login-recovery-model.js?v=6ba8c68d7b37')
+  ]).then(function () { return import('../_shared/login-recovery-ui.js?v=b2a81f79cdda'); });
+})();
+</script>
+<script src="../_shared/auth-account-enhancements.js?v=c1064b7c9b5f"></script>
 </body>
 </html>
