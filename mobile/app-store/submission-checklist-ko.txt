@@ -3,7 +3,7 @@ Machine IQ · iPhone App Store 등록 담당자 확인 사항
 출시 준비 버전: 1.0.5. App Store Connect에 연결할 실제 빌드 번호는 서명된 IPA로 확인합니다.
 
 1. 등록 문구
-store-copy-ko.txt에서 앱 이름·부제·홍보 문구·설명·키워드·새로운 기능을 각 필드에 복사합니다.
+store-copy-ko.txt에서 앱 이름·부제·홍보 문구·설명·키워드·새로운 기능·개인정보 처리방침 URL을 각 필드에 복사합니다.
 기존 앱의 카테고리·가격·배포 지역·저작권 표기는 변경 요청이 없는 한 유지합니다.
 iOS 네이티브 푸시, 충격 알림, 스마트 충전·지도 제어는 이번 문구에서 제외했습니다.
 
@@ -16,8 +16,8 @@ app-icon-1024.png(1024 × 1024 불투명 PNG)는 iOS 빌드에 사용하는 아�
 3. 지원 URL과 개인정보 처리방침
 지원 URL 후보: https://www.doosan-iv.com/kr/product/eco/machine
 공식 Machine IQ 소개 및 Helpdesk가 포함된 페이지입니다. 입력 전 담당자가 연락처와 운영 여부를 확인합니다.
-기존 개인정보 처리방침 URL: https://machineiq.bobcat.com/fleet/ko/privacy
-확인일 응답 HTTP 503. 그대로 제출하지 말고, 기존 주소를 복구하거나 회사가 승인한 Machine IQ 전용 공개 처리방침 URL을 확정합니다. 로그인 없이 정책 본문이 표시되는지 확인합니다. 로그인 화면이나 범용 정책을 임의로 대체하지 않습니다.
+개인정보 처리방침 URL: https://giry02.github.io/machineiq/mobile/privacy/
+운영 모바일의 개인(위치)정보 처리방침 원문(최근 업데이트 2025년 12월 2일)을 그대로 게시한 공개 주소입니다. App Store Connect의 개인정보 처리방침 URL 필드에 입력합니다.
 App Store의 개인정보 공개 항목은 앱과 웹뷰의 실제 데이터 수집·처리 범위에 맞춰 담당자가 확인합니다.
 
 4. 심사 제출 전
